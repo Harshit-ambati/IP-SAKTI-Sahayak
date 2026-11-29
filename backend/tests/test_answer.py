@@ -2,9 +2,10 @@
 Tests for answer generation endpoint (Task Su-01, Su-02).
 Updated after PR #7 review fixes:
 - Public API contract enforces approved evidence by default; callers cannot relax it.
-- Server-side demo mode (ALLOW_SYNTHETIC_DEMO) gates synthetic retrieval.
-- Answerability gate enforces that EVERY material subject constraint must be supported
-  by retrieved passages, even if a statutory locator or other subject terms match.
+- Server-side demo mode (config.ALLOW_SYNTHETIC_DEMO) gates synthetic retrieval.
+- Answerability gate enforces that EVERY material subject constraint and statutory locator
+  must be supported by retrieved passages via word-boundary morphological stemming,
+  even if a statutory locator or other subject terms match.
 """
 
 from pathlib import Path
@@ -19,7 +20,6 @@ def test_answer_india_patent_query_success_in_demo_mode(client: TestClient, monk
     Synthetic fixtures are NEVER marked as 'supported'; evidence_status must be 'partial'.
     """
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "Is traditional knowledge patentable under Section 3(p) in India?",
         "jurisdiction": "India",
@@ -91,7 +91,6 @@ def test_answer_international_query_uses_international_fixture(client: TestClien
     Tested under server-side demo mode.
     """
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "What international treaties govern patent disclosure of traditional knowledge?",
         "jurisdiction": "International",
@@ -118,7 +117,6 @@ def test_answer_international_query_uses_international_fixture(client: TestClien
 def test_answer_india_answer_does_not_cite_international_passages(client: TestClient, monkeypatch: pytest.MonkeyPatch):
     """India-jurisdiction answers must not cite international-only passages."""
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "How are classical Ayurvedic drugs defined under Indian law?",
         "jurisdiction": "India",
@@ -197,7 +195,6 @@ def test_answer_mixed_legal_term_with_unsupported_subject_abstains(client: TestC
     Tested even when demo pool is active.
     """
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "Is quantum cryptography patentable in India?",
         "jurisdiction": "India",
@@ -225,7 +222,6 @@ def test_answer_unsupported_drone_navigation_under_matching_section_locator_abst
     The answerability gate must reject candidate passages and force clean abstention.
     """
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "Is drone navigation patentable under Section 3(p)?",
         "jurisdiction": "India",
@@ -256,7 +252,6 @@ def test_answer_unsupported_drone_with_matching_traditional_knowledge_terms_abst
     false legal advice.
     """
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "Is drone traditional knowledge patentable in India?",
         "jurisdiction": "India",
@@ -283,7 +278,6 @@ def test_answer_drone_navigation_with_traditional_term_abstains(
     must abstain even when 'traditional' appears in a retrieved passage.
     """
     monkeypatch.setattr("app.config.ALLOW_SYNTHETIC_DEMO", True)
-    monkeypatch.setattr("app.api.routes.answer.ALLOW_SYNTHETIC_DEMO", True)
     payload = {
         "query": "Is drone navigation using traditional Indian techniques patentable in India?",
         "jurisdiction": "India",
@@ -299,6 +293,65 @@ def test_answer_drone_navigation_with_traditional_term_abstains(
     assert data["evidence_status"] == "insufficient"
     assert len(data["claims"]) == 0
     assert len(data["evidence"]) == 0
+
+
+@pytest.mark.parametrize(
+    "adversarial_query",
+    [
+        "Is AI traditional knowledge patentable in India?",
+        "Does Rule 99 govern traditional knowledge patentability in India?",
+        "Is a computer component traditional knowledge patentable in India?",
+        "Is proprietary traditional knowledge patentable in India?",
+        "Is trademark traditional knowledge patentable in India?",
+        "Can copyright govern traditional knowledge in India?",
+        "Does WIPO govern traditional knowledge in India?",
+        "Compare Section 3(p) and Section 99(z) for traditional knowledge?",
+    ],
+)
+def test_answer_adversarial_unsupported_constraints_with_approved_evidence_abstain(
+    client: TestClient, test_db_path: Path, adversarial_query: str
+):
+    """
+    Adversarial Answerability Regressions against live /api/v1/answer with an approved Section 3(p)
+    passage present in the DB:
+    - Short acronyms ('AI') and rule numbers ('Rule 99') must not be dropped.
+    - Word stems ('computer' vs 'component', 'proprietary' vs 'properties') must not substring-collide.
+    - Distinct IP regimes ('trademark', 'copyright') and non-Indian regimes ('WIPO' in India) must abstain.
+    - Multi-locator queries ('Section 3(p) and Section 99(z)') must abstain when any locator is unsupported.
+    """
+    conn = get_db_connection(test_db_path)
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO sources (source_id, topic, authority, title, official_url, verification_status, is_synthetic, activated)
+            VALUES ('REAL-SRC-001', 'patents', 'IP India', 'The Patents Act 1970', 'https://ipindia.gov.in', 'verified', 0, 1)
+            """
+        )
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO passages (passage_id, source_id, jurisdiction, authority, document_title, locator, paraphrased_content, source_url, source_type, review_status, is_synthetic, activated)
+            VALUES ('REAL-PASS-001', 'REAL-SRC-001', 'India', 'IP India', 'The Patents Act 1970', 'Section 3(p)', 'Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or an aggregation of known properties of traditionally known component or components.', 'https://ipindia.gov.in', 'statute', 'approved', 0, 1)
+            """
+        )
+        conn.commit()
+
+        response = client.post(
+            "/api/v1/answer",
+            json={"query": adversarial_query, "jurisdiction": "India", "language": "en"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "abstained", f"Adversarial query unexpectedly answered: {adversarial_query}"
+        assert data["evidence_status"] == "insufficient"
+        assert len(data["claims"]) == 0
+        assert len(data["cited_provisions"]) == 0
+        assert len(data["evidence"]) == 0
+    finally:
+        cur.execute("DELETE FROM passages WHERE passage_id = 'REAL-PASS-001'")
+        cur.execute("DELETE FROM sources WHERE source_id = 'REAL-SRC-001'")
+        conn.commit()
+        conn.close()
 
 
 def test_answer_public_request_cannot_relax_evidence_gate_by_sending_false(client: TestClient):

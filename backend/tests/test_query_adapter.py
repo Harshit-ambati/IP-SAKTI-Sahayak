@@ -309,3 +309,81 @@ def test_fts5_adapter_default_mode_excludes_synthetic(db_conn: sqlite3.Connectio
     assert result.evidence_status == EvidenceStatusEnum.INSUFFICIENT
     assert len(result.claims) == 0
     assert all(not p.is_synthetic for p in result.evidence)
+
+
+def test_fts5_adapter_excludes_passage_with_unactivated_or_synthetic_parent_source(db_conn: sqlite3.Connection):
+    """
+    Safety Path 2 Defense-in-Depth: Even if a passage row itself is marked approved and activated=1,
+    if its parent source row has activated=0 or is_synthetic=1, it must NOT be retrieved or cited.
+    """
+    cur = db_conn.cursor()
+    try:
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO sources (source_id, topic, authority, title, official_url, verification_status, is_synthetic, activated)
+            VALUES ('UNACT-SRC-001', 'patents', 'IP India', 'The Patents Act 1970', 'https://ipindia.gov.in', 'pending', 0, 0)
+            """
+        )
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO passages (passage_id, source_id, jurisdiction, authority, document_title, locator, paraphrased_content, source_url, source_type, review_status, is_synthetic, activated)
+            VALUES ('ORPHAN-PASS-001', 'UNACT-SRC-001', 'India', 'IP India', 'The Patents Act 1970', 'Section 3(p)', 'Traditional knowledge is not patentable.', 'https://ipindia.gov.in', 'statute', 'approved', 0, 1)
+            """
+        )
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO sources (source_id, topic, authority, title, official_url, verification_status, is_synthetic, activated)
+            VALUES ('SYN-PARENT-SRC', 'patents', 'IP India', 'Synthetic Parent', 'https://ipindia.gov.in', 'synthetic', 1, 1)
+            """
+        )
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO passages (passage_id, source_id, jurisdiction, authority, document_title, locator, paraphrased_content, source_url, source_type, review_status, is_synthetic, activated)
+            VALUES ('SYN-CHILD-PASS', 'SYN-PARENT-SRC', 'India', 'IP India', 'Patents Act 1970', 'Section 3(p)', 'Traditional knowledge is not patentable.', 'https://ipindia.gov.in', 'statute', 'approved', 0, 1)
+            """
+        )
+        db_conn.commit()
+
+        adapter = SQLiteFTS5QueryAdapter(db_conn)
+        req = AnswerRequest(
+            query="Is traditional knowledge patentable in India?",
+            jurisdiction=JurisdictionEnum.INDIA,
+            language=LanguageEnum.EN,
+        )
+        result = adapter.generate_answer(req, require_approved_evidence=True)
+        assert result.status == AnswerStatusEnum.ABSTAINED
+        assert result.evidence_status == EvidenceStatusEnum.INSUFFICIENT
+        assert len(result.claims) == 0
+        assert len(result.evidence) == 0
+    finally:
+        cur.execute("DELETE FROM passages WHERE passage_id IN ('ORPHAN-PASS-001', 'SYN-CHILD-PASS')")
+        cur.execute("DELETE FROM sources WHERE source_id IN ('UNACT-SRC-001', 'SYN-PARENT-SRC')")
+        db_conn.commit()
+
+
+def test_fts5_adapter_cross_jurisdiction_constraint_and_multi_locator_abstain(db_conn: sqlite3.Connection):
+    """
+    Safety Path 1 Regressions:
+    - An International query asking about 'Indian law' must abstain rather than returning WIPO text.
+    - A query naming two statutory locators (e.g. 'Section 3(p) and Section 99(z)') must abstain
+      when one of the requested locators is unsupported.
+    """
+    adapter = SQLiteFTS5QueryAdapter(db_conn)
+
+    cross_req = AnswerRequest(
+        query="What does Indian law say about traditional knowledge disclosure?",
+        jurisdiction=JurisdictionEnum.INTERNATIONAL,
+        language=LanguageEnum.EN,
+    )
+    cross_res = adapter.generate_answer(cross_req, require_approved_evidence=False)
+    assert cross_res.status == AnswerStatusEnum.ABSTAINED
+    assert len(cross_res.claims) == 0
+
+    multi_loc_req = AnswerRequest(
+        query="Compare Section 3(p) and Section 99(z) on traditional knowledge",
+        jurisdiction=JurisdictionEnum.INDIA,
+        language=LanguageEnum.EN,
+    )
+    multi_res = adapter.generate_answer(multi_loc_req, require_approved_evidence=False)
+    assert multi_res.status == AnswerStatusEnum.ABSTAINED
+    assert len(multi_res.claims) == 0

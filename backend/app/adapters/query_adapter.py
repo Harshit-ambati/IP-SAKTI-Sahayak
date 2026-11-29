@@ -7,15 +7,17 @@ to local evidence retrieval and answer synthesis.
 Key architectural invariants:
 1. Strict jurisdiction isolation: India queries only search India passages;
    International queries only search International passages.
-2. Strict activation gate: Only approved/activated corpus rows (activated = 1)
-   can be retrieved for answer synthesis.
+2. Strict activation gate: Only approved/activated corpus rows (p.activated = 1
+   and parent s.activated = 1) can be retrieved for answer synthesis.
 3. Answerability gate: Verifies that candidate retrieved passages materially support
-   the substantive subject matter of the query, rather than merely sharing generic
-   legal/procedural tokens (e.g. 'patent', 'india'). Mixed irrelevant queries cleanly abstain.
+   every substantive subject constraint and statutory locator in the query,
+   using word-boundary morphological stemming rather than arbitrary substrings or
+   permissive legal-regime filtering.
 4. Synthetic fixture isolation: Synthetic demo passages are NEVER marked as 'supported'
    legal evidence. Responses derived from synthetic fixtures are explicitly labelled mock/demo
    and receive evidence_status='partial'. Normal answer use requiring approved non-synthetic
-   evidence (require_approved_evidence=True) abstains if only synthetic fixtures exist.
+   evidence (require_approved_evidence=True) abstains if only synthetic fixtures exist, and
+   public callers cannot override this gate.
 5. Grounded claims: Every emitted claim's evidence_ids strictly map to retrieved
    and cited passages.
 6. Safe abstention: Zero approved evidence matches result in clean abstention
@@ -23,10 +25,9 @@ Key architectural invariants:
 """
 
 from abc import ABC, abstractmethod
-import math
 import re
 import sqlite3
-from typing import List, Optional, Tuple
+from typing import List, Optional, Set
 from fastapi import Depends
 
 from ..db.database import get_db
@@ -37,61 +38,202 @@ from ..models.schemas import (
     EvidencePassage,
     EvidenceStatusEnum,
     JurisdictionEnum,
-    LanguageEnum,
     Claim,
-    Intake,
 )
 
 _STOPWORDS = {
     "is", "a", "an", "the", "in", "on", "at", "to", "for", "of", "and", "or",
-    "what", "how", "where", "when", "why", "which", "who", "under", "about",
-    "with", "be", "are", "do", "does", "can", "could", "should", "would",
-    "by", "from", "as", "into", "through", "during", "before", "after",
+    "what", "how", "where", "when", "why", "which", "who", "whom", "whose",
+    "under", "about", "with", "be", "are", "was", "were", "am",
+    "do", "does", "did", "can", "could", "should", "would", "may", "might", "shall", "must",
+    "by", "from", "as", "into", "through", "during", "before", "after", "between",
     "it", "its", "this", "that", "these", "those", "have", "has", "had",
-    "use", "using", "used", "uses",
+    "use", "using", "used", "uses", "if", "so", "than", "then",
+    "i", "me", "my", "we", "our", "they", "their", "there",
 }
 
+# Only generic statutory/question-framing words that do not alter the material subject matter
+# or legal regime. Distinct IP regimes (e.g. trademark, copyright, WIPO) and jurisdiction
+# words must NOT be blindly stripped.
 _PROCEDURAL_TERMS = {
     "patent", "patents", "patentable", "patenting", "patentability", "patented",
-    "trademark", "trademarks", "copyright", "copyrights",
     "law", "laws", "act", "acts", "section", "sections", "sec",
     "rule", "rules", "regulation", "regulations", "provision", "provisions",
-    "india", "indian", "international", "overview", "wipo", "treaty", "treaties",
     "legal", "statute", "statutory", "query", "question",
-    "product", "products", "formula", "formulas", "formulation", "formulations",
     "eligible", "eligibility", "govern", "governed", "governing",
     "applicable", "apply", "requirement", "requirements", "compliance", "comply",
-    "approved", "unapproved", "status", "test", "demo", "sample", "example",
     "defined", "define", "definition", "definitions",
     "classified", "classify", "classification", "classifications",
 }
 
+_CANONICAL_STEMS = {
+    "formula": "formula",
+    "formulas": "formula",
+    "formulae": "formula",
+    "ayurveda": "ayurved",
+    "ayurvedic": "ayurved",
+    "disclose": "disclos",
+    "disclosed": "disclos",
+    "discloses": "disclos",
+    "disclosing": "disclos",
+    "disclosure": "disclos",
+    "disclosures": "disclos",
+    "treaty": "treaty",
+    "treaties": "treaty",
+    "traditional": "tradition",
+    "traditionally": "tradition",
+    "tradition": "tradition",
+    "knowledge": "knowledg",
+    "property": "propert",
+    "properties": "propert",
+    "classical": "classic",
+    "classic": "classic",
+    "invention": "invent",
+    "inventions": "invent",
+    "inventive": "invent",
+    "exclude": "exclud",
+    "excluded": "exclud",
+    "excludes": "exclud",
+    "excluding": "exclud",
+    "exclusion": "exclud",
+    "exclusions": "exclud",
+    "prohibit": "prohibit",
+    "prohibits": "prohibit",
+    "prohibited": "prohibit",
+    "prohibiting": "prohibit",
+    "prohibition": "prohibit",
+    "aggregation": "aggregat",
+    "aggregate": "aggregat",
+    "aggregated": "aggregat",
+    "genetic": "genet",
+    "genetics": "genet",
+    "resource": "resourc",
+    "resources": "resourc",
+    "applicant": "applic",
+    "applicants": "applic",
+    "application": "applic",
+    "applications": "applic",
+    "protective": "protect",
+    "protection": "protect",
+    "protect": "protect",
+    "medicinal": "medicin",
+    "medicine": "medicin",
+    "medicines": "medicin",
+    "proprietary": "proprietary",
+    "computer": "computer",
+    "component": "component",
+    "components": "component",
+}
+
+_LOCATOR_PATTERN = re.compile(r"\b\d+\([a-zA-Z0-9]+\)")
+_SYNTHETIC_BANNER_PATTERN = re.compile(r"\[synthetic\s+fixture(?:\s*-\s*international)?\]", re.IGNORECASE)
+
+
+def _stem_word(word: str) -> str:
+    """
+    Lightweight, deterministic word-level morphological normalizer.
+    Avoids aggressive 4-char truncation (so 'computer' never matches 'component',
+    and 'proprietary' never matches 'properties') while normalizing common domain plurals
+    and legal inflections.
+    """
+    w = word.lower()
+    if w in _CANONICAL_STEMS:
+        return _CANONICAL_STEMS[w]
+    if len(w) <= 3:
+        return w
+    if w.endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.endswith("ally") and len(w) > 6:
+        return w[:-4]
+    if w.endswith("ing") and len(w) > 6:
+        return w[:-3]
+    if w.endswith("ed") and len(w) > 5:
+        return w[:-2]
+    if w.endswith("es") and len(w) > 5 and not w.endswith(("ses", "xes", "zes")):
+        return w[:-2]
+    if w.endswith("s") and len(w) >= 5 and not w.endswith(("ss", "us", "is", "as")):
+        return w[:-1]
+    return w
+
 
 def _tokenize_query(query: str) -> List[str]:
-    """Extracts search terms, filtering stopwords and expanding common legal/patent stems."""
-    tokens = re.findall(r"\b[a-zA-Z0-9_-]+\b", query.lower())
+    """
+    Extracts FTS5 search terms, prioritizing substantive terms before procedural terms
+    so rare subject keywords are never crowded out by generic legal words.
+    """
+    tokens = re.findall(r"\b[a-zA-Z0-9]+\b", query.lower())
     meaningful = [t for t in tokens if t not in _STOPWORDS and len(t) > 1]
-    expanded = []
-    for t in meaningful:
-        expanded.append(f"{t}*")
+    substantive = [t for t in meaningful if t not in _PROCEDURAL_TERMS]
+    procedural = [t for t in meaningful if t in _PROCEDURAL_TERMS]
+    ordered = substantive + procedural
+
+    expanded: List[str] = []
+    for t in ordered:
+        tok = f"{t}*"
+        if tok not in expanded:
+            expanded.append(tok)
         if t.endswith("able") and len(t) > 5:
-            expanded.append(f"{t[:-4]}*")
+            stem = f"{t[:-4]}*"
+            if stem not in expanded:
+                expanded.append(stem)
         elif t.endswith("ability") and len(t) > 8:
-            expanded.append(f"{t[:-7]}*")
+            stem = f"{t[:-7]}*"
+            if stem not in expanded:
+                expanded.append(stem)
         elif t.endswith("ation") and len(t) > 6:
-            expanded.append(f"{t[:-5]}*")
+            stem = f"{t[:-5]}*"
+            if stem not in expanded:
+                expanded.append(stem)
+        elif t.endswith("ies") and len(t) > 4:
+            stem = f"{t[:-3]}y*"
+            if stem not in expanded:
+                expanded.append(stem)
+        elif t == "disclosure":
+            if "disclos*" not in expanded:
+                expanded.append("disclos*")
     return expanded[:12]
-
-
-def _extract_substantive_terms(query: str) -> List[str]:
-    """Extracts non-procedural substantive subject matter terms from the query."""
-    words = re.findall(r"\b[a-zA-Z0-9_-]+\b", query.lower())
-    return [w for w in words if w not in _STOPWORDS and w not in _PROCEDURAL_TERMS and len(w) > 2]
 
 
 def _extract_locators(query: str) -> List[str]:
     """Extracts explicit statutory locators like 3(p), 3(a), 2(b) from query."""
-    return re.findall(r"\b\d+\([a-zA-Z0-9]+\)", query.lower())
+    return _LOCATOR_PATTERN.findall(query.lower())
+
+
+def _extract_substantive_terms(
+    query: str,
+    jurisdiction: Optional[JurisdictionEnum] = None,
+) -> List[str]:
+    """
+    Extracts non-procedural substantive subject matter constraints from the query.
+    Removes matched statutory locators (so e.g. '3(p)' doesn't inject standalone '3'/'p'),
+    while retaining short acronyms/numbers ('AI', 'ML', '3D', '99') that constrain the subject.
+    Jurisdiction words ('india'/'indian' or 'international') are treated as framing only when
+    they match the active request jurisdiction.
+    """
+    cleaned = _LOCATOR_PATTERN.sub(" ", query.lower())
+    words = re.findall(r"\b[a-z0-9]+\b", cleaned)
+
+    framing_terms = set(_PROCEDURAL_TERMS)
+    if jurisdiction == JurisdictionEnum.INDIA:
+        framing_terms.update({"india", "indian"})
+    elif jurisdiction == JurisdictionEnum.INTERNATIONAL:
+        framing_terms.add("international")
+    elif jurisdiction is None:
+        framing_terms.update({"india", "indian", "international"})
+
+    return [
+        w for w in words
+        if w not in _STOPWORDS and w not in framing_terms and (len(w) >= 2 or w.isdigit())
+    ]
+
+
+def _passage_word_stems(passage: EvidencePassage) -> Set[str]:
+    """Extracts normalized word stems from a passage, stripping synthetic banner prefixes."""
+    clean_title = re.sub(r"^synthetic\s+", "", passage.document_title, flags=re.IGNORECASE)
+    clean_content = _SYNTHETIC_BANNER_PATTERN.sub(" ", passage.paraphrased_content)
+    passage_text = f"{clean_title} {passage.locator} {clean_content}".lower()
+    words = re.findall(r"\b[a-z0-9]+\b", passage_text)
+    return {_stem_word(w) for w in words}
 
 
 def _passage_supports_query(
@@ -103,29 +245,27 @@ def _passage_supports_query(
     Answerability Gate: checks if a candidate retrieved passage materially supports
     the substantive question.
 
-    Invariants (enforced per Harshit's safety review):
+    Invariants:
     1. If the query specifies explicit statutory locators (e.g. '3(p)'), the passage locator
        must match one of them.
-    2. If the query specifies substantive subject terms, EVERY substantive term must be
-       grounded in the passage text via stem matching. An unsupported material subject
-       constraint (e.g. 'drone') forces rejection even if a locator (e.g. 'Section 3(p)')
-       or other subject terms (e.g. 'traditional knowledge') match.
+    2. If the query specifies substantive subject terms, EVERY substantive term must match
+       a whole-word normalized stem in the passage text. An unsupported material subject
+       constraint (e.g. 'drone', 'AI', 'Rule 99', 'computer', 'proprietary', 'trademark')
+       forces rejection even if a locator or other subject terms match.
     3. If neither substantive terms nor locators exist, the passage cannot be verified.
     """
-    passage_text = f"{passage.document_title} {passage.locator} {passage.paraphrased_content}".lower()
-
     # 1. If explicit locators are present in query, passage MUST match at least one locator
     if locators:
         locator_matches = any(loc in passage.locator.lower() for loc in locators)
         if not locator_matches:
             return False
 
-    # 2. If substantive subject terms are present in query, EVERY term must be present
-    # in the passage text. Any missing term means the material subject is unsupported.
+    # 2. If substantive subject terms are present in query, EVERY term must match
+    # a normalized word stem in the passage text.
     if substantive_terms:
+        stems = _passage_word_stems(passage)
         for term in substantive_terms:
-            stem = term[:4] if len(term) >= 5 else term
-            if stem not in passage_text:
+            if _stem_word(term) not in stems:
                 return False
         return True
 
@@ -175,11 +315,12 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
         require_approved_evidence: bool = True,
     ) -> List[EvidencePassage]:
         """
-        Executes full-text retrieval on passages_fts joined with passages table.
+        Executes full-text retrieval on passages_fts joined with passages and sources tables.
         Strictly enforces:
         - p.jurisdiction = jurisdiction.value
-        - p.activated = 1 (preliminary corpus rows are excluded)
-        - If require_approved_evidence=True: p.is_synthetic = 0 AND p.review_status = 'approved'
+        - p.activated = 1 AND s.activated = 1 (preliminary corpus rows are excluded)
+        - If require_approved_evidence=True:
+          p.is_synthetic = 0 AND s.is_synthetic = 0 AND p.review_status = 'approved'
         """
         terms = _tokenize_query(query)
         if not terms:
@@ -188,7 +329,11 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
         fts_expression = " OR ".join(terms)
         passages: List[EvidencePassage] = []
 
-        synthetic_filter = "AND p.is_synthetic = 0 AND p.review_status = 'approved'" if require_approved_evidence else ""
+        synthetic_filter = (
+            "AND p.is_synthetic = 0 AND s.is_synthetic = 0 AND p.review_status = 'approved'"
+            if require_approved_evidence
+            else ""
+        )
 
         try:
             cur = self.conn.cursor()
@@ -201,9 +346,11 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
                        bm25(passages_fts) as rank
                 FROM passages_fts
                 JOIN passages p ON p.rowid = passages_fts.rowid
+                JOIN sources s ON s.source_id = p.source_id
                 WHERE passages_fts MATCH ?
                   AND p.jurisdiction = ?
                   AND p.activated = 1
+                  AND s.activated = 1
                   {synthetic_filter}
                 ORDER BY rank
                 LIMIT ?
@@ -247,23 +394,29 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
         if not clean_terms:
             return []
 
-        like_clauses = " OR ".join(["p.paraphrased_content LIKE ? OR p.document_title LIKE ?" for _ in clean_terms])
-        synthetic_filter = "AND p.is_synthetic = 0 AND p.review_status = 'approved'" if require_approved_evidence else ""
+        like_clauses = " OR ".join(["p.paraphrased_content LIKE ? OR p.document_title LIKE ? OR p.locator LIKE ?" for _ in clean_terms])
+        synthetic_filter = (
+            "AND p.is_synthetic = 0 AND s.is_synthetic = 0 AND p.review_status = 'approved'"
+            if require_approved_evidence
+            else ""
+        )
 
         params = []
         for ct in clean_terms:
-            params.extend([f"%{ct}%", f"%{ct}%"])
+            params.extend([f"%{ct}%", f"%{ct}%", f"%{ct}%"])
         params.extend([jurisdiction.value, limit])
 
         sql = f"""
             SELECT p.passage_id, p.source_id, p.jurisdiction, p.authority,
-               p.document_title, p.locator, p.paraphrased_content,
-               p.source_url, p.source_type, p.review_status,
-               p.review_note, p.is_synthetic, p.activated
+                   p.document_title, p.locator, p.paraphrased_content,
+                   p.source_url, p.source_type, p.review_status,
+                   p.review_note, p.is_synthetic, p.activated
             FROM passages p
+            JOIN sources s ON s.source_id = p.source_id
             WHERE ({like_clauses})
               AND p.jurisdiction = ?
               AND p.activated = 1
+              AND s.activated = 1
               {synthetic_filter}
             LIMIT ?
         """
@@ -305,14 +458,21 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
             else None
         )
 
-        # 1. Retrieve candidates from index.
-        # Strict evidence safety: defaults to requiring approved non-synthetic evidence.
+        # 1. Retrieve candidate pool from index (larger than final output limit so
+        # rare substantive terms are not crowded out by generic legal terms).
         raw_passages = self.search_passages(
             query=request.query,
             jurisdiction=request.jurisdiction,
-            limit=5,
+            limit=15,
             require_approved_evidence=require_approved_evidence,
         )
+
+        # Defense-in-depth invariant in Python layer
+        if require_approved_evidence:
+            raw_passages = [
+                p for p in raw_passages
+                if not p.is_synthetic and p.review_status == "approved"
+            ]
 
         # 2. Case: Zero passages found in DB
         if not raw_passages:
@@ -348,17 +508,24 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
                 evidence_status=EvidenceStatusEnum.INSUFFICIENT,
                 corpus_version="v0.2-fts5-adapter",
                 model_version="fts5-retrieval-adapter-v1",
-                is_synthetic_fixture=False if require_approved_evidence else True,
+                is_synthetic_fixture=False,
             )
 
         # 3. Answerability Gate: Check whether retrieved passages support the substantive query
-        substantive_terms = _extract_substantive_terms(request.query)
+        substantive_terms = _extract_substantive_terms(request.query, request.jurisdiction)
         locators = _extract_locators(request.query)
 
         supported_passages = [
             p for p in raw_passages
             if _passage_supports_query(p, substantive_terms, locators)
-        ]
+        ][:5]
+
+        # If multiple locators were specified in the query, every locator must be satisfied
+        if locators and supported_passages and not all(
+            any(loc in p.locator.lower() for p in supported_passages)
+            for loc in locators
+        ):
+            supported_passages = []
 
         # Mixed query rejection: query has substantive terms or locators, but candidate passages do not support them
         if not supported_passages:
@@ -392,7 +559,7 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
                 evidence_status=EvidenceStatusEnum.INSUFFICIENT,
                 corpus_version="v0.2-fts5-adapter",
                 model_version="fts5-retrieval-adapter-v1",
-                is_synthetic_fixture=any(p.is_synthetic for p in raw_passages),
+                is_synthetic_fixture=False,
             )
 
         # 4. Synthesize Answer from Supported Passages

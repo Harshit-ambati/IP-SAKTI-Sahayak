@@ -15,8 +15,8 @@ import sqlite3
 import uuid
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
+from ... import config
 from ...adapters.query_adapter import QueryEngineAdapter, get_query_adapter
-from ...config import AUDIT_LOG_ENABLED, ALLOW_SYNTHETIC_DEMO
 from ...db.database import get_db
 from ...models.schemas import (
     AnswerRequest,
@@ -46,15 +46,15 @@ def generate_answer(
     """
     Executes answer generation via the configured QueryEngineAdapter.
     Enforces approved evidence gate: callers cannot relax or override this.
-    Only server-side ALLOW_SYNTHETIC_DEMO configuration can permit synthetic demo retrieval.
+    Only server-side config.ALLOW_SYNTHETIC_DEMO can permit synthetic demo retrieval.
     Records a privacy-preserving audit event without user secret formulation data.
     """
     request_id = str(uuid.uuid4())
     timestamp = datetime.now(timezone.utc).isoformat()
 
     # Enforce approved evidence gate: callers cannot relax or override this.
-    # Only server-side ALLOW_SYNTHETIC_DEMO configuration can permit synthetic demo retrieval.
-    require_approved = not ALLOW_SYNTHETIC_DEMO
+    # Only server-side config.ALLOW_SYNTHETIC_DEMO can permit synthetic demo retrieval.
+    require_approved = not config.ALLOW_SYNTHETIC_DEMO
 
     # Delegate retrieval and synthesis to the stable query adapter
     result = query_adapter.generate_answer(
@@ -64,7 +64,7 @@ def generate_answer(
 
     # Privacy-Compliant Audit Event Logging
     # MUST NOT log user query text, full formulation, or confidential ingredients.
-    if AUDIT_LOG_ENABLED:
+    if config.AUDIT_LOG_ENABLED:
         try:
             audit_id = str(uuid.uuid4())
             evidence_ids_str = json.dumps([c.evidence_ids for c in result.claims])
