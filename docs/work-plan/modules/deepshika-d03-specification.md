@@ -341,7 +341,16 @@ function displayAnswer(answerResult) {
 - **Controlled Scope:** Translations apply solely to user claims, assumptions, UI controls, and safe limitation notices within the supported ASU / Ayush / IP scope.
 - **Mandatory Exception Banner:** Whenever unreviewed dynamic translations occur, the top-level safety fallback banner is compulsory.
 
-### Peer Review Assignments for Task D-03
-- **Thulasi (`@Nagathulasi01`)**: Terminology accuracy of Controlled Glossary v1 (90 terms) and statutory classifications in paired fixtures.
-- **Sabeena (`@syed-sabeena-sultana-27`)**: Usability, readability, cognitive clarity of Hindi claim phrasings, and safe abstention presentation.
-- **Harshit (`@Harshit-ambati`)**: Shared schema compliance (`contracts/v1/sahayak.schema.json`), 100% citation parity integrity, and evidence mapping verification.
+### Peer Review Status & Verification Record for Task D-03
+- **Sabeena (`@syed-sabeena-sultana-27`) — APPROVED**:
+  - Validated Hindi phrasing and cognitive clarity across all 6 scenarios (`PAIR-001` through `PAIR-006`) in `data/translations/paired_answer_fixtures.json`.
+  - Confirmed accessibility of dual-script technical anchors (Classical ASU / शास्त्रीय आयुर्वेद, सिद्ध या यूनानी; Standardized plant fraction / मानकीकृत पादप अंश).
+  - Verified 3-limb disease cure prohibition (Regulation 8 in `PAIR-002`) and Section 3(p) synergy examination context (`PAIR-004`).
+  - Verified safe fallback and unreviewed translation banner routing in `PAIR-004`.
+  - Verified cosmetic vs. drug boundary in `PAIR-005` preventing unlawful disease treatment claims.
+  - Verified jurisdictional referrals in `PAIR-003` (CDSCO) and `PAIR-006` (NBA / Biodiversity Act) cleanly suppressing affirmative claims (`claims: []`).
+  - Confirmed 100% citation parity and frontend rendering readiness (`frontend/js/multilingual.js`) for Akshay's integration.
+- **Thulasi (`@Nagathulasi01`) — PENDING REVIEW**:
+  - Terminology accuracy of Controlled Glossary v1 (90 terms across 4 domains) and statutory classifications in paired fixtures.
+- **Harshit (`@Harshit-ambati`) — PENDING RE-REVIEW**:
+  - Re-review of 3 addressed findings (commits `d2bcba5` and `2c70b27`): Draft 2020-12 JSON Schema compliance, claim-to-evidence referential integrity (96/96 checks passed), jurisdiction isolation (`PASS-025`), and pending activation disclosure.
