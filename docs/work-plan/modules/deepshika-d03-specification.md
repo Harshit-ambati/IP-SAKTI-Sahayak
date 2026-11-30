@@ -353,4 +353,8 @@ function displayAnswer(answerResult) {
 - **Thulasi (`@Nagathulasi01`) — PENDING REVIEW**:
   - Terminology accuracy of Controlled Glossary v1 (90 terms across 4 domains) and statutory classifications in paired fixtures.
 - **Harshit (`@Harshit-ambati`) — PENDING RE-REVIEW**:
-  - Re-review of 3 addressed findings (commits `d2bcba5` and `2c70b27`): Draft 2020-12 JSON Schema compliance, claim-to-evidence referential integrity (96/96 checks passed), jurisdiction isolation (`PASS-025`), and pending activation disclosure.
+  - Re-review confirmed PASS-025 jurisdiction mapping, claim-to-evidence links, and demonstration notices in current fixtures (96/96 checks).
+  - Requested resolution for two verification script edge cases:
+    1. Enforce strict failure (12/12 schema check failures) if `jsonschema` library is missing, preventing false compliance reporting.
+    2. Check both English and Hindi evidence arrays for jurisdiction isolation, guaranteeing India-only evidence in the Hindi half of international answers is caught.
+  - Both fixes implemented in `scripts/verify_citation_parity.py` and validated with negative test reproductions. Awaiting final sign-off.

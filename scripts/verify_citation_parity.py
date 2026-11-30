@@ -208,7 +208,7 @@ def run_checks():
     if json_validator is not None:
         print("[INFO] Initialized official Draft202012 JSON Schema Validator against contracts/v1/sahayak.schema.json")
     else:
-        print("[WARNING] jsonschema package not available; relying on built-in schema validator.")
+        print("[ERROR] 'jsonschema' package not available or schema file missing; formal JSON Schema checks will FAIL.")
 
     total_checks = 0
     passed_checks = 0
@@ -226,8 +226,8 @@ def run_checks():
         hi_obj = pair.get("hi", {})
 
         # 1. Formal JSON Schema Validation (EN)
+        total_checks += 1
         if json_validator is not None:
-            total_checks += 1
             try:
                 json_validator.validate(en_obj)
                 passed_checks += 1
@@ -237,10 +237,15 @@ def run_checks():
                 err_msg = f"{pair_id} (EN): JSON Schema validation error: {e}"
                 all_errors.append(err_msg)
                 print(f"  [FAIL] {err_msg}")
+        else:
+            failed_checks += 1
+            err_msg = f"{pair_id} (EN): Formal JSON Schema validation unavailable (requires 'jsonschema' package and contracts/v1/sahayak.schema.json)"
+            all_errors.append(err_msg)
+            print(f"  [FAIL] {err_msg}")
 
         # 2. Formal JSON Schema Validation (HI)
+        total_checks += 1
         if json_validator is not None:
-            total_checks += 1
             try:
                 json_validator.validate(hi_obj)
                 passed_checks += 1
@@ -250,6 +255,11 @@ def run_checks():
                 err_msg = f"{pair_id} (HI): JSON Schema validation error: {e}"
                 all_errors.append(err_msg)
                 print(f"  [FAIL] {err_msg}")
+        else:
+            failed_checks += 1
+            err_msg = f"{pair_id} (HI): Formal JSON Schema validation unavailable (requires 'jsonschema' package and contracts/v1/sahayak.schema.json)"
+            all_errors.append(err_msg)
+            print(f"  [FAIL] {err_msg}")
 
         # 3. Built-in Structural Schema Validation for EN
         total_checks += 1
@@ -354,21 +364,27 @@ def run_checks():
         # 9. Strict Jurisdiction Isolation Check (Zero India-only in International, Zero International in India)
         total_checks += 1
         jurisdiction_ok = True
-        evidence_list = en_obj.get("evidence", [])
-        for ep in evidence_list:
-            ep_jur = ep.get("jurisdiction")
-            if pair_jurisdiction == "international_overview":
-                if ep_jur != "international_overview":
-                    jurisdiction_ok = False
-                    all_errors.append(f"{pair_id}: International fixture cites non-international evidence '{ep.get('passage_id')}' (jurisdiction='{ep_jur}')")
-            elif pair_jurisdiction == "India":
-                if ep_jur != "India":
-                    jurisdiction_ok = False
-                    all_errors.append(f"{pair_id}: India fixture cites non-India evidence '{ep.get('passage_id')}' (jurisdiction='{ep_jur}')")
+        for lang_code, obj in [("EN", en_obj), ("HI", hi_obj)]:
+            for ep in obj.get("evidence", []):
+                ep_jur = ep.get("jurisdiction")
+                if pair_jurisdiction == "international_overview":
+                    if ep_jur != "international_overview":
+                        jurisdiction_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({lang_code}): International fixture cites non-international evidence "
+                            f"'{ep.get('passage_id')}' (jurisdiction='{ep_jur}')"
+                        )
+                elif pair_jurisdiction == "India":
+                    if ep_jur != "India":
+                        jurisdiction_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({lang_code}): India fixture cites non-India evidence "
+                            f"'{ep.get('passage_id')}' (jurisdiction='{ep_jur}')"
+                        )
 
         if jurisdiction_ok:
             passed_checks += 1
-            print(f"  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to {pair_jurisdiction}")
+            print(f"  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to {pair_jurisdiction} across EN and HI")
         else:
             failed_checks += 1
             print(f"  [FAIL] Jurisdiction Isolation failed in {pair_id}")
@@ -378,19 +394,20 @@ def run_checks():
         corpus_status_ok = True
         en_lims = en_obj.get("limitations", [])
         hi_lims = hi_obj.get("limitations", [])
-        has_pending = any(ep.get("review_status") == "pending" for ep in evidence_list)
+        all_evidence = en_obj.get("evidence", []) + hi_obj.get("evidence", [])
+        has_pending = any(ep.get("review_status") == "pending" for ep in all_evidence)
         if has_pending:
             if not any("pending" in lim.lower() for lim in en_lims) or not any("pending" in lim.lower() for lim in hi_lims):
                 corpus_status_ok = False
                 all_errors.append(f"{pair_id}: Contains pending evidence passages but limitations do not disclose pending status")
             # Ensure none are falsely labeled approved
-            if any(ep.get("review_status") == "approved" for ep in evidence_list):
+            if any(ep.get("review_status") == "approved" for ep in all_evidence):
                 corpus_status_ok = False
                 all_errors.append(f"{pair_id}: Mixed approved and pending statuses without clear provenance")
 
         if corpus_status_ok:
             passed_checks += 1
-            print(f"  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)")
+            print(f"  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)")
         else:
             failed_checks += 1
             print(f"  [FAIL] Corpus Activation Status Transparency failed in {pair_id}")
