@@ -8,6 +8,7 @@
   - Preceding Phase Task D-02 ([PR #10](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/10)) **MERGED into `main`** at commit `e7e5b8c7bba23f9fd6a6bf9d734a275e3166b3fc` (`2026-11-28T20:02:06Z`).
   - Prior Phase Task D-01 ([PR #2](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/2)) **MERGED into `main`** at commit `95504a35e80f60acd773bcf51f8d50a2a5e8ec41`.
   - Phase Task Issue: [Issue #17](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/issues/17).
+  - Draft Pull Request: [PR #18](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/18).
   - Scoped Working Branch: `deepshika/d-03-phase-3`.
 - **Reviewers:**
   - Thulasi (`@Nagathulasi01`) — Domain terminology, statutory classification, and legal vocabulary.
