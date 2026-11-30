@@ -355,9 +355,9 @@ function displayAnswer(answerResult) {
   - Confirmed 100% citation parity across all 6 product route fixtures.
   - Verified statutory negations (patentability exclusions, non-parenteral restrictions, and disease claim bars) maintain strict legal force between English and Hindi with zero semantic drift.
   - Incorporated advisory polish in `PAIR-002` dropping the qualifier "synthetic" from "no added synthetic vitamins" to match the unqualified bar under FSSAI Regulation 3(4).
-- **Harshit (`@Harshit-ambati`) — PENDING FINAL SIGN-OFF (Review #6118661918)**:
-  - Re-review confirmed PASS-025 jurisdiction mapping, claim-to-evidence links, and demonstration notices in current fixtures (96/96 checks).
-  - Resolved two verification script edge cases in commit `128bbca`:
-    1. Enforced strict failure (12/12 schema check failures) if `jsonschema` library is missing, preventing false compliance reporting.
-    2. Checked both English and Hindi evidence arrays for jurisdiction isolation, guaranteeing India-only evidence in the Hindi half of international answers is caught.
-  - Awaiting Harshit's final sign-off.
+- **Harshit (`@Harshit-ambati`) — APPROVED**:
+  - Re-reviewed PR #18 at commit `128bbca` and approved the technical scope.
+  - Confirmed 96/96 check pass in normal test suite with Draft 2020-12 schema validator.
+  - Validated that missing `jsonschema` library causes the verifier to fail closed (12 failures, exit 1).
+  - Validated that domestic Indian evidence injected into Hindi international fixtures is strictly rejected by the dual-language isolation check.
+  - Noted phase boundary: approval does not activate corpus passages or clear the D-04 phase gate; Task D-03 PR #18 must merge into `main` before D-04 begins.
