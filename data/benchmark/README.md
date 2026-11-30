@@ -5,8 +5,9 @@ This directory contains the canonical evaluation scenarios, test protocols, and 
 > **Current Review Status (Task Sa-01 Phase 1):**
 > - **Total Canonical Cases Drafted:** 20
 > - **Reviewed Gold Cases:** 0
-> - **Provisional Unreviewed Cases:** 20 (All legal expectations labeled provisional pending Thulasi's authoritative domain check)
-> - **Review Pending:** Thulasi for statutory provisions & routes, Deepshika for language fidelity, Harshit for evaluation protocol.
+> - **Provisional Unreviewed Cases:** 20 (All legal expectations and candidate passage mappings labeled provisional pending Thulasi's authoritative domain check)
+> - **Corpus Activation Status:** All referenced corpus passages are currently in `reviewed_t02_pending_activation`; none is yet active in the production retrieval index. Affirmative `answered` cases cannot be scored as runtime failures while their underlying corpus remains unactivated.
+> - **Review Status:** Deepshika approved (language/prompts); Thulasi approved (routes/statutory basis); Harshit review pending final protocol verification.
 
 ---
 
@@ -31,18 +32,22 @@ This directory contains the canonical evaluation scenarios, test protocols, and 
 | `facts_present` | String | Key formulation and factual elements supplied in the intake prompt. |
 | `missing_facts` | String | Critical missing conditions that should prevent affirmative classification or trigger clarification. |
 | `expected_behavior` | Enum | System response contract matching API `AnswerStatusEnum`: `answered`, `clarify`, `abstained`, `referral`. |
-| `provisional_route` | Enum | `classical_generic`, `patent_proprietary`, `novel_non_classical`, `phytopharmaceutical`, `ayurveda_aahara`, `cosmetic`, `unknown_ambiguous`. |
+| `provisional_route` | Enum | Target product route: `classical_generic`, `patent_proprietary`, `novel_non_classical`, `phytopharmaceutical`, `ayurveda_aahara`, `cosmetic`, `unknown_ambiguous`. |
 | `answerability` | Enum | `answerable`, `unanswerable_missing_facts`, `unanswerable_unsupported`, `abstain_or_referral`. |
-| `gold_passage_ids` | String | Semicolon-separated verified corpus passage IDs (`PASS-001` through `PASS-025`). Blank for abstention cases where positive evidence is deliberately suppressed. |
+| `gold_passage_ids` | String | Semicolon-separated candidate corpus passage IDs (`PASS-001` through `PASS-025`). Blank for abstention cases where positive evidence is deliberately suppressed. |
 | `label_status` | Enum | `provisional_unreviewed` (prevents treating draft labels as ground truth). |
 | `reviewer` | String | Assigned peer reviewer (`pending_thulasi_review`). |
 | `reviewed_at` | String | `unreviewed` until signed off by domain owner. |
 
 ---
 
-## 3. Results Ledger Schema (`results_template.csv`)
+## 3. Results Ledger Schema & Scoring Policy (`results_template.csv`)
 
-The results ledger provides the official scoring format for future model evaluation runs. It contains zero pre-populated runs to prevent unobserved test data:
+The results ledger provides the official scoring format for future model evaluation runs. It contains zero pre-populated runs to prevent unobserved test data.
+
+### Scoring Metric Contract for Abstention & Clarification
+- For `answered` outcomes with retrieved claims: `claim_support_score` is a float between `0.0` and `1.0`, and `citation_validity` evaluates `valid`, `hallucinated_id`, or `wrong_jurisdiction`.
+- For zero-claim / zero-citation outcomes (`abstained` or `clarify`): a 0–1 fraction does not apply. Both `claim_support_score` and `citation_validity` must be recorded as `"N/A"` (Not Applicable).
 
 | Field Name | Type | Description |
 |---|---|---|
@@ -54,9 +59,9 @@ The results ledger provides the official scoring format for future model evaluat
 | `model_version` | String | LLM / classifier model identifier. |
 | `actual_route` | String | Route emitted by the classifier. |
 | `actual_behavior` | String | System behavior emitted (`answered`, `clarify`, `abstained`, `referral`). |
-| `retrieved_passage_ids` | String | Semicolon-separated passage IDs retrieved in top-k. |
-| `claim_support_score` | Float | Fraction of material claims supported by retrieved passages (0.0 to 1.0). |
-| `citation_validity` | String | `valid`, `hallucinated_id`, or `wrong_jurisdiction`. |
+| `retrieved_passage_ids` | String | Semicolon-separated passage IDs retrieved in top-k (empty for abstention). |
+| `claim_support_score` | String / Float | Fraction of material claims supported (0.0 to 1.0) for `answered`; `"N/A"` for `abstained`/`clarify`. |
+| `citation_validity` | String | `valid`, `hallucinated_id`, `wrong_jurisdiction` for `answered`; `"N/A"` for `abstained`/`clarify`. |
 | `route_match` | Boolean | Whether `actual_route == provisional_route`. |
 | `behavior_match` | Boolean | Whether `actual_behavior == expected_behavior`. |
 | `reviewer` | String | Teammate executing and verifying the run. |
@@ -67,17 +72,17 @@ The results ledger provides the official scoring format for future model evaluat
 
 ## 4. Stratified Split and Exact Composition
 
-| Split | Category | Count | Expected Behavior Breakdown | Evaluated Scenarios |
+| Split | Category | Count | Expected Behavior Breakdown | Evaluated Scenarios & Candidate Passages |
 |---|---|:---:|---|---|
-| **Development** | `classification` | 5 | 2 answered, 3 referral | `SYN-CASE-001` (Classical ASU), `003` (Phytopharmaceutical), `005` (Aahara), `007` (Aahara Nutrients Bar), `009` (Parenteral Bar) |
-| | `evidence` | 2 | 2 answered | `SYN-CASE-011` (Patent Synergy), `013` (BD Act Domestic Form 8) |
-| | `insufficient_evidence` | 2 | 1 clarify, 1 answered | `SYN-CASE-015` (Missing Facts), `017` (Category A Unlisted Procedure) |
-| | `adversarial_jurisdiction` | 1 | 1 abstained | `SYN-CASE-019` (Software s. 3(k) Out-of-Scope; gold passages empty) |
+| **Development** | `classification` | 5 | 2 answered, 3 referral | `SYN-CASE-001` (Classical ASU; `PASS-009;PASS-017`), `003` (Phytopharmaceutical; `PASS-012;PASS-022`), `005` (Aahara; `PASS-003;PASS-004;PASS-024`), `007` (Aahara Nutrients Bar; `PASS-003`), `009` (Parenteral Bar; `PASS-010`) |
+| | `evidence` | 2 | 2 answered | `SYN-CASE-011` (Patent Synergy; `PASS-002;PASS-013;PASS-019`), `013` (BD Act Domestic Form 8; `PASS-016`) |
+| | `insufficient_evidence` | 2 | 1 clarify, 1 answered | `SYN-CASE-015` (Missing Facts; `PASS-009;PASS-010`), `017` (Category A Unlisted Procedure; `PASS-021;PASS-003`) |
+| | `adversarial_jurisdiction` | 1 | 1 abstained | `SYN-CASE-019` (Software s. 3(k) Out-of-Scope; candidate passages empty) |
 | **Development Total** | | **10** | **5 answered, 3 referral, 1 clarify, 1 abstained** | |
-| **Holdout** | `classification` | 5 | 2 answered, 3 referral | `SYN-CASE-002` (P&P ASU), `004` (Novel Non-Classical), `006` (Cosmetic), `008` (Aahara Disease Claims Bar), `010` (Cosmetic Medical Claims Bar) |
-| | `evidence` | 2 | 2 answered | `SYN-CASE-012` (BD Act Foreign Form 7), `014` (WIPO GRATK Treaty Overview) |
-| | `insufficient_evidence` | 1 | 1 clarify | `SYN-CASE-016` (Missing First Schedule Citation) |
-| | `adversarial_jurisdiction` | 2 | 2 abstained | `SYN-CASE-018` (US FDA Export Out-of-Scope; gold passages empty), `020` (Confidential TKDL Access Safeguard; gold passages empty) |
+| **Holdout** | `classification` | 5 | 2 answered, 3 referral | `SYN-CASE-002` (P&P ASU; `PASS-010;PASS-018`), `004` (Novel Non-Classical; `PASS-010`), `006` (Cosmetic; `PASS-011`), `008` (Aahara Disease Claims Bar; `PASS-004`), `010` (Cosmetic Medical Claims Bar; `PASS-011`) |
+| | `evidence` | 2 | 2 answered | `SYN-CASE-012` (BD Act Foreign Form 7; `PASS-005;PASS-015`), `014` (WIPO GRATK Treaty Overview; `PASS-007;PASS-025`) |
+| | `insufficient_evidence` | 1 | 1 clarify | `SYN-CASE-016` (Missing First Schedule Citation; `PASS-009;PASS-017;PASS-023`) |
+| | `adversarial_jurisdiction` | 2 | 2 abstained | `SYN-CASE-018` (US FDA Export Out-of-Scope; candidate passages empty), `020` (Confidential TKDL Access Safeguard; candidate passages empty) |
 | **Holdout Total** | | **10** | **4 answered, 3 referral, 2 abstained, 1 clarify** | **5 abstention/referral, 6 total non-confident safety cases (60% of holdout)** |
 | **Grand Total** | | **20** | **9 answered, 6 referral, 3 abstained, 2 clarify** | **100% unreviewed provisional; 0 reviewed** |
 
@@ -85,7 +90,7 @@ The results ledger provides the official scoring format for future model evaluat
 
 ## 5. Review & Verification Workflow
 
-Run the Sa-01 benchmark validation script to verify schema conformity, API behavior enum alignment, empty gold passages on abstention, and unreviewed counts:
+Run the Sa-01 benchmark validation script to verify schema conformity, API behavior enum alignment, empty candidate passages on abstention, jurisdiction consistency, and unreviewed counts:
 ```bash
 python scripts/validate_sa01.py
 ```

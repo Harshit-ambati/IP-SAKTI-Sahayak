@@ -11,7 +11,9 @@ Verifies:
    {'answered', 'clarify', 'abstained', 'referral'}.
 5. Abstention gold passage suppression: cases with expected_behavior == 'abstained'
    must have empty gold_passage_ids (no fabricated supporting passages for out-of-scope/adversarial queries).
-6. Referential integrity: all non-empty gold_passage_ids exist in data/corpus/passages.csv.
+6. Referential integrity and jurisdiction consistency:
+   - All non-empty gold_passage_ids exist in data/corpus/passages.csv.
+   - Every candidate passage's jurisdiction strictly matches the scenario's jurisdiction_requested.
 7. Exact holdout safety audit: 4 answered, 3 referral, 2 abstained, 1 clarify
    (5 abstention/referral, 6 total non-confident safety cases).
 8. Explicit count of reviewed versus unreviewed cases (asserts 0 reviewed, 20 unreviewed).
@@ -109,11 +111,17 @@ def main():
     unreviewed_count = 0
     reviewed_count = 0
 
-    # Read verified corpus passages for referential integrity
+    # Read corpus passages for referential integrity and jurisdiction matching
+    corpus_passages = {}
     with open(PASSAGES_PATH, mode="r", encoding="utf-8") as f:
         p_reader = csv.reader(f)
-        next(p_reader)
-        verified_passage_ids = {p[0] for p in p_reader}
+        p_header = next(p_reader)
+        # header: passage_id,source_id,jurisdiction,authority,document_title,locator,paraphrased_content,source_url,source_type,review_status,review_note
+        for row in p_reader:
+            pid = row[0]
+            p_jur = row[2]
+            p_status = row[9]
+            corpus_passages[pid] = {"jurisdiction": p_jur, "review_status": p_status}
 
     for i, r in enumerate(scen_rows):
         cid, split, cat, lang, jur, prompt, facts, missing, beh, route, ans, gold_pids, status, reviewer, rev_at = r
@@ -150,11 +158,13 @@ def main():
         if beh == "abstained":
             assert gold_pids == "", f"Row {i+1} ({cid}) expected_behavior is 'abstained' but lists gold passages '{gold_pids}'; abstentions must have empty gold passages!"
 
-        # Check passage referential integrity
+        # Check passage referential integrity and strict jurisdiction matching
         if gold_pids and gold_pids.strip():
             pids = [p.strip() for p in gold_pids.split(";")]
             for pid in pids:
-                assert pid in verified_passage_ids, f"Row {i+1} ({cid}) references unknown passage ID: '{pid}'"
+                assert pid in corpus_passages, f"Row {i+1} ({cid}) references unknown passage ID: '{pid}'"
+                p_jur = corpus_passages[pid]["jurisdiction"]
+                assert p_jur == jur, f"Row {i+1} ({cid}) jurisdiction mismatch: scenario requested '{jur}' but candidate passage '{pid}' has jurisdiction '{p_jur}'"
 
     assert split_counts["development"] == 10, f"Expected 10 development cases, got {split_counts['development']}"
     assert split_counts["holdout"] == 10, f"Expected 10 holdout cases, got {split_counts['holdout']}"
@@ -162,6 +172,7 @@ def main():
     print(f"      Category distribution: {category_counts} (OK)")
     print(f"      Route distribution: {route_counts} (OK)")
     print(f"      Behavior distribution: {behavior_counts} (OK)")
+    print("      Referential integrity & strict jurisdiction matching: 100% verified (OK)")
 
     # 3. Holdout safety count check
     print("\n[3/6] Auditing holdout set safety composition...")
