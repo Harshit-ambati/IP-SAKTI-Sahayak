@@ -26,20 +26,25 @@ Task D-03 delivers the core multilingual answer infrastructure, Hindi display in
    - Validated by [`scripts/verify_glossary.py`](../../../scripts/verify_glossary.py).
 2. **Paired Bilingual Answer Contract Fixtures (`data/translations/paired_answer_fixtures.json`)**:
    - 6 comprehensive paired English and Hindi `AnswerResult` fixtures across supported classification routes (`classical_generic`, `ayurveda_aahara`, `phytopharmaceutical`, `patent_proprietary`, `cosmetic`, `novel_non_classical`) and statuses (`answered`, `abstained`, `referral`).
-   - Conforms 100% to `contracts/v1/sahayak.schema.json`. Zero invented fields.
+   - Validated directly against official JSON Schema `contracts/v1/sahayak.schema.json` using `jsonschema.Draft202012Validator`. Zero invented fields.
 3. **100% Citation Parity & Invariant Anchor Guarantee**:
    - Every cited passage (`passage_id`), source document (`source_id`), locator, and official URL remains **100% identical in ASCII Latin notation** across English and Hindi views.
    - Claim-level `evidence_ids` arrays correspond 1:1 between paired responses.
-4. **Statutory Preservation & Dual-Script Standards**:
+4. **Strict Jurisdiction Isolation**:
+   - International overview fixture (`PAIR-006`) strictly cites international-only evidence (`PASS-007` and `PASS-025` from `REAL-006`), eliminating any cross-jurisdiction leakage of domestic Indian legislation into international overview answers.
+5. **Corpus Activation Status Transparency**:
+   - Accurately reflects `review_status: "pending"` (reviewed_t02_pending_activation) across all unactivated corpus passages.
+   - Avoids mislabeling unactivated excerpts as "verified"; displays `Pending Formal Activation` / `औपचारिक सक्रियण लंबित (Pending)` badges and discloses pending activation in limitations.
+6. **Statutory Preservation & Dual-Script Standards**:
    - All section numbers (`Section 3(p)`, `Section 3(e)`, `Section 3(aaa)`), rule numbers (`Rule 2(eb)`, `Rule 158-B(I)`), regulation numbers (`Regulation 2(b)`, `Regulation 8`), and institutional acronyms (`AYUSH`, `FSSAI`, `NBA`, `TKDL`, `WIPO`) remain visible and immutable in Latin script.
-5. **Safe Dynamic Translation Fallback Mechanism**:
+7. **Safe Dynamic Translation Fallback Mechanism**:
    - Whenever an unreviewed statutory provision or dynamic translation occurs, the system fails safely by injecting a standardized localized warning banner:
      - **Hindi:** `"इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।"`
      - **English:** `"Translation of this statutory provision is unreviewed; please refer to the original English text and official sources."`
-6. **Automated Verification & Semantic Audit Suite (`scripts/verify_citation_parity.py`)**:
-   - Evaluates 66 individual checks across schema compliance, 100% citation parity, immutable tokens, negation preservation (`PRESERVE_NEGATION`), duties (`"must"`, `"shall"`, `"अनिवार्य"`), exceptions (`"except"`, `"के सिवाय"`), and safe fallback injection. **Observed result: 66/66 checks passed (100%)**.
-7. **Frontend Display Handoff for Akshay (`frontend/js/multilingual.js` & `scripts/multilingual_renderer.py`)**:
-   - Ready-to-integrate JavaScript ES module and reference renderer providing language switching, accessible citation pill generation, evidence drawer integration, and fallback banner rendering.
+8. **Automated Verification & Semantic Audit Suite (`scripts/verify_citation_parity.py`)**:
+   - Evaluates **90 individual checks** across formal JSON Schema validation (Draft 2020-12), 100% citation parity, jurisdiction isolation, pending status transparency, immutable tokens, negation preservation (`PRESERVE_NEGATION`), duties (`"must"`, `"shall"`, `"अनिवार्य"`), exceptions (`"except"`, `"के सिवाय"`), and safe fallback injection. **Observed result: 90/90 checks passed (100%)**.
+9. **Frontend Display Handoff for Akshay (`frontend/js/multilingual.js` & `scripts/multilingual_renderer.py`)**:
+   - Ready-to-integrate JavaScript ES module and reference renderer providing language switching, review status badges, accessible citation pill generation, evidence drawer integration, and fallback banner rendering.
 
 ---
 
@@ -155,11 +160,12 @@ The paired test suite in [`data/translations/paired_answer_fixtures.json`](../..
    - **Statutory Provisions:** Drugs & Cosmetics Act Section 3(aaa) (`PASS-011`).
    - **Key Assertions:** Status `abstained` (schema enforces 0 claims). Limitation explains cosmetic boundary and recommends referral to regulatory counsel.
    - **Semantic Checks:** Negation (`"cannot carry medicinal claims"` / `"औषधीय दावे नहीं कर सकती"`), Schema compliance (claims array is empty).
-6. **`PAIR-006` (Cross-Border Biological Resource Referral — `novel_non_classical`, `referral`, `international_overview`)**:
-   - **Scenario:** Export formulation utilizing Indian biological resources for foreign patent filing.
-   - **Statutory Provisions:** WIPO GRATK Treaty Article 3 (`PASS-007`), Biological Diversity Act Section 6(1) (`PASS-015`).
-   - **Key Assertions:** Status `referral` (0 claims). Mandatory prior approval of National Biodiversity Authority (NBA) under Section 6(1); international treaty mandatory disclosure overview under Article 3.
-   - **Semantic Checks:** Duty (`"prior approval of the NBA is mandatory"` / `"एनबीए (NBA) की पूर्व स्वीकृति अनिवार्य है"`), Jurisdiction (`"international_overview"`).
+6. **`PAIR-006` (Cross-Border Treaty Overview & Referral — `novel_non_classical`, `referral`, `international_overview`)**:
+   - **Scenario:** International overview query regarding patent disclosure obligations and genetic resource databases under the multilateral WIPO treaty framework.
+   - **Statutory Provisions:** WIPO GRATK Treaty Article 3 (`PASS-007`), Article 6 (`PASS-025`) from `REAL-006`.
+   - **Jurisdiction Isolation:** 100% scoped to international treaties; domestic Indian provisions (Biological Diversity Act 2002) are excluded from the international evidence array and addressed via domestic referral limitations.
+   - **Key Assertions:** Status `referral` (0 claims). Article 3 establishes mandatory patent disclosure requirements, while Article 6 provides for traditional knowledge databases. Treaty adoption does not automatically confer domestic statutory enforceability without domestic legislative ratification.
+   - **Semantic Checks:** Duty (`"mandatory patent disclosure"` / `"अनिवार्य पेटेंट प्रकटीकरण"`), Negation (`"does not automatically confer"` / `"स्वतः घरेलू वैधानिक प्रवर्तनीयता प्रदान नहीं"`), Jurisdiction (`"international_overview"`).
 
 ---
 
@@ -173,13 +179,18 @@ IP-SAKTI Sahayak — Task D-03 Verification Suite
 Multilingual Answer Contract, Citation Parity & Hindi Display
 ======================================================================
 [INFO] Loaded 6 paired bilingual fixtures from paired_answer_fixtures.json
+[INFO] Initialized official Draft202012 JSON Schema Validator against contracts/v1/sahayak.schema.json
 
---- Checking Pair: PAIR-001 [classical_generic | answered] ---
-  [PASS] English AnswerResult schema compliance verified
-  [PASS] Hindi AnswerResult schema compliance verified
+--- Checking Pair: PAIR-001 [classical_generic | answered | India] ---
+  [PASS] English AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] Hindi AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] English AnswerResult structural constraints verified
+  [PASS] Hindi AnswerResult structural constraints verified
   [PASS] 100% Evidence Passage Parity: ['PASS-002', 'PASS-017', 'PASS-023']
   [PASS] 100% Source ID Parity: ['REAL-001', 'REAL-009', 'REAL-002']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
   [PASS] Statutory Token Preservation verified (10 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -187,12 +198,16 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] Jurisdiction Label verified (India)
   [PASS] Standard reviewed limitations verified (no spurious fallback banner)
 
---- Checking Pair: PAIR-002 [ayurveda_aahara | answered] ---
-  [PASS] English AnswerResult schema compliance verified
-  [PASS] Hindi AnswerResult schema compliance verified
+--- Checking Pair: PAIR-002 [ayurveda_aahara | answered | India] ---
+  [PASS] English AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] Hindi AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] English AnswerResult structural constraints verified
+  [PASS] Hindi AnswerResult structural constraints verified
   [PASS] 100% Evidence Passage Parity: ['PASS-003', 'PASS-004']
   [PASS] 100% Source ID Parity: ['REAL-003', 'REAL-003']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
   [PASS] Statutory Token Preservation verified (9 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -200,12 +215,16 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] Jurisdiction Label verified (India)
   [PASS] Standard reviewed limitations verified (no spurious fallback banner)
 
---- Checking Pair: PAIR-003 [phytopharmaceutical | answered] ---
-  [PASS] English AnswerResult schema compliance verified
-  [PASS] Hindi AnswerResult schema compliance verified
+--- Checking Pair: PAIR-003 [phytopharmaceutical | answered | India] ---
+  [PASS] English AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] Hindi AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] English AnswerResult structural constraints verified
+  [PASS] Hindi AnswerResult structural constraints verified
   [PASS] 100% Evidence Passage Parity: ['PASS-012', 'PASS-018']
   [PASS] 100% Source ID Parity: ['REAL-002', 'REAL-009']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
   [PASS] Statutory Token Preservation verified (8 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -213,12 +232,16 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] Jurisdiction Label verified (India)
   [PASS] Standard reviewed limitations verified (no spurious fallback banner)
 
---- Checking Pair: PAIR-004 [patent_proprietary | answered] ---
-  [PASS] English AnswerResult schema compliance verified
-  [PASS] Hindi AnswerResult schema compliance verified
+--- Checking Pair: PAIR-004 [patent_proprietary | answered | India] ---
+  [PASS] English AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] Hindi AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] English AnswerResult structural constraints verified
+  [PASS] Hindi AnswerResult structural constraints verified
   [PASS] 100% Evidence Passage Parity: ['PASS-002', 'PASS-013']
   [PASS] 100% Source ID Parity: ['REAL-001', 'REAL-001']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
   [PASS] Statutory Token Preservation verified (5 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -226,12 +249,16 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] Jurisdiction Label verified (India)
   [PASS] Unreviewed translation fallback banner verified
 
---- Checking Pair: PAIR-005 [cosmetic | abstained] ---
-  [PASS] English AnswerResult schema compliance verified
-  [PASS] Hindi AnswerResult schema compliance verified
+--- Checking Pair: PAIR-005 [cosmetic | abstained | India] ---
+  [PASS] English AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] Hindi AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] English AnswerResult structural constraints verified
+  [PASS] Hindi AnswerResult structural constraints verified
   [PASS] 100% Evidence Passage Parity: ['PASS-011']
   [PASS] 100% Source ID Parity: ['REAL-002']
   [PASS] 100% Claim-level Evidence ID Parity across 0 claims
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
   [PASS] Statutory Token Preservation verified (3 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -239,13 +266,17 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] Jurisdiction Label verified (India)
   [PASS] Standard reviewed limitations verified (no spurious fallback banner)
 
---- Checking Pair: PAIR-006 [novel_non_classical | referral] ---
-  [PASS] English AnswerResult schema compliance verified
-  [PASS] Hindi AnswerResult schema compliance verified
-  [PASS] 100% Evidence Passage Parity: ['PASS-007', 'PASS-015']
-  [PASS] 100% Source ID Parity: ['REAL-006', 'REAL-008']
+--- Checking Pair: PAIR-006 [novel_non_classical | referral | international_overview] ---
+  [PASS] English AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] Hindi AnswerResult conforms to official JSON Schema (Draft 2020-12)
+  [PASS] English AnswerResult structural constraints verified
+  [PASS] Hindi AnswerResult structural constraints verified
+  [PASS] 100% Evidence Passage Parity: ['PASS-007', 'PASS-025']
+  [PASS] 100% Source ID Parity: ['REAL-006', 'REAL-006']
   [PASS] 100% Claim-level Evidence ID Parity across 0 claims
-  [PASS] Statutory Token Preservation verified (8 tokens)
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to international_overview
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
+  [PASS] Statutory Token Preservation verified (6 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
   [PASS] Statutory Exceptions Preservation verified
@@ -254,11 +285,12 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
 
 ======================================================================
 VERIFICATION SUMMARY
-Total Checks:   66
-Passed Checks:  66
+Total Checks:   90
+Passed Checks:  90
 Failed Checks:  0
 ======================================================================
 [SUCCESS] 100% of multilingual answer checks passed successfully.
+```
 ```
 
 Additionally, running [`scripts/verify_glossary.py`](../../../scripts/verify_glossary.py):

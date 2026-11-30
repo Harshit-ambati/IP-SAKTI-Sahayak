@@ -113,7 +113,8 @@
       ],
       "limitations": [
         "This assessment applies strictly to domestic Indian jurisdiction under the Patents Act 1970 and Drugs & Cosmetics Act 1940.",
-        "Does not constitute formal legal counsel or patent office examination opinion."
+        "Does not constitute formal legal counsel or patent office examination opinion.",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -181,7 +182,8 @@
       ],
       "limitations": [
         "यह मूल्यांकन पेटेंट अधिनियम 1970 और औषधि एवं प्रसाधन सामग्री अधिनियम 1940 के तहत सख्ती से भारतीय क्षेत्राधिकार (India Jurisdiction) पर लागू होता है।",
-        "यह औपचारिक कानूनी सलाह या पेटेंट कार्यालय परीक्षा राय का गठन नहीं करता है।"
+        "यह औपचारिक कानूनी सलाह या पेटेंट कार्यालय परीक्षा राय का गठन नहीं करता है।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -290,7 +292,8 @@
       ],
       "limitations": [
         "Applies exclusively to domestic Indian food safety regime under Food Safety and Standards (Ayurveda Aahara) Regulations, 2022.",
-        "Does not permit therapeutic disease cure claims under food categorization."
+        "Does not permit therapeutic disease cure claims under food categorization.",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -346,7 +349,8 @@
       ],
       "limitations": [
         "खाद्य सुरक्षा और मानक (आयुर्वेद आहार) विनियम, 2022 के तहत घरेलू भारतीय खाद्य सुरक्षा व्यवस्था पर विशेष रूप से लागू होता है।",
-        "खाद्य वर्गीकरण के तहत चिकित्सीय रोग उपचार दावों की अनुमति नहीं देता है।"
+        "खाद्य वर्गीकरण के तहत चिकित्सीय रोग उपचार दावों की अनुमति नहीं देता है।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -454,7 +458,8 @@
       ],
       "limitations": [
         "Regulatory approval requires New Drug division evaluation under CDSCO rather than state licensing authority AYUSH route.",
-        "Patent eligibility must separately satisfy Section 3(d) and Section 3(p) thresholds."
+        "Patent eligibility must separately satisfy Section 3(d) and Section 3(p) thresholds.",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -510,7 +515,8 @@
       ],
       "limitations": [
         "नियामक अनुमोदन के लिए राज्य लाइसेंसिंग प्राधिकरण आयुष मार्ग के बजाय सीडीएससीओ (CDSCO) के तहत न्यू ड्रग डिवीजन मूल्यांकन की आवश्यकता होती है।",
-        "पेटेंट पात्रता को Section 3(d) और Section 3(p) सीमाओं को अलग से पूरा करना होगा।"
+        "पेटेंट पात्रता को Section 3(d) और Section 3(p) सीमाओं को अलग से पूरा करना होगा।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -615,7 +621,8 @@
       ],
       "limitations": [
         "Translation of this statutory provision is unreviewed; please refer to the original English text and official sources.",
-        "Mere combination of known traditional medicinal substances faces stringent statutory presumption of non-patentability under Section 3(e) and 3(p)."
+        "Mere combination of known traditional medicinal substances faces stringent statutory presumption of non-patentability under Section 3(e) and 3(p).",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -671,7 +678,8 @@
       ],
       "limitations": [
         "इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।",
-        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और 3(p) के तहत गैर-पेटेंट योग्यता की कड़ी वैधानिक धारणा का सामना करता है।"
+        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और 3(p) के तहत गैर-पेटेंट योग्यता की कड़ी वैधानिक धारणा का सामना करता है।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -746,7 +754,8 @@
       ],
       "limitations": [
         "The assistant abstains from generating a definitive classification because the product description combines topical cosmetic properties with explicit therapeutic claims.",
-        "Under Section 3(aaa) of the Drugs & Cosmetics Act 1940, cosmetics cannot carry medicinal claims. Referral to regulatory counsel is recommended."
+        "Under Section 3(aaa) of the Drugs & Cosmetics Act 1940, cosmetics cannot carry medicinal claims. Referral to regulatory counsel is recommended.",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -778,7 +787,8 @@
       ],
       "limitations": [
         "सहायक निश्चित वर्गीकरण उत्पन्न करने से परहेज़ (abstains) करता है क्योंकि उत्पाद विवरण सामयिक कॉस्मेटिक गुणों को स्पष्ट चिकित्सीय दावों के साथ जोड़ता है।",
-        "औषधि एवं प्रसाधन सामग्री अधिनियम 1940 की Section 3(aaa) के तहत प्रसाधन सामग्री (Cosmetics) औषधीय दावे नहीं कर सकती। नियामक परामर्शदाता के पास भेजने की सिफारिश की जाती है।"
+        "औषधि एवं प्रसाधन सामग्री अधिनियम 1940 की Section 3(aaa) के तहत प्रसाधन सामग्री (Cosmetics) औषधीय दावे नहीं कर सकती। नियामक परामर्शदाता के पास भेजने की सिफारिश की जाती है।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -789,30 +799,36 @@
     "route": "novel_non_classical",
     "status": "referral",
     "jurisdiction": "international_overview",
-    "scenario_description": "Export-oriented formulation utilizing Indian biological resources for foreign patent filing, requiring NBA approval and international treaty disclosure compliance.",
+    "scenario_description": "International overview query regarding patent disclosure obligations and genetic resource databases under the WIPO GRATK Treaty framework.",
     "semantic_audit_checks": {
       "negations": {
         "en": [
-          "mandatory before applying"
+          "does not automatically confer",
+          "without domestic"
         ],
         "hi": [
-          "आवेदन करने से पहले"
+          "स्वतः घरेलू वैधानिक प्रवर्तनीयता प्रदान नहीं",
+          "के बिना"
         ]
       },
       "duties": {
         "en": [
-          "prior approval of the NBA is mandatory"
+          "mandatory patent disclosure",
+          "assessed separately"
         ],
         "hi": [
-          "एनबीए (NBA) की पूर्व स्वीकृति अनिवार्य है"
+          "अनिवार्य पेटेंट प्रकटीकरण",
+          "अलग से"
         ]
       },
       "exceptions": {
         "en": [
-          "obtained from India"
+          "strictly to the multilateral WIPO treaty framework",
+          "without domestic legislative ratification"
         ],
         "hi": [
-          "भारत से प्राप्त जैविक संसाधनों"
+          "विशेष रूप से बहुपक्षीय",
+          "के बिना"
         ]
       },
       "jurisdiction_label": {
@@ -820,14 +836,12 @@
         "hi": "अंतर्राष्ट्रीय अवलोकन"
       },
       "immutable_tokens": [
-        "Section 6(1)",
         "Article 3",
-        "NBA",
+        "Article 6",
         "WIPO",
         "PASS-007",
-        "PASS-015",
-        "REAL-006",
-        "REAL-008"
+        "PASS-025",
+        "REAL-006"
       ],
       "unreviewed_fallback": false
     },
@@ -839,8 +853,8 @@
       "language": "en",
       "route": "novel_non_classical",
       "assumptions": [
-        "The formulation utilizes biological resources procured in India for commercial development in international jurisdictions.",
-        "Cross-border application triggers both domestic Biological Diversity Act requirements and international treaty disclosure frameworks."
+        "Query relates strictly to the multilateral WIPO treaty framework overview (GRATK Treaty 2024).",
+        "Domestic Indian statutory obligations are assessed separately under India jurisdiction."
       ],
       "claims": [],
       "evidence": [
@@ -856,21 +870,22 @@
           "corpus_version": "1.0.0"
         },
         {
-          "passage_id": "PASS-015",
-          "source_id": "REAL-008",
-          "jurisdiction": "India",
-          "source_title": "Biological Diversity Act 2002 as amended 2023",
-          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/21545/1/the_biological_diversity_act%2C_2002.pdf",
-          "locator": "Section 6(1)",
-          "text": "Section 6(1) of Biological Diversity Act mandates that persons referred to in Section 3(2) (foreign entities, non-residents, foreign-controlled companies) must obtain prior approval of the National Biodiversity Authority (Form 7) before the grant of any intellectual property right based on biological resources or associated knowledge obtained from India.",
+          "passage_id": "PASS-025",
+          "source_id": "REAL-006",
+          "jurisdiction": "international_overview",
+          "source_title": "WIPO GRATK Treaty",
+          "source_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
+          "locator": "Article 6",
+          "text": "WIPO GRATK Treaty Article 6 provides for the establishment of information systems and databases of genetic resources and traditional knowledge in consultation with indigenous peoples and local communities.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
         }
       ],
       "limitations": [
-        "Referral to National Biodiversity Authority (NBA) and qualified IP patent attorneys specializing in ABS compliance.",
-        "Under Section 6(1) of the Biological Diversity Act, 2002, prior approval of the NBA is mandatory before applying for any intellectual property right inside or outside India for inventions based on research or information on biological resources obtained from India.",
-        "Article 3 of the WIPO Treaty on Intellectual Property, Genetic Resources and Associated Traditional Knowledge provides an international overview of mandatory disclosure obligations."
+        "The WIPO GRATK Treaty provides an international overview framework; treaty adoption does not automatically confer domestic statutory enforceability without domestic legislative ratification.",
+        "Article 3 establishes mandatory patent disclosure requirements, while Article 6 provides for traditional knowledge information systems and databases.",
+        "Country-specific export compliance decisions and domestic Indian legislation (Biological Diversity Act 2002) are outside international overview scope and require separate domestic referral.",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
@@ -883,8 +898,8 @@
       "language": "hi",
       "route": "novel_non_classical",
       "assumptions": [
-        "सूत्रीकरण अंतर्राष्ट्रीय क्षेत्राधिकार में व्यावसायिक विकास के लिए भारत में प्राप्त जैविक संसाधनों का उपयोग करता है।",
-        "सीमा-पारीय अनुप्रयोग घरेलू जैविक विविधता अधिनियम आवश्यकताओं और अंतर्राष्ट्रीय संधि प्रकटीकरण ढांचे दोनों को सक्रिय करता है।"
+        "यह प्रश्न विशेष रूप से बहुपक्षीय डब्ल्यूआईपीओ संधि ढांचे के अवलोकन (GRATK संधि 2024) से संबंधित है।",
+        "घरेलू भारतीय वैधानिक दायित्वों का मूल्यांकन अलग से भारत क्षेत्राधिकार (India Jurisdiction) के तहत किया जाता है।"
       ],
       "claims": [],
       "evidence": [
@@ -900,21 +915,22 @@
           "corpus_version": "1.0.0"
         },
         {
-          "passage_id": "PASS-015",
-          "source_id": "REAL-008",
-          "jurisdiction": "India",
-          "source_title": "Biological Diversity Act 2002 as amended 2023",
-          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/21545/1/the_biological_diversity_act%2C_2002.pdf",
-          "locator": "Section 6(1)",
-          "text": "Section 6(1) of Biological Diversity Act mandates that persons referred to in Section 3(2) (foreign entities, non-residents, foreign-controlled companies) must obtain prior approval of the National Biodiversity Authority (Form 7) before the grant of any intellectual property right based on biological resources or associated knowledge obtained from India.",
+          "passage_id": "PASS-025",
+          "source_id": "REAL-006",
+          "jurisdiction": "international_overview",
+          "source_title": "WIPO GRATK Treaty",
+          "source_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
+          "locator": "Article 6",
+          "text": "WIPO GRATK Treaty Article 6 provides for the establishment of information systems and databases of genetic resources and traditional knowledge in consultation with indigenous peoples and local communities.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
         }
       ],
       "limitations": [
-        "राष्ट्रीय जैव विविधता प्राधिकरण (NBA) और एबीएस (ABS) अनुपालन में विशेषज्ञता रखने वाले योग्य आईपी पेटेंट वकीलों को रेफरल (Referral)।",
-        "जैविक विविधता अधिनियम, 2002 की Section 6(1) के तहत, भारत से प्राप्त जैविक संसाधनों पर शोध या जानकारी पर आधारित आविष्कारों के लिए भारत के भीतर या बाहर किसी भी बौद्धिक संपदा अधिकार के लिए आवेदन करने से पहले एनबीए (NBA) की पूर्व स्वीकृति अनिवार्य है।",
-        "बौद्धिक संपदा, आनुवंशिक संसाधन और संबद्ध पारंपरिक ज्ञान पर डब्ल्यूआईपीओ (WIPO) संधि का Article 3 अनिवार्य प्रकटीकरण दायित्वों का एक अंतर्राष्ट्रीय अवलोकन प्रदान करता है।"
+        "डब्ल्यूआईपीओ (WIPO) GRATK संधि एक अंतर्राष्ट्रीय अवलोकन ढांचा प्रदान करती है; घरेलू विधायी अनुसमर्थन के बिना संधि को अपनाना स्वतः घरेलू वैधानिक प्रवर्तनीयता प्रदान नहीं करता है।",
+        "Article 3 अनिवार्य पेटेंट प्रकटीकरण आवश्यकताओं को स्थापित करता है, जबकि Article 6 पारंपरिक ज्ञान सूचना प्रणालियों और डेटाबेसों का प्रावधान करता है।",
+        "देश-विशिष्ट निर्यात अनुपालन निर्णय और घरेलू भारतीय कानून (जैविक विविधता अधिनियम 2002) अंतर्राष्ट्रीय अवलोकन के दायरे से बाहर हैं और अलग से घरेलू रेफरल की आवश्यकता होती है।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"

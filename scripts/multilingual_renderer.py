@@ -43,6 +43,16 @@ def render_evidence_passage_html(evidence: Dict[str, Any], lang: str) -> str:
     text = html.escape(evidence.get("text", ""))
     jurisdiction = html.escape(evidence.get("jurisdiction", ""))
 
+    rev_status = evidence.get("review_status", "pending")
+    if rev_status == "approved":
+        status_label = "समीक्षित एवं स्वीकृत (Approved)" if lang == "hi" else "Reviewed & Approved"
+    elif rev_status == "pending":
+        status_label = "औपचारिक सक्रियण लंबित (Pending)" if lang == "hi" else "Pending Formal Activation"
+    elif rev_status == "stale":
+        status_label = "संशोधन लंबित / पुराना (Stale)" if lang == "hi" else "Superseded / Amendment Pending"
+    else:
+        status_label = "कॉर्पस से अस्वीकृत (Rejected)" if lang == "hi" else "Rejected from Corpus"
+
     # Locators and IDs are NUMBER_IMMUTABLE and ID_IMMUTABLE
     return (
         f'<div class="evidence-card" id="evidence-{pid}" data-passage-id="{pid}" data-source-id="{sid}">\n'
@@ -51,6 +61,7 @@ def render_evidence_passage_html(evidence: Dict[str, Any], lang: str) -> str:
         f'    <span class="evidence-source-id">{sid}</span>\n'
         f'    <span class="evidence-locator">{locator}</span>\n'
         f'    <span class="evidence-jurisdiction">{jurisdiction}</span>\n'
+        f'    <span class="evidence-status-badge status-{rev_status}">{status_label}</span>\n'
         f'  </div>\n'
         f'  <h4 class="evidence-title"><a href="{url}" target="_blank" rel="noopener noreferrer">{title}</a></h4>\n'
         f'  <blockquote class="evidence-excerpt">{text}</blockquote>\n'
@@ -123,7 +134,7 @@ def render_answer_html(answer: Dict[str, Any]) -> str:
     evidence = answer.get("evidence", [])
     if evidence:
         out.append('  <section class="answer-evidence-sources">')
-        out.append(f'    <h3>{"सत्यापित आधिकारिक स्रोत" if lang == "hi" else "Verified Official Sources"}</h3>')
+        out.append(f'    <h3>{"उद्धृत वैधानिक प्रावधान एवं संधियां (Cited Provisions)" if lang == "hi" else "Cited Statutory Provisions & Treaties"}</h3>')
         for ep in evidence:
             out.append("    " + render_evidence_passage_html(ep, lang))
         out.append('  </section>')
