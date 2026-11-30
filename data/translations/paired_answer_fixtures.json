@@ -201,11 +201,11 @@
       "negations": {
         "en": [
           "strictly prohibited from parenteral",
-          "no added synthetic vitamins"
+          "no added vitamins"
         ],
         "hi": [
           "गैर-पैरेंट्रल (non-parenteral)",
-          "कोई अतिरिक्त सिंथेटिक विटामिन"
+          "कोई अतिरिक्त विटामिन"
         ]
       },
       "duties": {
@@ -253,7 +253,7 @@
       "assumptions": [
         "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "The product is prepared in accordance with classical authoritative Ayurveda texts and is intended solely for oral consumption as food.",
-        "No synthetic vitamins, synthetic minerals, or pharmaceutical active ingredients are incorporated into the formulation."
+        "No added vitamins, minerals, or pharmaceutical active ingredients are incorporated into the formulation."
       ],
       "claims": [
         {
@@ -263,7 +263,7 @@
           ]
         },
         {
-          "text": "Under FSSAI Regulation 8 & Regulation 13(a), Ayurveda Aahara products are strictly prohibited from parenteral administration and shall contain no added synthetic vitamins, minerals, or synthetic amino acids.",
+          "text": "Under FSSAI Regulation 8 & Regulation 13(a), Ayurveda Aahara products are strictly prohibited from parenteral administration and shall contain no added vitamins, minerals, or amino acids.",
           "evidence_ids": [
             "PASS-004"
           ]
@@ -311,7 +311,7 @@
       "assumptions": [
         "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "उत्पाद शास्त्रीय आधिकारिक आयुर्वेद ग्रंथों के अनुसार तैयार किया गया है और केवल भोजन के रूप में मौखिक उपभोग के लिए अभिप्रेत है।",
-        "सूत्रीकरण में कोई सिंथेटिक विटामिन, सिंथेटिक खनिज या फार्मास्युटिकल सक्रिय घटक शामिल नहीं किए गए हैं।"
+        "सूत्रीकरण में कोई अतिरिक्त विटामिन, खनिज या फार्मास्युटिकल सक्रिय घटक शामिल नहीं किए गए हैं।"
       ],
       "claims": [
         {
@@ -321,7 +321,7 @@
           ]
         },
         {
-          "text": "FSSAI विनियम 8 और विनियम 13(a) (Regulation 8 & Regulation 13(a)) के तहत आयुर्वेद आहार (Ayurveda Aahara) उत्पाद अनिवार्य रूप से गैर-पैरेंट्रल (non-parenteral) उपयोग के लिए हैं और इनमें कोई अतिरिक्त सिंथेटिक विटामिन, खनिज या सिंथेटिक अमीनो एसिड नहीं मिलाया जाएगा।",
+          "text": "FSSAI विनियम 8 और विनियम 13(a) (Regulation 8 & Regulation 13(a)) के तहत आयुर्वेद आहार (Ayurveda Aahara) उत्पाद अनिवार्य रूप से गैर-पैरेंट्रल (non-parenteral) उपयोग के लिए हैं और इनमें कोई अतिरिक्त विटामिन, खनिज या अमीनो एसिड नहीं मिलाया जाएगा।",
           "evidence_ids": [
             "PASS-004"
           ]

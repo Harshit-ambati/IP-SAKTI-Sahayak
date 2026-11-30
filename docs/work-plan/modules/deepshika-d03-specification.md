@@ -350,11 +350,14 @@ function displayAnswer(answerResult) {
   - Verified cosmetic vs. drug boundary in `PAIR-005` preventing unlawful disease treatment claims.
   - Verified jurisdictional referrals in `PAIR-003` (CDSCO) and `PAIR-006` (NBA / Biodiversity Act) cleanly suppressing affirmative claims (`claims: []`).
   - Confirmed 100% citation parity and frontend rendering readiness (`frontend/js/multilingual.js`) for Akshay's integration.
-- **Thulasi (`@Nagathulasi01`) — PENDING REVIEW**:
-  - Terminology accuracy of Controlled Glossary v1 (90 terms across 4 domains) and statutory classifications in paired fixtures.
-- **Harshit (`@Harshit-ambati`) — PENDING RE-REVIEW**:
+- **Thulasi (`@Nagathulasi01`) — APPROVED (Review #6118691516)**:
+  - Validated Controlled Glossary v1 (all 90 terms across jurisdiction, evidence_citation, uncertainty_abstention, and product_category) against operative provisions of the Drugs and Cosmetics Act, 1940, Drugs Rules, 1945, Patents Act, 1970, FSSAI Ayurveda Aahara Regulations, 2022, and Biological Diversity Act, 2002.
+  - Confirmed 100% citation parity across all 6 product route fixtures.
+  - Verified statutory negations (patentability exclusions, non-parenteral restrictions, and disease claim bars) maintain strict legal force between English and Hindi with zero semantic drift.
+  - Incorporated advisory polish in `PAIR-002` dropping the qualifier "synthetic" from "no added synthetic vitamins" to match the unqualified bar under FSSAI Regulation 3(4).
+- **Harshit (`@Harshit-ambati`) — PENDING FINAL SIGN-OFF (Review #6118661918)**:
   - Re-review confirmed PASS-025 jurisdiction mapping, claim-to-evidence links, and demonstration notices in current fixtures (96/96 checks).
-  - Requested resolution for two verification script edge cases:
-    1. Enforce strict failure (12/12 schema check failures) if `jsonschema` library is missing, preventing false compliance reporting.
-    2. Check both English and Hindi evidence arrays for jurisdiction isolation, guaranteeing India-only evidence in the Hindi half of international answers is caught.
-  - Both fixes implemented in `scripts/verify_citation_parity.py` and validated with negative test reproductions. Awaiting final sign-off.
+  - Resolved two verification script edge cases in commit `128bbca`:
+    1. Enforced strict failure (12/12 schema check failures) if `jsonschema` library is missing, preventing false compliance reporting.
+    2. Checked both English and Hindi evidence arrays for jurisdiction isolation, guaranteeing India-only evidence in the Hindi half of international answers is caught.
+  - Awaiting Harshit's final sign-off.
