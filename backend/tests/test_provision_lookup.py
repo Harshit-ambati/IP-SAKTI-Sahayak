@@ -7,6 +7,12 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
+import pytest
+from fastapi.testclient import TestClient
+
+from app.db.database import get_db, get_db_connection
+from app.main import app
+from backend.app.db.activate_h02 import activate_h02
 from backend.app.db.init_db import seed_fixtures, seed_real_corpus_if_available
 from backend.app.provision_lookup import lookup
 
@@ -84,3 +90,72 @@ def test_lookup_keeps_provision_locator_and_excludes_ineligible_records():
         conn.execute("UPDATE passages SET review_status = 'approved' WHERE passage_id = 'PASS-903'")
         assert lookup(conn, "India", "library opens")["status"] == "clarify"
         assert lookup(conn, "India", "pass-901")["status"] == "answered"
+
+
+def test_reviewed_corpus_activation_and_http_citation_round_trip(tmp_path, monkeypatch):
+    database = tmp_path / "h02.sqlite"
+    with closing(sqlite3.connect(database)) as conn:
+        conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+        seed_real_corpus_if_available(conn)
+
+    def db_override():
+        with closing(get_db_connection(database)) as conn:
+            yield conn
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, db_override)
+    with closing(TestClient(app)) as client:
+        def post(phrase, jurisdiction="India"):
+            response = client.post(
+                "/api/v1/provisions/lookup", json={"jurisdiction": jurisdiction, "phrase": phrase}
+            )
+            assert response.status_code == 200
+            return response.json()
+
+        assert post("PASS-002")["status"] == "abstained"
+        assert client.get("/api/v1/passages/PASS-002").status_code == 404
+        assert client.post(
+            "/api/v1/provisions/lookup", json={"jurisdiction": "India", "phrase": "   "}
+        ).status_code == 422
+
+        subprocess.run(
+            [sys.executable, "-B", "-m", "backend.app.db.activate_h02", "--db", str(database)],
+            cwd=ROOT, capture_output=True, check=True,
+        )
+
+        for phrase, passage_id, locator in [
+            ("traditional knowledge", "PASS-002", "Section 3(p)"),
+            ("Schedule A", "PASS-003", "Regulation 2(b) & Regulation 3(4)"),
+            ("prevent, treat or cure", "PASS-004", "Regulation 8 & Regulation 13(a)"),
+        ]:
+            result = post(phrase)
+            assert result == {**post(passage_id), "request_id": result["request_id"]}
+            assert result["status"] == "answered"
+            assert result["claims"][0]["evidence_ids"] == [passage_id]
+            citation, = result["evidence"]
+            assert citation["locator"] == locator
+            passage = client.get(f"/api/v1/passages/{passage_id}")
+            assert passage.status_code == 200
+            assert passage.json()["source_url"] == citation["source_url"]
+            assert passage.json()["locator"] == locator
+            source = client.get(f"/api/v1/sources/{citation['source_id']}")
+            assert source.status_code == 200
+            assert source.json()["official_url"] == citation["source_url"]
+
+        assert post("PASS-015")["status"] == "abstained"
+        assert post("PASS-002", "international_overview")["status"] == "abstained"
+        assert client.get("/api/v1/passages/PASS-003").json()["review_status"] == "approved"
+        assert client.get("/api/v1/passages/PASS-024").status_code == 404
+
+
+def test_activation_rolls_back_if_reviewed_record_changes():
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+        seed_real_corpus_if_available(conn)
+        with conn:
+            conn.execute("UPDATE passages SET locator = 'changed' WHERE passage_id = 'PASS-004'")
+
+        with pytest.raises(ValueError, match="PASS-004 differs from the reviewed"):
+            activate_h02(conn)
+
+        assert conn.execute("SELECT count(*) FROM passages WHERE activated = 1").fetchone() == (0,)
+        assert conn.execute("SELECT count(*) FROM sources WHERE activated = 1").fetchone() == (0,)
