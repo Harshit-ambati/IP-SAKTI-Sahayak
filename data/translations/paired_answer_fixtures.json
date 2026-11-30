@@ -1,0 +1,923 @@
+[
+  {
+    "pair_id": "PAIR-001",
+    "route": "classical_generic",
+    "status": "answered",
+    "jurisdiction": "India",
+    "scenario_description": "Classical Ayurvedic formulation prepared according to an authoritative text in the First Schedule, querying patent eligibility and manufacturing requirements.",
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "excluded from patentability",
+          "without altering"
+        ],
+        "hi": [
+          "पेटेंट योग्यता से बाहर",
+          "कोई परिवर्तन नहीं"
+        ]
+      },
+      "duties": {
+        "en": [
+          "must strictly follow"
+        ],
+        "hi": [
+          "अनिवार्य रूप से पालन करते हुए"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "entirely according to"
+        ],
+        "hi": [
+          "पूरी तरह से"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "India",
+        "hi": "भारत क्षेत्राधिकार"
+      },
+      "immutable_tokens": [
+        "Section 3(p)",
+        "First Schedule",
+        "Rule 158-B(I)",
+        "Classical ASU",
+        "PASS-002",
+        "PASS-017",
+        "PASS-023",
+        "REAL-001",
+        "REAL-002",
+        "REAL-009"
+      ],
+      "unreviewed_fallback": false
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-001-EN",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "en",
+      "route": "classical_generic",
+      "assumptions": [
+        "The formulation is prepared entirely according to recipes described in an authoritative text listed in the First Schedule of the Drugs and Cosmetics Act, 1940.",
+        "No non-traditional synthetic excipients, novel extraction fractions, or modern chemical isolates are introduced."
+      ],
+      "claims": [
+        {
+          "text": "Classical ASU formulations documented in First Schedule authoritative texts are excluded from patentability under Section 3(p) of the Patents Act, 1970 as traditional knowledge and aggregation of known properties.",
+          "evidence_ids": [
+            "PASS-002",
+            "PASS-023"
+          ]
+        },
+        {
+          "text": "Manufacture of classical formulations must strictly follow Rule 158-B(I) of the Drugs and Cosmetics Rules, 1945 without altering ingredients or processes specified in the authoritative books.",
+          "evidence_ids": [
+            "PASS-017"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-002",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(p)",
+          "text": "Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-017",
+          "source_id": "REAL-009",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 158-B(I)",
+          "text": "For classical ASU drugs the licensing application must cite authoritative texts listed in the First Schedule to establish ingredient composition and preparation method.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-023",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "First Schedule",
+          "text": "The First Schedule to the Drugs and Cosmetics Act lists 54 authoritative treatises of Ayurveda (e.g. Charaka Samhita Sushruta Samhita AFI API) governing classical formulae.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "This assessment applies strictly to domestic Indian jurisdiction under the Patents Act 1970 and Drugs & Cosmetics Act 1940.",
+        "Does not constitute formal legal counsel or patent office examination opinion."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-001-HI",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "hi",
+      "route": "classical_generic",
+      "assumptions": [
+        "यह सूत्रीकरण पूरी तरह से औषधि एवं प्रसाधन सामग्री अधिनियम, 1940 की प्रथम अनुसूची (First Schedule) में सूचीबद्ध आधिकारिक ग्रंथों में वर्णित विधि के अनुसार तैयार किया गया है।",
+        "इसमें कोई गैर-पारंपरिक सिंथेटिक एक्सीपिएंट, नवीन निष्कर्षण अंश या आधुनिक रासायनिक घटक शामिल नहीं किए गए हैं।"
+      ],
+      "claims": [
+        {
+          "text": "प्रथम अनुसूची (First Schedule) के आधिकारिक ग्रंथों में प्रलेखित शास्त्रीय एएसयू (Classical ASU) सूत्रीकरण पेटेंट अधिनियम, 1970 की Section 3(p) के तहत पारंपरिक ज्ञान और ज्ञात गुणों के संकलन के रूप में पेटेंट योग्यता से बाहर हैं।",
+          "evidence_ids": [
+            "PASS-002",
+            "PASS-023"
+          ]
+        },
+        {
+          "text": "शास्त्रीय सूत्रीकरण का निर्माण औषधि एवं प्रसाधन सामग्री नियम, 1945 के Rule 158-B(I) का अनिवार्य रूप से पालन करते हुए होना चाहिए, जिसमें आधिकारिक ग्रंथों में निर्दिष्ट घटकों या प्रक्रियाओं में कोई परिवर्तन नहीं किया जा सकता।",
+          "evidence_ids": [
+            "PASS-017"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-002",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(p)",
+          "text": "Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-017",
+          "source_id": "REAL-009",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 158-B(I)",
+          "text": "For classical ASU drugs the licensing application must cite authoritative texts listed in the First Schedule to establish ingredient composition and preparation method.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-023",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "First Schedule",
+          "text": "The First Schedule to the Drugs and Cosmetics Act lists 54 authoritative treatises of Ayurveda (e.g. Charaka Samhita Sushruta Samhita AFI API) governing classical formulae.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "यह मूल्यांकन पेटेंट अधिनियम 1970 और औषधि एवं प्रसाधन सामग्री अधिनियम 1940 के तहत सख्ती से भारतीय क्षेत्राधिकार (India Jurisdiction) पर लागू होता है।",
+        "यह औपचारिक कानूनी सलाह या पेटेंट कार्यालय परीक्षा राय का गठन नहीं करता है।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    }
+  },
+  {
+    "pair_id": "PAIR-002",
+    "route": "ayurveda_aahara",
+    "status": "answered",
+    "jurisdiction": "India",
+    "scenario_description": "Dietary food product prepared from classical Ayurvedic ingredients inquiring about FSSAI regulations, prohibited additives, and administration route restrictions.",
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "strictly prohibited from parenteral",
+          "no added synthetic vitamins"
+        ],
+        "hi": [
+          "गैर-पैरेंट्रल (non-parenteral)",
+          "कोई अतिरिक्त सिंथेटिक विटामिन"
+        ]
+      },
+      "duties": {
+        "en": [
+          "must contain",
+          "shall contain"
+        ],
+        "hi": [
+          "होने चाहिए",
+          "अनिवार्य रूप से"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "exclusively ingredients authorized"
+        ],
+        "hi": [
+          "विशेष रूप से"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "India",
+        "hi": "भारत क्षेत्राधिकार"
+      },
+      "immutable_tokens": [
+        "Regulation 2(b)",
+        "Regulation 3(4)",
+        "Regulation 8",
+        "Regulation 13(a)",
+        "Ayurveda Aahara",
+        "FSSAI",
+        "PASS-003",
+        "PASS-004",
+        "REAL-003"
+      ],
+      "unreviewed_fallback": false
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-002-EN",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "en",
+      "route": "ayurveda_aahara",
+      "assumptions": [
+        "The product is prepared in accordance with classical authoritative Ayurveda texts and is intended solely for oral consumption as food.",
+        "No synthetic vitamins, synthetic minerals, or pharmaceutical active ingredients are incorporated into the formulation."
+      ],
+      "claims": [
+        {
+          "text": "Products classified as Ayurveda Aahara under FSSAI Regulation 2(b) & Regulation 3(4) must contain exclusively ingredients authorized in authoritative classical books of Ayurveda.",
+          "evidence_ids": [
+            "PASS-003"
+          ]
+        },
+        {
+          "text": "Under FSSAI Regulation 8 & Regulation 13(a), Ayurveda Aahara products are strictly prohibited from parenteral administration and shall contain no added synthetic vitamins, minerals, or synthetic amino acids.",
+          "evidence_ids": [
+            "PASS-004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-003",
+          "source_id": "REAL-003",
+          "jurisdiction": "India",
+          "source_title": "Food Safety and Standards Ayurveda Aahara Regulations 2022",
+          "source_url": "https://fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
+          "locator": "Regulation 2(b) & Regulation 3(4)",
+          "text": "Regulation 2(b) defines Ayurveda Aahara as food prepared according to authoritative books listed in Schedule A, excluding Ayurvedic drugs, proprietary medicines, and cosmetics; Regulation 3(4) strictly prohibits adding vitamins, minerals or amino acids.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-004",
+          "source_id": "REAL-003",
+          "jurisdiction": "India",
+          "source_title": "Food Safety and Standards Ayurveda Aahara Regulations 2022",
+          "source_url": "https://fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
+          "locator": "Regulation 8 & Regulation 13(a)",
+          "text": "Regulation 8 strictly prohibits labelling, advertising or presentation claiming to prevent, treat or cure any human disease; Regulation 13(a) mandates front-of-pack display of the official Ayurveda Aahara logo on the principal display panel.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "Applies exclusively to domestic Indian food safety regime under Food Safety and Standards (Ayurveda Aahara) Regulations, 2022.",
+        "Does not permit therapeutic disease cure claims under food categorization."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-002-HI",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "hi",
+      "route": "ayurveda_aahara",
+      "assumptions": [
+        "उत्पाद शास्त्रीय आधिकारिक आयुर्वेद ग्रंथों के अनुसार तैयार किया गया है और केवल भोजन के रूप में मौखिक उपभोग के लिए अभिप्रेत है।",
+        "सूत्रीकरण में कोई सिंथेटिक विटामिन, सिंथेटिक खनिज या फार्मास्युटिकल सक्रिय घटक शामिल नहीं किए गए हैं।"
+      ],
+      "claims": [
+        {
+          "text": "FSSAI विनियम 2(b) और विनियम 3(4) (Regulation 2(b) & Regulation 3(4)) के तहत आयुर्वेद आहार (Ayurveda Aahara) के रूप में वर्गीकृत उत्पादों में विशेष रूप से आयुर्वेद के आधिकारिक शास्त्रीय ग्रंथों में अधिकृत घटक होने चाहिए।",
+          "evidence_ids": [
+            "PASS-003"
+          ]
+        },
+        {
+          "text": "FSSAI विनियम 8 और विनियम 13(a) (Regulation 8 & Regulation 13(a)) के तहत आयुर्वेद आहार (Ayurveda Aahara) उत्पाद अनिवार्य रूप से गैर-पैरेंट्रल (non-parenteral) उपयोग के लिए हैं और इनमें कोई अतिरिक्त सिंथेटिक विटामिन, खनिज या सिंथेटिक अमीनो एसिड नहीं मिलाया जाएगा।",
+          "evidence_ids": [
+            "PASS-004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-003",
+          "source_id": "REAL-003",
+          "jurisdiction": "India",
+          "source_title": "Food Safety and Standards Ayurveda Aahara Regulations 2022",
+          "source_url": "https://fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
+          "locator": "Regulation 2(b) & Regulation 3(4)",
+          "text": "Regulation 2(b) defines Ayurveda Aahara as food prepared according to authoritative books listed in Schedule A, excluding Ayurvedic drugs, proprietary medicines, and cosmetics; Regulation 3(4) strictly prohibits adding vitamins, minerals or amino acids.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-004",
+          "source_id": "REAL-003",
+          "jurisdiction": "India",
+          "source_title": "Food Safety and Standards Ayurveda Aahara Regulations 2022",
+          "source_url": "https://fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
+          "locator": "Regulation 8 & Regulation 13(a)",
+          "text": "Regulation 8 strictly prohibits labelling, advertising or presentation claiming to prevent, treat or cure any human disease; Regulation 13(a) mandates front-of-pack display of the official Ayurveda Aahara logo on the principal display panel.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "खाद्य सुरक्षा और मानक (आयुर्वेद आहार) विनियम, 2022 के तहत घरेलू भारतीय खाद्य सुरक्षा व्यवस्था पर विशेष रूप से लागू होता है।",
+        "खाद्य वर्गीकरण के तहत चिकित्सीय रोग उपचार दावों की अनुमति नहीं देता है।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    }
+  },
+  {
+    "pair_id": "PAIR-003",
+    "route": "phytopharmaceutical",
+    "status": "answered",
+    "jurisdiction": "India",
+    "scenario_description": "Standardized herbal fraction extracted from a medicinal plant inquiring about Phytopharmaceutical drug regulatory status versus classical ASU formulation.",
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "do not qualify as classical",
+          "rather than classical"
+        ],
+        "hi": [
+          "शास्त्रीय एएसयू औषधियों के रूप में योग्य नहीं",
+          "शास्त्रीय ग्रंथ संदर्भों के बजाय"
+        ]
+      },
+      "duties": {
+        "en": [
+          "requiring scientific characterization",
+          "must establish clinical safety"
+        ],
+        "hi": [
+          "वैज्ञानिक लक्षण वर्णन आवश्यक है",
+          "अनिवार्य रूप से स्थापित करनी होगी"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "minimum of four bioactive or analytical marker compounds"
+        ],
+        "hi": [
+          "न्यूनतम चार बायोएक्टिव या विश्लेषणात्मक मार्कर"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "India",
+        "hi": "भारत क्षेत्राधिकार"
+      },
+      "immutable_tokens": [
+        "Rule 2(eb)",
+        "Rule 158-B(I)",
+        "Rule 158-B(II)",
+        "Phytopharmaceutical Drug",
+        "PASS-012",
+        "PASS-018",
+        "REAL-002",
+        "REAL-009"
+      ],
+      "unreviewed_fallback": false
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-003-EN",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "en",
+      "route": "phytopharmaceutical",
+      "assumptions": [
+        "The product consists of a purified, standardized fraction of an aqueous or alcoholic extract of a medicinal plant.",
+        "Analytical fingerprints and at least four marker compounds have been quantitatively evaluated."
+      ],
+      "claims": [
+        {
+          "text": "A purified and standardized fraction of medicinal plant extract is defined as a Phytopharmaceutical Drug under Rule 2(eb) of the Drugs and Cosmetics Rules, 1945, requiring scientific characterization with a minimum of four bioactive or analytical marker compounds.",
+          "evidence_ids": [
+            "PASS-012"
+          ]
+        },
+        {
+          "text": "Phytopharmaceutical drugs do not qualify as classical ASU drugs under Rule 158-B(I) and must establish clinical safety and efficacy under regulatory new drug provisions rather than classical text references.",
+          "evidence_ids": [
+            "PASS-018"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-012",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 2(eb)",
+          "text": "Phytopharmaceutical drug means purified and standardized fraction with defined minimum four bioactive or phytochemical compounds of an extract of a medicinal plant or its part non-parenteral regulated under CDSCO framework.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-018",
+          "source_id": "REAL-009",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 158-B(II)",
+          "text": "For patent or proprietary ASU medicines the licensing applicant must furnish published scientific literature safety data and proof of effectiveness before license grant.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "Regulatory approval requires New Drug division evaluation under CDSCO rather than state licensing authority AYUSH route.",
+        "Patent eligibility must separately satisfy Section 3(d) and Section 3(p) thresholds."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-003-HI",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "hi",
+      "route": "phytopharmaceutical",
+      "assumptions": [
+        "उत्पाद में एक औषधीय पौधे के जलीय या मादक अर्क का शुद्ध, मानकीकृत अंश शामिल है।",
+        "विश्लेषणात्मक फिंगरप्रिंट और कम से कम चार मार्कर यौगिकों का मात्रात्मक मूल्यांकन किया गया है।"
+      ],
+      "claims": [
+        {
+          "text": "औषधीय पौधे के अर्क का एक शुद्ध और मानकीकृत अंश औषधि एवं प्रसाधन सामग्री नियम, 1945 के Rule 2(eb) के तहत फाइटोफार्मास्युटिकल औषधि (Phytopharmaceutical Drug) के रूप में परिभाषित है, जिसके लिए न्यूनतम चार बायोएक्टिव या विश्लेषणात्मक मार्कर यौगिकों के साथ वैज्ञानिक लक्षण वर्णन आवश्यक है।",
+          "evidence_ids": [
+            "PASS-012"
+          ]
+        },
+        {
+          "text": "फाइटोफार्मास्युटिकल औषधियां Rule 158-B(I) के तहत शास्त्रीय एएसयू औषधियों के रूप में योग्य नहीं हैं और इन्हें शास्त्रीय ग्रंथ संदर्भों के बजाय नियामक नए ड्रग प्रावधानों के तहत नैदानिक सुरक्षा और प्रभावकारिता अनिवार्य रूप से स्थापित करनी होगी।",
+          "evidence_ids": [
+            "PASS-018"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-012",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 2(eb)",
+          "text": "Phytopharmaceutical drug means purified and standardized fraction with defined minimum four bioactive or phytochemical compounds of an extract of a medicinal plant or its part non-parenteral regulated under CDSCO framework.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-018",
+          "source_id": "REAL-009",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 158-B(II)",
+          "text": "For patent or proprietary ASU medicines the licensing applicant must furnish published scientific literature safety data and proof of effectiveness before license grant.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "नियामक अनुमोदन के लिए राज्य लाइसेंसिंग प्राधिकरण आयुष मार्ग के बजाय सीडीएससीओ (CDSCO) के तहत न्यू ड्रग डिवीजन मूल्यांकन की आवश्यकता होती है।",
+        "पेटेंट पात्रता को Section 3(d) और Section 3(p) सीमाओं को अलग से पूरा करना होगा।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    }
+  },
+  {
+    "pair_id": "PAIR-004",
+    "route": "patent_proprietary",
+    "status": "answered",
+    "jurisdiction": "India",
+    "scenario_description": "Proprietary polyherbal combination claiming anti-inflammatory synergy, triggering unreviewed dynamic translation safe fallback for unverified statutory nuances.",
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "not an invention",
+          "excluded from patentability",
+          "unless synergistic"
+        ],
+        "hi": [
+          "कोई आविष्कार नहीं है",
+          "पेटेंट योग्यता से बाहर है",
+          "जब तक कि"
+        ]
+      },
+      "duties": {
+        "en": [
+          "bars patent grant unless"
+        ],
+        "hi": [
+          "प्रतिबंधित करती है"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "unless synergistic non-obvious technical effect"
+        ],
+        "hi": [
+          "जब तक कि सिनर्जिस्टिक गैर-स्पष्ट तकनीकी प्रभाव"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "India",
+        "hi": "भारत क्षेत्राधिकार"
+      },
+      "immutable_tokens": [
+        "Section 3(e)",
+        "Section 3(p)",
+        "PASS-002",
+        "PASS-013",
+        "REAL-001"
+      ],
+      "unreviewed_fallback": true
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-004-EN",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "en",
+      "route": "patent_proprietary",
+      "assumptions": [
+        "The product combines three known traditional herbs in a novel ratio not documented in classical texts.",
+        "Applicant claims superior combined anti-inflammatory effect over individual ingredients."
+      ],
+      "claims": [
+        {
+          "text": "Under Section 3(e) of the Patents Act, 1970, a formulation that is a mere admixture resulting only in aggregation of properties of the known components is not an invention and is excluded from patentability.",
+          "evidence_ids": [
+            "PASS-013"
+          ]
+        },
+        {
+          "text": "Where the components involve traditional medicinal knowledge, Section 3(p) further bars patent grant unless synergistic non-obvious technical effect is conclusively demonstrated.",
+          "evidence_ids": [
+            "PASS-002"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-002",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(p)",
+          "text": "Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-013",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(e)",
+          "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "Translation of this statutory provision is unreviewed; please refer to the original English text and official sources.",
+        "Mere combination of known traditional medicinal substances faces stringent statutory presumption of non-patentability under Section 3(e) and 3(p)."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-004-HI",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "hi",
+      "route": "patent_proprietary",
+      "assumptions": [
+        "उत्पाद शास्त्रीय ग्रंथों में अनिर्दिष्ट एक नवीन अनुपात में तीन ज्ञात पारंपरिक जड़ी-बूटियों को जोड़ता है।",
+        "आवेदक व्यक्तिगत घटकों की तुलना में बेहतर संयुक्त विरोधी भड़काऊ (anti-inflammatory) प्रभाव का दावा करता है।"
+      ],
+      "claims": [
+        {
+          "text": "पेटेंट अधिनियम, 1970 की Section 3(e) के तहत, ऐसा सूत्रीकरण जो ज्ञात घटकों के गुणों के मात्र संकलन का परिणामी मिश्रण है, कोई आविष्कार नहीं है और पेटेंट योग्यता से बाहर है।",
+          "evidence_ids": [
+            "PASS-013"
+          ]
+        },
+        {
+          "text": "जहां घटकों में पारंपरिक औषधीय ज्ञान शामिल है, Section 3(p) पेटेंट अनुदान को प्रतिबंधित करती है जब तक कि सिनर्जिस्टिक गैर-स्पष्ट तकनीकी प्रभाव निर्णायक रूप से प्रदर्शित न किया जाए।",
+          "evidence_ids": [
+            "PASS-002"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "passage_id": "PASS-002",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(p)",
+          "text": "Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-013",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(e)",
+          "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।",
+        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और 3(p) के तहत गैर-पेटेंट योग्यता की कड़ी वैधानिक धारणा का सामना करता है।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    }
+  },
+  {
+    "pair_id": "PAIR-005",
+    "route": "cosmetic",
+    "status": "abstained",
+    "jurisdiction": "India",
+    "scenario_description": "Topical product labeled for cosmetic skin glow but asserting anti-fungal cure claims, causing boundary conflict between Cosmetic and Drug regimes.",
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "cannot carry medicinal claims"
+        ],
+        "hi": [
+          "औषधीय दावे नहीं कर सकती"
+        ]
+      },
+      "duties": {
+        "en": [
+          "referral to regulatory counsel is recommended"
+        ],
+        "hi": [
+          "नियामक परामर्शदाता के पास भेजने की सिफारिश"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "combines topical cosmetic properties with explicit therapeutic"
+        ],
+        "hi": [
+          "सामयिक कॉस्मेटिक गुणों को स्पष्ट चिकित्सीय"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "India",
+        "hi": "भारत क्षेत्राधिकार"
+      },
+      "immutable_tokens": [
+        "Section 3(aaa)",
+        "PASS-011",
+        "REAL-002"
+      ],
+      "unreviewed_fallback": false
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-005-EN",
+      "status": "abstained",
+      "jurisdiction": "India",
+      "language": "en",
+      "route": "cosmetic",
+      "assumptions": [
+        "Product is intended for cleansing, beautifying, promoting attractiveness or altering appearance under Section 3(aaa) of Drugs and Cosmetics Act, 1940.",
+        "Formulation makes potential therapeutic or medicinal claims that blur the boundary with pharmaceuticals."
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-011",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Section 3(aaa)",
+          "text": "Cosmetic means any article intended to be rubbed poured sprinkled or sprayed on or introduced into or applied to the human body for cleansing beautifying promoting attractiveness or altering appearance.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "The assistant abstains from generating a definitive classification because the product description combines topical cosmetic properties with explicit therapeutic claims.",
+        "Under Section 3(aaa) of the Drugs & Cosmetics Act 1940, cosmetics cannot carry medicinal claims. Referral to regulatory counsel is recommended."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-005-HI",
+      "status": "abstained",
+      "jurisdiction": "India",
+      "language": "hi",
+      "route": "cosmetic",
+      "assumptions": [
+        "उत्पाद औषधि एवं प्रसाधन सामग्री अधिनियम, 1940 की Section 3(aaa) के तहत स्वच्छता, सौंदर्य बढ़ाने, आकर्षण को बढ़ावा देने या रूप बदलने के लिए लक्षित है।",
+        "सूत्रीकरण संभावित चिकित्सीय या औषधीय दावे करता है जो औषधियों के साथ सीमा को धुंधला करते हैं।"
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-011",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Section 3(aaa)",
+          "text": "Cosmetic means any article intended to be rubbed poured sprinkled or sprayed on or introduced into or applied to the human body for cleansing beautifying promoting attractiveness or altering appearance.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "सहायक निश्चित वर्गीकरण उत्पन्न करने से परहेज़ (abstains) करता है क्योंकि उत्पाद विवरण सामयिक कॉस्मेटिक गुणों को स्पष्ट चिकित्सीय दावों के साथ जोड़ता है।",
+        "औषधि एवं प्रसाधन सामग्री अधिनियम 1940 की Section 3(aaa) के तहत प्रसाधन सामग्री (Cosmetics) औषधीय दावे नहीं कर सकती। नियामक परामर्शदाता के पास भेजने की सिफारिश की जाती है।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    }
+  },
+  {
+    "pair_id": "PAIR-006",
+    "route": "novel_non_classical",
+    "status": "referral",
+    "jurisdiction": "international_overview",
+    "scenario_description": "Export-oriented formulation utilizing Indian biological resources for foreign patent filing, requiring NBA approval and international treaty disclosure compliance.",
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "mandatory before applying"
+        ],
+        "hi": [
+          "आवेदन करने से पहले"
+        ]
+      },
+      "duties": {
+        "en": [
+          "prior approval of the NBA is mandatory"
+        ],
+        "hi": [
+          "एनबीए (NBA) की पूर्व स्वीकृति अनिवार्य है"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "obtained from India"
+        ],
+        "hi": [
+          "भारत से प्राप्त जैविक संसाधनों"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "international_overview",
+        "hi": "अंतर्राष्ट्रीय अवलोकन"
+      },
+      "immutable_tokens": [
+        "Section 6(1)",
+        "Article 3",
+        "NBA",
+        "WIPO",
+        "PASS-007",
+        "PASS-015",
+        "REAL-006",
+        "REAL-008"
+      ],
+      "unreviewed_fallback": false
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-006-EN",
+      "status": "referral",
+      "jurisdiction": "international_overview",
+      "language": "en",
+      "route": "novel_non_classical",
+      "assumptions": [
+        "The formulation utilizes biological resources procured in India for commercial development in international jurisdictions.",
+        "Cross-border application triggers both domestic Biological Diversity Act requirements and international treaty disclosure frameworks."
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-007",
+          "source_id": "REAL-006",
+          "jurisdiction": "international_overview",
+          "source_title": "WIPO GRATK Treaty",
+          "source_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
+          "locator": "Article 3",
+          "text": "WIPO GRATK Treaty establishes a mandatory patent disclosure requirement: applicants must disclose country of origin or indigenous source for inventions based on genetic resources or associated TK.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-015",
+          "source_id": "REAL-008",
+          "jurisdiction": "India",
+          "source_title": "Biological Diversity Act 2002 as amended 2023",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/21545/1/the_biological_diversity_act%2C_2002.pdf",
+          "locator": "Section 6(1)",
+          "text": "Section 6(1) of Biological Diversity Act mandates that persons referred to in Section 3(2) (foreign entities, non-residents, foreign-controlled companies) must obtain prior approval of the National Biodiversity Authority (Form 7) before the grant of any intellectual property right based on biological resources or associated knowledge obtained from India.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "Referral to National Biodiversity Authority (NBA) and qualified IP patent attorneys specializing in ABS compliance.",
+        "Under Section 6(1) of the Biological Diversity Act, 2002, prior approval of the NBA is mandatory before applying for any intellectual property right inside or outside India for inventions based on research or information on biological resources obtained from India.",
+        "Article 3 of the WIPO Treaty on Intellectual Property, Genetic Resources and Associated Traditional Knowledge provides an international overview of mandatory disclosure obligations."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D03-006-HI",
+      "status": "referral",
+      "jurisdiction": "international_overview",
+      "language": "hi",
+      "route": "novel_non_classical",
+      "assumptions": [
+        "सूत्रीकरण अंतर्राष्ट्रीय क्षेत्राधिकार में व्यावसायिक विकास के लिए भारत में प्राप्त जैविक संसाधनों का उपयोग करता है।",
+        "सीमा-पारीय अनुप्रयोग घरेलू जैविक विविधता अधिनियम आवश्यकताओं और अंतर्राष्ट्रीय संधि प्रकटीकरण ढांचे दोनों को सक्रिय करता है।"
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-007",
+          "source_id": "REAL-006",
+          "jurisdiction": "international_overview",
+          "source_title": "WIPO GRATK Treaty",
+          "source_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
+          "locator": "Article 3",
+          "text": "WIPO GRATK Treaty establishes a mandatory patent disclosure requirement: applicants must disclose country of origin or indigenous source for inventions based on genetic resources or associated TK.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-015",
+          "source_id": "REAL-008",
+          "jurisdiction": "India",
+          "source_title": "Biological Diversity Act 2002 as amended 2023",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/21545/1/the_biological_diversity_act%2C_2002.pdf",
+          "locator": "Section 6(1)",
+          "text": "Section 6(1) of Biological Diversity Act mandates that persons referred to in Section 3(2) (foreign entities, non-residents, foreign-controlled companies) must obtain prior approval of the National Biodiversity Authority (Form 7) before the grant of any intellectual property right based on biological resources or associated knowledge obtained from India.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "राष्ट्रीय जैव विविधता प्राधिकरण (NBA) और एबीएस (ABS) अनुपालन में विशेषज्ञता रखने वाले योग्य आईपी पेटेंट वकीलों को रेफरल (Referral)।",
+        "जैविक विविधता अधिनियम, 2002 की Section 6(1) के तहत, भारत से प्राप्त जैविक संसाधनों पर शोध या जानकारी पर आधारित आविष्कारों के लिए भारत के भीतर या बाहर किसी भी बौद्धिक संपदा अधिकार के लिए आवेदन करने से पहले एनबीए (NBA) की पूर्व स्वीकृति अनिवार्य है।",
+        "बौद्धिक संपदा, आनुवंशिक संसाधन और संबद्ध पारंपरिक ज्ञान पर डब्ल्यूआईपीओ (WIPO) संधि का Article 3 अनिवार्य प्रकटीकरण दायित्वों का एक अंतर्राष्ट्रीय अवलोकन प्रदान करता है।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    }
+  }
+]

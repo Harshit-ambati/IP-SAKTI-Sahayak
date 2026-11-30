@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 verify_glossary.py
-Validates the controlled glossary v0 CSV for IP-SAKTI Sahayak (Task D-01).
+Validates the controlled glossary CSVs (v0 and v1) for IP-SAKTI Sahayak (Tasks D-01, D-03).
 Owner: Deepshika Palepu (Multilingual experience, terminology, and translation quality)
 """
 
@@ -114,6 +114,21 @@ def verify_glossary(file_path: Path) -> bool:
 
 if __name__ == "__main__":
     repo_root = Path(__file__).resolve().parent.parent
-    glossary_csv = repo_root / "data" / "glossary" / "controlled_glossary_v0.csv"
-    success = verify_glossary(glossary_csv)
-    sys.exit(0 if success else 1)
+    glossary_dir = repo_root / "data" / "glossary"
+
+    if len(sys.argv) > 1:
+        target_files = [Path(p) for p in sys.argv[1:]]
+    else:
+        target_files = [
+            glossary_dir / "controlled_glossary_v0.csv",
+            glossary_dir / "controlled_glossary_v1.csv",
+        ]
+
+    all_ok = True
+    for gpath in target_files:
+        print(f"\n=== Validating: {gpath.name} ===")
+        ok = verify_glossary(gpath)
+        if not ok:
+            all_ok = False
+
+    sys.exit(0 if all_ok else 1)
