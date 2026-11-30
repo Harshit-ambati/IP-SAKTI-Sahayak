@@ -47,7 +47,7 @@ def render_evidence_passage_html(evidence: Dict[str, Any], lang: str) -> str:
     if rev_status == "approved":
         status_label = "समीक्षित एवं स्वीकृत (Approved)" if lang == "hi" else "Reviewed & Approved"
     elif rev_status == "pending":
-        status_label = "औपचारिक सक्रियण लंबित (Pending)" if lang == "hi" else "Pending Formal Activation"
+        status_label = "प्रदर्शनात्मक - सक्रियण लंबित (Pending)" if lang == "hi" else "Demonstration Only - Pending Activation"
     elif rev_status == "stale":
         status_label = "संशोधन लंबित / पुराना (Stale)" if lang == "hi" else "Superseded / Amendment Pending"
     else:
@@ -95,6 +95,22 @@ def render_answer_html(answer: Dict[str, Any]) -> str:
             f'  </aside>'
         )
 
+    # Check if evidence contains unactivated / pending passages and display demonstration notice
+    evidence = answer.get("evidence", [])
+    has_pending = any(ep.get("review_status") == "pending" for ep in evidence)
+    if has_pending:
+        demo_msg = (
+            "[प्रदर्शनात्मक नमूना - कॉर्पस सक्रियण लंबित] उद्धृत प्रावधान असक्रिय कॉर्पस अंशों (review_status: pending) से हैं। ये केवल बहुभाषी लेआउट और अनुवाद समतुल्यता परीक्षण हेतु हैं और स्वीकृत उत्तर साक्ष्य नहीं हैं।"
+            if lang == "hi"
+            else "[DEMONSTRATION FIXTURE - PENDING CORPUS ACTIVATION] The cited provisions below are from unactivated corpus excerpts (review_status: pending). They illustrate multilingual layout and translation parity only and do not constitute approved answer evidence."
+        )
+        out.append(
+            f'  <aside class="demonstration-pending-notice" role="status" aria-live="polite">\n'
+            f'    <span class="alert-icon" aria-hidden="true">ℹ️</span>\n'
+            f'    <strong class="alert-text">{html.escape(demo_msg)}</strong>\n'
+            f'  </aside>'
+        )
+
     # Render assumptions if present
     assumptions = answer.get("assumptions", [])
     if assumptions:
@@ -131,10 +147,14 @@ def render_answer_html(answer: Dict[str, Any]) -> str:
         out.append('  </section>')
 
     # Render evidence passages
-    evidence = answer.get("evidence", [])
     if evidence:
+        drawer_title = (
+            ("प्रदर्शनात्मक वैधानिक प्रावधान (सक्रियण लंबित)" if lang == "hi" else "Demonstration Statutory Provisions (Pending Activation)")
+            if has_pending
+            else ("उद्धृत वैधानिक प्रावधान एवं संधियां (Cited Provisions)" if lang == "hi" else "Cited Statutory Provisions & Treaties")
+        )
         out.append('  <section class="answer-evidence-sources">')
-        out.append(f'    <h3>{"उद्धृत वैधानिक प्रावधान एवं संधियां (Cited Provisions)" if lang == "hi" else "Cited Statutory Provisions & Treaties"}</h3>')
+        out.append(f'    <h3>{drawer_title}</h3>')
         for ep in evidence:
             out.append("    " + render_evidence_passage_html(ep, lang))
         out.append('  </section>')

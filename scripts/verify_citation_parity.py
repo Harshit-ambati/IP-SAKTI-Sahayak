@@ -324,7 +324,34 @@ def run_checks():
                 failed_checks += 1
                 print(f"  [FAIL] Claim-level Evidence ID Parity failure in {pair_id}")
 
-        # 8. Strict Jurisdiction Isolation Check (Zero India-only in International, Zero International in India)
+        # 8. Claim-to-Evidence Referential Integrity Resolution
+        total_checks += 1
+        ref_integrity_ok = True
+        en_ev_passage_ids = {e.get("passage_id") for e in en_obj.get("evidence", [])}
+        hi_ev_passage_ids = {e.get("passage_id") for e in hi_obj.get("evidence", [])}
+
+        for c_idx, c in enumerate(en_claims):
+            for eid in c.get("evidence_ids", []):
+                if eid not in en_ev_passage_ids:
+                    ref_integrity_ok = False
+                    err_msg = f"{pair_id} (EN): Claim[{c_idx}] cites '{eid}' which does not exist in response evidence: {en_ev_passage_ids}"
+                    all_errors.append(err_msg)
+
+        for c_idx, c in enumerate(hi_claims):
+            for eid in c.get("evidence_ids", []):
+                if eid not in hi_ev_passage_ids:
+                    ref_integrity_ok = False
+                    err_msg = f"{pair_id} (HI): Claim[{c_idx}] cites '{eid}' which does not exist in response evidence: {hi_ev_passage_ids}"
+                    all_errors.append(err_msg)
+
+        if ref_integrity_ok:
+            passed_checks += 1
+            print(f"  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence")
+        else:
+            failed_checks += 1
+            print(f"  [FAIL] Claim-to-Evidence Referential Integrity resolution failed in {pair_id}")
+
+        # 9. Strict Jurisdiction Isolation Check (Zero India-only in International, Zero International in India)
         total_checks += 1
         jurisdiction_ok = True
         evidence_list = en_obj.get("evidence", [])
@@ -346,7 +373,7 @@ def run_checks():
             failed_checks += 1
             print(f"  [FAIL] Jurisdiction Isolation failed in {pair_id}")
 
-        # 9. Corpus Activation Status Transparency Check
+        # 10. Corpus Activation Status Transparency Check
         total_checks += 1
         corpus_status_ok = True
         en_lims = en_obj.get("limitations", [])

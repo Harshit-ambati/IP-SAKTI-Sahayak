@@ -58,6 +58,7 @@
       "language": "en",
       "route": "classical_generic",
       "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "The formulation is prepared entirely according to recipes described in an authoritative text listed in the First Schedule of the Drugs and Cosmetics Act, 1940.",
         "No non-traditional synthetic excipients, novel extraction fractions, or modern chemical isolates are introduced."
       ],
@@ -127,6 +128,7 @@
       "language": "hi",
       "route": "classical_generic",
       "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "यह सूत्रीकरण पूरी तरह से औषधि एवं प्रसाधन सामग्री अधिनियम, 1940 की प्रथम अनुसूची (First Schedule) में सूचीबद्ध आधिकारिक ग्रंथों में वर्णित विधि के अनुसार तैयार किया गया है।",
         "इसमें कोई गैर-पारंपरिक सिंथेटिक एक्सीपिएंट, नवीन निष्कर्षण अंश या आधुनिक रासायनिक घटक शामिल नहीं किए गए हैं।"
       ],
@@ -249,6 +251,7 @@
       "language": "en",
       "route": "ayurveda_aahara",
       "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "The product is prepared in accordance with classical authoritative Ayurveda texts and is intended solely for oral consumption as food.",
         "No synthetic vitamins, synthetic minerals, or pharmaceutical active ingredients are incorporated into the formulation."
       ],
@@ -306,6 +309,7 @@
       "language": "hi",
       "route": "ayurveda_aahara",
       "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "उत्पाद शास्त्रीय आधिकारिक आयुर्वेद ग्रंथों के अनुसार तैयार किया गया है और केवल भोजन के रूप में मौखिक उपभोग के लिए अभिप्रेत है।",
         "सूत्रीकरण में कोई सिंथेटिक विटामिन, सिंथेटिक खनिज या फार्मास्युटिकल सक्रिय घटक शामिल नहीं किए गए हैं।"
       ],
@@ -415,6 +419,7 @@
       "language": "en",
       "route": "phytopharmaceutical",
       "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "The product consists of a purified, standardized fraction of an aqueous or alcoholic extract of a medicinal plant.",
         "Analytical fingerprints and at least four marker compounds have been quantitatively evaluated."
       ],
@@ -472,6 +477,7 @@
       "language": "hi",
       "route": "phytopharmaceutical",
       "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "उत्पाद में एक औषधीय पौधे के जलीय या मादक अर्क का शुद्ध, मानकीकृत अंश शामिल है।",
         "विश्लेषणात्मक फिंगरप्रिंट और कम से कम चार मार्कर यौगिकों का मात्रात्मक मूल्यांकन किया गया है।"
       ],
@@ -578,6 +584,7 @@
       "language": "en",
       "route": "patent_proprietary",
       "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "The product combines three known traditional herbs in a novel ratio not documented in classical texts.",
         "Applicant claims superior combined anti-inflammatory effect over individual ingredients."
       ],
@@ -635,6 +642,7 @@
       "language": "hi",
       "route": "patent_proprietary",
       "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "उत्पाद शास्त्रीय ग्रंथों में अनिर्दिष्ट एक नवीन अनुपात में तीन ज्ञात पारंपरिक जड़ी-बूटियों को जोड़ता है।",
         "आवेदक व्यक्तिगत घटकों की तुलना में बेहतर संयुक्त विरोधी भड़काऊ (anti-inflammatory) प्रभाव का दावा करता है।"
       ],
@@ -735,6 +743,7 @@
       "language": "en",
       "route": "cosmetic",
       "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "Product is intended for cleansing, beautifying, promoting attractiveness or altering appearance under Section 3(aaa) of Drugs and Cosmetics Act, 1940.",
         "Formulation makes potential therapeutic or medicinal claims that blur the boundary with pharmaceuticals."
       ],
@@ -768,6 +777,7 @@
       "language": "hi",
       "route": "cosmetic",
       "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "उत्पाद औषधि एवं प्रसाधन सामग्री अधिनियम, 1940 की Section 3(aaa) के तहत स्वच्छता, सौंदर्य बढ़ाने, आकर्षण को बढ़ावा देने या रूप बदलने के लिए लक्षित है।",
         "सूत्रीकरण संभावित चिकित्सीय या औषधीय दावे करता है जो औषधियों के साथ सीमा को धुंधला करते हैं।"
       ],
@@ -853,6 +863,7 @@
       "language": "en",
       "route": "novel_non_classical",
       "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
         "Query relates strictly to the multilateral WIPO treaty framework overview (GRATK Treaty 2024).",
         "Domestic Indian statutory obligations are assessed separately under India jurisdiction."
       ],
@@ -898,6 +909,7 @@
       "language": "hi",
       "route": "novel_non_classical",
       "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
         "यह प्रश्न विशेष रूप से बहुपक्षीय डब्ल्यूआईपीओ संधि ढांचे के अवलोकन (GRATK संधि 2024) से संबंधित है।",
         "घरेलू भारतीय वैधानिक दायित्वों का मूल्यांकन अलग से भारत क्षेत्राधिकार (India Jurisdiction) के तहत किया जाता है।"
       ],

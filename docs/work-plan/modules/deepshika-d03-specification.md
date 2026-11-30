@@ -274,6 +274,7 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Evidence Passage Parity: ['PASS-007', 'PASS-025']
   [PASS] 100% Source ID Parity: ['REAL-006', 'REAL-006']
   [PASS] 100% Claim-level Evidence ID Parity across 0 claims
+  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
   [PASS] Jurisdiction Isolation verified: 100% evidence scoped to international_overview
   [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
   [PASS] Statutory Token Preservation verified (6 tokens)
@@ -285,12 +286,11 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
 
 ======================================================================
 VERIFICATION SUMMARY
-Total Checks:   90
-Passed Checks:  90
+Total Checks:   96
+Passed Checks:  96
 Failed Checks:  0
 ======================================================================
 [SUCCESS] 100% of multilingual answer checks passed successfully.
-```
 ```
 
 Additionally, running [`scripts/verify_glossary.py`](../../../scripts/verify_glossary.py):

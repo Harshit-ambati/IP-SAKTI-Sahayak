@@ -51,7 +51,7 @@ export function createEvidenceCard(passage, lang = 'en') {
   if (passage.review_status === 'approved') {
     statusBadge.textContent = lang === 'hi' ? 'समीक्षित एवं स्वीकृत (Approved)' : 'Reviewed & Approved';
   } else if (passage.review_status === 'pending') {
-    statusBadge.textContent = lang === 'hi' ? 'औपचारिक सक्रियण लंबित (Pending)' : 'Pending Formal Activation';
+    statusBadge.textContent = lang === 'hi' ? 'प्रदर्शनात्मक - सक्रियण लंबित (Pending)' : 'Demonstration Only - Pending Activation';
   } else if (passage.review_status === 'stale') {
     statusBadge.textContent = lang === 'hi' ? 'संशोधन लंबित / पुराना (Stale)' : 'Superseded / Amendment Pending';
   } else if (passage.review_status === 'rejected') {
@@ -161,6 +161,30 @@ export function renderAnswerResult(answer, onCitationClick = null) {
     container.appendChild(banner);
   }
 
+  // Demonstration / Pending Activation Banner
+  const hasPendingEvidence = (answer.evidence || []).some(ep => ep.review_status === 'pending');
+  if (hasPendingEvidence) {
+    const demoNotice = document.createElement('aside');
+    demoNotice.className = 'demonstration-pending-notice alert-info';
+    demoNotice.setAttribute('role', 'status');
+    demoNotice.setAttribute('aria-live', 'polite');
+
+    const demoIcon = document.createElement('span');
+    demoIcon.className = 'alert-icon';
+    demoIcon.setAttribute('aria-hidden', 'true');
+    demoIcon.textContent = 'ℹ️ ';
+
+    const demoMsg = document.createElement('strong');
+    demoMsg.className = 'alert-text';
+    demoMsg.textContent = lang === 'hi'
+      ? '[प्रदर्शनात्मक नमूना - कॉर्पस सक्रियण लंबित] उद्धृत प्रावधान असक्रिय कॉर्पस अंशों (review_status: pending) से हैं। ये केवल बहुभाषी लेआउट और अनुवाद समतुल्यता परीक्षण हेतु हैं और स्वीकृत उत्तर साक्ष्य नहीं हैं।'
+      : '[DEMONSTRATION FIXTURE - PENDING CORPUS ACTIVATION] The cited provisions below are from unactivated corpus excerpts (review_status: pending). They illustrate multilingual layout and translation parity only and do not constitute approved answer evidence.';
+
+    demoNotice.appendChild(demoIcon);
+    demoNotice.appendChild(demoMsg);
+    container.appendChild(demoNotice);
+  }
+
   // Assumptions
   if (answer.assumptions && answer.assumptions.length > 0) {
     const sec = document.createElement('section');
@@ -222,7 +246,15 @@ export function renderAnswerResult(answer, onCitationClick = null) {
     const sec = document.createElement('section');
     sec.className = 'answer-evidence-sources';
     const h3 = document.createElement('h3');
-    h3.textContent = lang === 'hi' ? 'उद्धृत वैधानिक प्रावधान एवं संधियां (Cited Provisions)' : 'Cited Statutory Provisions & Treaties';
+    if (hasPendingEvidence) {
+      h3.textContent = lang === 'hi'
+        ? 'प्रदर्शनात्मक वैधानिक प्रावधान (सक्रियण लंबित)'
+        : 'Demonstration Statutory Provisions (Pending Activation)';
+    } else {
+      h3.textContent = lang === 'hi'
+        ? 'उद्धृत वैधानिक प्रावधान एवं संधियां (Cited Provisions)'
+        : 'Cited Statutory Provisions & Treaties';
+    }
     sec.appendChild(h3);
 
     answer.evidence.forEach(passage => {
