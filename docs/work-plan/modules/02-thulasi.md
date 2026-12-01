@@ -8,7 +8,7 @@
 
 **Capacity:** 10 hours/week; 125 planned hours over 16 weeks, with remaining capacity reserved for review, rework and integration.
 
-**Status:** in progress; T-01 merged in main; T-02 submitted for activation review in draft PR.
+**Status:** in progress; T-01 and T-02 merged in main; T-03 submitted for review in draft PR.
 
 ## Module specification
 
@@ -86,5 +86,5 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 | Task ID | Status | Evidence / issue / PR | Reviewer | Blocker / next action |
 |---|---|---|---|---|
 | T-01 | Merged | Branch `thulasi/t-01-phase-1`; [PR #1](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/1) (merge commit `1a7cae4`); [thulasi-t01-specification.md](thulasi-t01-specification.md), [SOURCE_AUDIT_T01.md](../../../data/corpus/SOURCE_AUDIT_T01.md) | Harshit (activation), Deepshika (terminology) | Merged into main on 2026-11-21 |
-| T-02 | In review (draft PR) | Branch `thulasi/t-02-phase-2`; [Issue #11](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/issues/11); [Draft PR #8](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/8); [thulasi-t02-intake-rules.md](thulasi-t02-intake-rules.md), [SOURCE_AUDIT_T02.md](../../../data/corpus/SOURCE_AUDIT_T02.md), [source_register.csv](../../../data/corpus/source_register.csv), [documents.csv](../../../data/corpus/documents.csv), [passages.csv](../../../data/corpus/passages.csv), [validate_t02.py](../../../scripts/validate_t02.py) | Harshit (activation), Deepshika (terminology) | Awaiting Harshit's re-review of verified provisions before RAG activation (Review 6007942595 addressed); Deepshika approved |
-| T-03 | Planned | Scheduled for Weeks 5–6 (bounded IP/ABS/TK decision rules, ~20 source records, machine-readable rule contract) | Harshit (activation), Deepshika (terminology) | Unblocks after T-02 merge |
+| T-02 | Merged | Branch `thulasi/t-02-phase-2`; [Issue #11](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/issues/11); [PR #8](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/8) (merge commit `e345456`); [thulasi-t02-intake-rules.md](thulasi-t02-intake-rules.md), [SOURCE_AUDIT_T02.md](../../../data/corpus/SOURCE_AUDIT_T02.md), [source_register.csv](../../../data/corpus/source_register.csv), [documents.csv](../../../data/corpus/documents.csv), [passages.csv](../../../data/corpus/passages.csv), [validate_t02.py](../../../scripts/validate_t02.py) | Harshit (activation), Deepshika (terminology) | Merged into main on 2026-11-23 |
+| T-03 | In review (draft PR) | Branch `thulasi/t-03-phase-3`; [Issue #13](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/issues/13); [Draft PR #19](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/19); [thulasi-t03-decision-rules.md](thulasi-t03-decision-rules.md), [decision_rules.json](../../../data/rules/decision_rules.json), [SOURCE_AUDIT_T03.md](../../../data/corpus/SOURCE_AUDIT_T03.md), [source_register.csv](../../../data/corpus/source_register.csv), [documents.csv](../../../data/corpus/documents.csv), [passages.csv](../../../data/corpus/passages.csv), [validate_t03.py](../../../scripts/validate_t03.py) | Harshit (activation), Deepshika (terminology) | Submitted for review; 20 sources, 37 passages, 14 bounded decision rules, 10 audited sample rule firings |
