@@ -1,0 +1,33 @@
+{
+  "_notice": "SYNTHETIC FIXTURE (INDIA) — not a real API response. Aligned to Su-01 AnswerResult schema (PR #3 merged). No real or invented legal provisions.",
+  "_mock_version": "a-01-rev2",
+  "_schema_ref": "backend/app/models/schemas.py — AnswerResult",
+  "status": "answered",
+  "jurisdiction": "India",
+  "language": "en",
+  "provisional_class": "classical_generic",
+  "answer_text": "[SYNTHETIC MOCK ANSWER — INDIA] Placeholder India-scoped response for A-01 UI skeleton testing. No real statutory provision or legal conclusion is included here.",
+  "assumptions": [
+    "[SYNTHETIC] Sample assumption 1 for India-scoped UI skeleton testing.",
+    "[SYNTHETIC] Sample assumption 2 for India-scoped UI skeleton testing."
+  ],
+  "claims": [
+    {
+      "claim_id": "MOCK-CLAIM-IN-01",
+      "claim_text": "[SYNTHETIC PLACEHOLDER] Sample India-scoped claim for UI rendering verification only. Not an approved legal statement.",
+      "evidence_ids": ["MOCK-PASS-IN-01"]
+    }
+  ],
+  "cited_provisions": [
+    "MOCK-PROV-IN-01 (Synthetic Placeholder — not a real statute or section)"
+  ],
+  "limitations": [
+    "This is a synthetic mock response for A-01 skeleton testing. No real retrieval or generation was performed.",
+    "The provisional class and placeholder citations are synthetic and must not be relied upon.",
+    "Informational guidance only; not formal legal advice, patent certification, or regulatory clearance."
+  ],
+  "evidence_status": "partial",
+  "corpus_version": "v0.1-synthetic-a01",
+  "model_version": "mock-stub-a01",
+  "is_synthetic_fixture": true
+}

@@ -1,0 +1,16 @@
+{
+  "_notice": "SYNTHETIC FIXTURE — not a real API response. Aligned to Su-01 ClassificationResult schema (PR #3 merged). No real or invented legal provisions.",
+  "_mock_version": "a-01-rev2",
+  "_schema_ref": "backend/app/models/schemas.py — ClassificationResult",
+  "provisional_route": "unknown_ambiguous",
+  "confidence_label": "synthetic_mock_uncertain",
+  "governing_provisions": [
+    "MOCK-PROV-001 (Synthetic Placeholder — not an actual statute)"
+  ],
+  "missing_facts": [
+    "[SYNTHETIC PLACEHOLDER] Missing mandatory formulation facts for mock skeleton testing. Clarify intended use and reference basis."
+  ],
+  "referral_required": false,
+  "disclaimer": "Provisional classification only; does not constitute legal or regulatory approval.",
+  "is_synthetic_fixture": true
+}
