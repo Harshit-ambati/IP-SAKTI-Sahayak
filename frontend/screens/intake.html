@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  IP-SAKTI Sahayak — Intake / Clarification Screen
+  Task: A-01 rev1 (fixes for Suresh PR #16 review)
+
+  Fixes applied:
+  - FIX-JUR: jurisdiction radio values changed to "India" / "International" (capital I,
+             matches JurisdictionEnum.INDIA / INTERNATIONAL in schemas.py).
+             Badge display updated accordingly.
+  - FIX-NAV: Before navigating to answer.html, stores full AnswerRequest payload
+             (query, jurisdiction, language, intakePayload) in sessionStorage under
+             "sakti_answer_ctx". answer.html reads this — no second empty answer() call.
+  - FIX-A11Y: Added id="desc-hint" to the description hint paragraph so
+              aria-describedby="desc-hint desc-count err-description" resolves.
+  - FIX-INTAKE-PAYLOAD: Intake submitted to /api/v1/classify now matches Intake schema
+             (formulation_title, ingredients[], jurisdiction "India"|"International", language).
+             Old free-text description field is now used as formulation_title + ingredients split.
+
+  DEPENDENCY: Deepshika (D-01, PR #2 merged; D-02, PR #10 merged). Using ui_strings_en.json.
+  DEPENDENCY: Suresh (Su-01, PR #3 merged). MOCK_MODE=true; real call path uses POST /api/v1/classify.
+  SYNTHETIC DATA — no real retrieval or legal content.
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP-SAKTI Sahayak — Intake</title>
+  <link rel="stylesheet" href="../css/sakti.css" />
+</head>
+<body>
+
+  <div class="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-01 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+  </div>
+
+  <header class="site-header" role="banner">
+    <div>
+      <h1>IP-SAKTI Sahayak</h1>
+      <div class="tagline">Guided formulation intake</div>
+    </div>
+    <div class="flex gap-2 flex-wrap" style="align-items:center;">
+      <!-- FIX-JUR: badge text reflects "India" or "International" (capital I) -->
+      <span class="jurisdiction-badge" id="jurisdiction-badge" aria-live="polite">India</span>
+      <div class="language-selector">
+        <label for="lang-select" class="visually-hidden">Language</label>
+        <select id="lang-select" aria-label="Select language">
+          <option value="en" selected>English</option>
+          <option value="hi" disabled>हिंदी (D-01/D-02 merged — integration pending A-02)</option>
+          <option value="regional" disabled>Regional (TBD at kickoff)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" id="main" role="main">
+
+    <!-- ── STEP 1: Intake form ───────────────────────────────────────── -->
+    <section id="screen-intake" aria-labelledby="intake-heading">
+
+      <div class="card">
+        <h2 id="intake-heading" class="card-title">Tell us about your formulation</h2>
+        <p class="card-subtitle">
+          Answer the questions below so we can route your query and retrieve relevant provisions.
+          Fields marked <abbr title="required">*</abbr> are required.
+        </p>
+
+        <div class="disclaimer-box" role="note">
+          Do not enter confidential ingredient details, private business information or personal
+          health data. This system stores no user data beyond the current session.
+        </div>
+
+        <!-- Validation error summary -->
+        <div
+          id="form-error-summary"
+          class="error-state"
+          role="alert"
+          aria-atomic="true"
+          aria-live="assertive"
+          hidden
+        >
+          <h3>Please correct the following</h3>
+          <ul id="error-list"></ul>
+        </div>
+
+        <form id="intake-form" novalidate>
+
+          <!-- Jurisdiction — FIX-JUR: values are "India" and "International" (capital I) -->
+          <div class="form-group">
+            <fieldset>
+              <legend class="form-label">Jurisdiction focus <abbr title="required">*</abbr></legend>
+              <p class="form-hint">
+                Select <strong>India</strong> for detailed guidance on domestic IP, Ayush and FSSAI regulations,
+                or <strong>International</strong> for WIPO treaty overview (not export eligibility).
+              </p>
+              <div class="radio-group">
+                <label>
+                  <input type="radio" name="jurisdiction" value="India" checked />
+                  India — Patents Act 1970, Drugs &amp; Cosmetics Act 1940, FSSAI Regulations
+                </label>
+                <label>
+                  <input type="radio" name="jurisdiction" value="International" />
+                  International overview — WIPO GRATK Treaty, official pointers (not export eligibility)
+                </label>
+              </div>
+            </fieldset>
+            <div class="error-msg" id="err-jurisdiction" role="alert"></div>
+          </div>
+
+          <!-- Language -->
+          <div class="form-group">
+            <fieldset>
+              <legend class="form-label">Preferred language <abbr title="required">*</abbr></legend>
+              <div class="radio-group">
+                <label><input type="radio" name="language" value="en" checked /> English</label>
+                <label>
+                  <input type="radio" name="language" value="hi" disabled />
+                  हिंदी (D-01/D-02 merged — string integration deferred to A-02)
+                </label>
+                <label>
+                  <input type="radio" name="language" value="regional" disabled />
+                  Regional — to be confirmed at kickoff
+                </label>
+              </div>
+            </fieldset>
+            <div class="error-msg" id="err-language" role="alert"></div>
+          </div>
+
+          <!-- Formulation title -->
+          <div class="form-group">
+            <label class="form-label" for="formulation-title">
+              Formulation or product title <abbr title="required">*</abbr>
+            </label>
+            <p class="form-hint">
+              A working name for the formulation (2–200 chars). Do not enter confidential or proprietary names.
+            </p>
+            <input
+              type="text"
+              class="form-control"
+              id="formulation-title"
+              name="formulation_title"
+              minlength="2"
+              maxlength="200"
+              required
+              placeholder="e.g. Ashwagandha tablet formulation (working name)"
+              autocomplete="off"
+            />
+            <div class="error-msg" id="err-formulation_title" role="alert"></div>
+          </div>
+
+          <!-- Ingredients -->
+          <div class="form-group">
+            <label class="form-label" for="ingredients">
+              Active botanical and mineral ingredients <abbr title="required">*</abbr>
+            </label>
+            <p class="form-hint">
+              Enter one ingredient per line, or comma-separated. e.g. "Withania somnifera root powder, Piper longum fruit".
+              Do not enter trade secrets.
+            </p>
+            <textarea
+              class="form-control"
+              id="ingredients"
+              name="ingredients"
+              rows="3"
+              required
+              placeholder="e.g. Withania somnifera root powder&#10;Piper longum fruit&#10;Zingiber officinale rhizome"
+            ></textarea>
+            <div class="error-msg" id="err-ingredients" role="alert"></div>
+          </div>
+
+          <!-- Classical text reference (optional) -->
+          <div class="form-group">
+            <label class="form-label" for="classical-text">
+              First Schedule classical text citation
+              <span class="text-muted" style="font-weight:400;">(optional)</span>
+            </label>
+            <p class="form-hint">
+              e.g. "Sharangadhara Samhita, Madhyama Khanda, Adhyaya 6". Leave blank if not applicable.
+            </p>
+            <input
+              type="text"
+              class="form-control"
+              id="classical-text"
+              name="classical_text_reference"
+              maxlength="300"
+              placeholder="e.g. Charaka Samhita, Chikitsasthana"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Intended use -->
+          <div class="form-group">
+            <fieldset>
+              <legend class="form-label">Primary intended use</legend>
+              <div class="radio-group">
+                <label>
+                  <input type="radio" name="intended_use" value="unspecified" checked />
+                  Unknown / Unspecified
+                </label>
+                <label>
+                  <input type="radio" name="intended_use" value="medicinal" />
+                  Medicinal — treatment, prevention, mitigation, or cure of human disease
+                </label>
+                <label>
+                  <input type="radio" name="intended_use" value="food_dietary" />
+                  Food / Dietary supplement — nutritional nourishment or physiological maintenance
+                </label>
+                <label>
+                  <input type="radio" name="intended_use" value="cosmetic" />
+                  Cosmetic — external cleansing, beautifying, or altering appearance
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Explicit classification facts (tri-state: Unknown / Yes / No; never inferred or defaulted to false) -->
+          <div class="form-group">
+            <fieldset>
+              <legend class="form-label">Formulation &amp; claim facts (leave as Unknown if unsure)</legend>
+              <p class="form-hint">
+                These facts are never assumed or inferred automatically. Unanswered items remain unknown so the backend can request clarification if needed.
+              </p>
+
+              <div class="form-group mt-1">
+                <label class="form-label" for="fact-external">External topical application only?</label>
+                <select class="form-control" id="fact-external" name="external_application_only">
+                  <option value="unknown" selected>Unknown / Not specified</option>
+                  <option value="true">Yes — external topical use only</option>
+                  <option value="false">No — internal or non-topical use</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="fact-treatment">Makes therapeutic or disease-treatment claims?</label>
+                <select class="form-control" id="fact-treatment" name="claims_disease_treatment">
+                  <option value="unknown" selected>Unknown / Not specified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="fact-cure">Claims prevention or cure of human disease?</label>
+                <select class="form-control" id="fact-cure" name="claims_disease_cure">
+                  <option value="unknown" selected>Unknown / Not specified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="fact-novel">Contains novel, synthetic, or non-classical ingredients?</label>
+                <select class="form-control" id="fact-novel" name="has_novel_ingredient">
+                  <option value="unknown" selected>Unknown / Not specified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="fact-fraction">Purified standardized fraction (&ge; 4 bioactive markers)?</label>
+                <select class="form-control" id="fact-fraction" name="standardized_fraction">
+                  <option value="unknown" selected>Unknown / Not specified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="fact-proprietary">Explicitly branded proprietary ASU formula (not unchanged classical text)?</label>
+                <select class="form-control" id="fact-proprietary" name="is_proprietary_branded">
+                  <option value="unknown" selected>Unknown / Not specified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Brief question (used as the "query" field in AnswerRequest) -->
+          <div class="form-group">
+            <label class="form-label" for="description">
+              Specific IP or regulatory question <abbr title="required">*</abbr>
+            </label>
+            <!-- FIX-A11Y: id="desc-hint" added so aria-describedby resolves -->
+            <p class="form-hint" id="desc-hint">
+              Describe the specific IP or regulatory question (20–1000 characters).
+              Do not include confidential ingredient details or private business information.
+            </p>
+            <textarea
+              class="form-control"
+              id="description"
+              name="description"
+              rows="4"
+              maxlength="1000"
+              required
+              aria-describedby="desc-hint desc-count err-description"
+              placeholder="e.g. 'Classical Ashwagandha-based tablet intended for domestic Ayurvedic medicinal use — want to understand whether it needs a drug licence and what TK protection options exist.'"
+            ></textarea>
+            <div class="char-count" id="desc-count" aria-live="polite">0 / 1000</div>
+            <div class="error-msg" id="err-description" role="alert"></div>
+          </div>
+
+          <div class="mt-2 flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-primary" id="btn-submit">
+              Analyse formulation →
+            </button>
+            <a href="home.html" class="btn btn-secondary">← Back</a>
+          </div>
+
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ── STEP 2: Provisional classification / missing facts ─────────── -->
+    <section id="screen-classify-result" aria-labelledby="classify-result-heading" hidden>
+      <div class="card">
+        <h2 id="classify-result-heading" class="card-title" tabindex="-1">Provisional classification &amp; missing facts</h2>
+        <p class="card-subtitle">
+          Provisional route: <span class="class-badge" id="classify-route-badge">—</span>
+        </p>
+        <div class="disclaimer-box" id="classify-disclaimer" role="note"></div>
+        <div id="classify-missing-facts-block" class="mt-2">
+          <h3 class="section-heading">Clarification / missing facts</h3>
+          <ul class="limitations-list" id="classify-missing-facts" aria-label="Missing facts"></ul>
+        </div>
+        <div id="classify-provisions-block" class="mt-2">
+          <h3 class="section-heading">Governing provisions</h3>
+          <ul class="limitations-list" id="classify-provisions" aria-label="Governing provisions"></ul>
+        </div>
+        <div class="mt-3 flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-primary" id="btn-proceed-answer">
+            Continue to guidance →
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-edit-intake">
+            ← Edit intake
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── LOADING state ─────────────────────────────────────────────── -->
+    <div id="loading-state" class="loading-state card" role="status" aria-live="polite" aria-label="Loading" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loading-msg">Please wait…</p>
+    </div>
+
+    <!-- ── ERROR state ───────────────────────────────────────────────── -->
+    <div id="api-error-state" class="error-state card" role="alert" aria-atomic="true" hidden>
+      <h3 id="api-error-heading">Could not reach the server</h3>
+      <p id="api-error-body">
+        Check your connection and try again. If this is a demo, the backend may not be running.
+      </p>
+      <button class="btn btn-secondary btn-sm" id="retry-btn">Retry</button>
+    </div>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p>IP-SAKTI Sahayak — information only, not legal advice. SIH26045 · A-01 skeleton rev1 · Synthetic data.</p>
+  </footer>
+
+  <script type="module">
+    import { classify, isMockMode } from "../js/api.js";
+    import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
+
+    let _classifyResult = null;
+    let _pendingCtx = null;
+    let _lastSubmit = null;
+
+    // Ensure no stale formulation context remains in sessionStorage on intake load
+    try { sessionStorage.removeItem("sakti_answer_ctx"); } catch (_) {}
+
+    // --- Helpers -------------------------------------------------------
+    function showSection(id) {
+      ["screen-intake", "screen-classify-result", "loading-state", "api-error-state"].forEach(s => {
+        const el = document.getElementById(s);
+        if (!el) return;
+        el.hidden = s !== id;
+        el.classList.toggle("visible", s === id && !["screen-intake", "screen-classify-result"].includes(s));
+      });
+      document.getElementById(id).hidden = false;
+    }
+
+    function setLoading(msg) {
+      document.getElementById("loading-msg").textContent = msg || "Please wait…";
+      showSection("loading-state");
+    }
+
+    function showApiError(heading, body) {
+      document.getElementById("api-error-heading").textContent = heading;
+      document.getElementById("api-error-body").textContent = body;
+      showSection("api-error-state");
+    }
+
+    document.getElementById("retry-btn").addEventListener("click", () => {
+      if (_lastSubmit) _lastSubmit();
+    });
+
+    // --- Jurisdiction badge (FIX-JUR: "India" / "International") ------
+    document.querySelectorAll("input[name='jurisdiction']").forEach(r => {
+      r.addEventListener("change", function () {
+        const badge = document.getElementById("jurisdiction-badge");
+        // Values are now "India" and "International" — just display as-is
+        badge.textContent = this.value;
+        badge.classList.toggle("international", this.value === "International");
+      });
+    });
+
+    // --- Char counter --------------------------------------------------
+    const descEl = document.getElementById("description");
+    const countEl = document.getElementById("desc-count");
+    descEl.addEventListener("input", function () {
+      const len = this.value.length;
+      countEl.textContent = `${len} / 1000`;
+      countEl.classList.toggle("over", len > 1000);
+    });
+
+    // Validation imported from ../js/validate.js (validateIntakeForm)
+
+    // --- Submit --------------------------------------------------------
+    document.getElementById("intake-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const fd = {
+        jurisdiction: document.querySelector("input[name='jurisdiction']:checked")?.value,
+        language: document.querySelector("input[name='language']:checked")?.value || "en",
+        formulation_title: document.getElementById("formulation-title").value,
+        ingredients_raw: document.getElementById("ingredients").value,
+        classical_text_reference: document.getElementById("classical-text").value.trim() || null,
+        intended_use: document.querySelector("input[name='intended_use']:checked")?.value || "unspecified",
+        description: document.getElementById("description").value,
+      };
+
+      const { valid, errors } = validateIntakeForm(fd);
+
+      // Clear old errors
+      document.querySelectorAll(".error-msg").forEach(el => {
+        el.textContent = ""; el.classList.remove("visible");
+      });
+      document.querySelectorAll(".form-control").forEach(el => el.classList.remove("is-invalid"));
+      const errSummary = document.getElementById("form-error-summary");
+      errSummary.hidden = true;
+
+      if (!valid) {
+        const errList = document.getElementById("error-list");
+        errList.innerHTML = "";
+        for (const [field, msg] of Object.entries(errors)) {
+          const msgEl = document.getElementById(`err-${field}`);
+          if (msgEl) { msgEl.textContent = msg; msgEl.classList.add("visible"); }
+          const inputEl = document.getElementById(field.replace("_", "-")) ||
+                          document.querySelector(`[name="${field}"]`);
+          if (inputEl) inputEl.classList.add("is-invalid");
+          const li = document.createElement("li"); li.textContent = msg; errList.appendChild(li);
+        }
+        errSummary.hidden = false;
+        errSummary.focus();
+        return;
+      }
+
+      // Build Intake payload matching schemas.py Intake schema
+      // ingredients: split by newline or comma, trim, filter empty
+      const ingredientsList = fd.ingredients_raw
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      // Build Intake payload: only include boolean classification facts when explicitly
+      // answered ("true"/"false"). Leave unanswered ("unknown") facts omitted so we never
+      // suppress clarification or infer facts (e.g. external_application_only) from intended_use.
+      const intakePayload = {
+        formulation_title: fd.formulation_title.trim(),
+        ingredients: ingredientsList,
+        classical_text_reference: fd.classical_text_reference,
+        intended_use: fd.intended_use,
+        jurisdiction: fd.jurisdiction,   // "India" or "International"
+        language: fd.language,
+      };
+
+      const triStateFields = [
+        "external_application_only",
+        "claims_disease_treatment",
+        "claims_disease_cure",
+        "has_novel_ingredient",
+        "standardized_fraction",
+        "is_proprietary_branded",
+      ];
+      const rawFacts = {};
+      for (const field of triStateFields) {
+        const val = document.querySelector(`[name="${field}"]`)?.value;
+        rawFacts[field] = val || "unknown";
+        if (val === "true") intakePayload[field] = true;
+        else if (val === "false") intakePayload[field] = false;
+      }
+
+      const unresolvedFacts = getUnresolvedClassificationFacts(intakePayload, rawFacts);
+
+      // Hold context in memory; write short-lived sessionStorage handoff only when navigating to answer.html
+      _pendingCtx = {
+        query: fd.description.trim(),
+        jurisdiction: fd.jurisdiction,
+        language: fd.language,
+        intakePayload,
+      };
+
+      _lastSubmit = () => submitClassify(intakePayload, unresolvedFacts);
+      await submitClassify(intakePayload, unresolvedFacts);
+    });
+
+    function navigateToAnswer() {
+      if (_pendingCtx) {
+        sessionStorage.setItem("sakti_answer_ctx", JSON.stringify(_pendingCtx));
+      }
+      window.location.href = "answer.html";
+    }
+
+    document.getElementById("btn-edit-intake").addEventListener("click", () => {
+      try { sessionStorage.removeItem("sakti_answer_ctx"); } catch (_) {}
+      showSection("screen-intake");
+    });
+
+    document.getElementById("btn-proceed-answer").addEventListener("click", () => {
+      navigateToAnswer();
+    });
+
+    function renderClassifyResult(res, { gateLiveProceed = false } = {}) {
+      document.getElementById("classify-route-badge").textContent = res.provisional_route || "unknown_ambiguous";
+      document.getElementById("classify-disclaimer").textContent =
+        res.disclaimer || "Provisional classification only; does not constitute legal or regulatory approval.";
+
+      const mfList = document.getElementById("classify-missing-facts");
+      mfList.innerHTML = "";
+      for (const fact of (res.missing_facts || [])) {
+        const li = document.createElement("li"); li.textContent = fact; mfList.appendChild(li);
+      }
+      document.getElementById("classify-missing-facts-block").hidden = !(res.missing_facts && res.missing_facts.length);
+
+      const provList = document.getElementById("classify-provisions");
+      provList.innerHTML = "";
+      for (const prov of (res.governing_provisions || [])) {
+        const li = document.createElement("li"); li.textContent = prov; provList.appendChild(li);
+      }
+      document.getElementById("classify-provisions-block").hidden = !(res.governing_provisions && res.governing_provisions.length);
+
+      // When live classification is gated by unresolved facts, keep "Continue to guidance" hidden
+      // so incomplete Intake objects are not sent to live endpoints that coerce omitted booleans to false.
+      document.getElementById("btn-proceed-answer").hidden = gateLiveProceed;
+
+      showSection("screen-classify-result");
+      document.getElementById("classify-result-heading").focus();
+    }
+
+    async function submitClassify(intakePayload, unresolvedFacts = []) {
+      // Gate live /api/v1/classify when any classification fact is unresolved, because the
+      // Su-01 Intake schema currently coerces omitted booleans to false instead of unknown.
+      if (!isMockMode() && unresolvedFacts.length > 0) {
+        _classifyResult = {
+          provisional_route: "unknown_ambiguous",
+          missing_facts: unresolvedFacts,
+          governing_provisions: [],
+          referral_required: true,
+          disclaimer:
+            "Live classification is gated because one or more formulation or claim facts are unresolved " +
+            "(the current backend API treats omitted boolean fields as false). " +
+            "Please select Yes or No for all facts before requesting live classification.",
+        };
+        if (_pendingCtx) _pendingCtx.classifyResult = _classifyResult;
+        renderClassifyResult(_classifyResult, { gateLiveProceed: true });
+        return;
+      }
+
+      setLoading("Classifying your formulation…");
+      try {
+        _classifyResult = await classify(intakePayload);
+        if (_pendingCtx) _pendingCtx.classifyResult = _classifyResult;
+
+        const hasMissing = Array.isArray(_classifyResult.missing_facts) && _classifyResult.missing_facts.length > 0;
+        if (_classifyResult.provisional_route === "unknown_ambiguous" || hasMissing || _classifyResult.referral_required) {
+          renderClassifyResult(_classifyResult, { gateLiveProceed: false });
+        } else {
+          navigateToAnswer();
+        }
+      } catch (err) {
+        console.error("classify error:", err);
+        showApiError("Could not reach the classification service", err.message);
+      }
+    }
+  </script>
+
+</body>
+</html>

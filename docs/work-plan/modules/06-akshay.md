@@ -87,4 +87,4 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 
 | Task ID | Status | Evidence / issue / PR | Reviewer | Blocker / next action |
 |---|---|---|---|---|
-| Not started | Planned | None yet | Unassigned | Confirm kickoff inputs |
+| A-01 | In progress (PR open — draft) | Branch `akshay-a01-phase1`; PR #16 against main | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Su-01 (PR #3), H-01 (PR #5), D-01 (PR #2), D-02 (PR #10), and T-01/T-02 (PR #1, PR #8) merged on main. Rev1 addresses Suresh review findings: schemas, endpoints, casing, navigation state, and diff formatting aligned. See `docs/a-01-dependency-log.md`. |

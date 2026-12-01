@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  IP-SAKTI Sahayak — Home / Scope Notice Screen
+  Task: A-01 (Phase 1 skeleton)
+  SYNTHETIC SAMPLE DATA — no real API, no legal content.
+  ALIGNED TO: D-01/D-02 (PR #2, #10), Su-01 (PR #3), H-01 (PR #5). Hindi integration deferred to A-02.
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP-SAKTI Sahayak — Home</title>
+  <link rel="stylesheet" href="../css/sakti.css" />
+</head>
+<body>
+
+  <!-- Synthetic data notice -->
+  <div class="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-01 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+    <a href="../../docs/a-01-dependency-log.md" style="color:#7a4f00;margin-left:0.5rem;">Dependency log</a>
+  </div>
+
+  <!-- Site header -->
+  <header class="site-header" role="banner">
+    <div>
+      <h1>IP-SAKTI Sahayak</h1>
+      <div class="tagline">IP and regulatory information for Ayurveda (SIH26045)</div>
+    </div>
+    <div class="flex gap-2 flex-wrap" style="align-items:center;">
+      <span class="jurisdiction-badge" id="jurisdiction-badge" aria-label="Current jurisdiction: India">India</span>
+      <div class="language-selector">
+        <label for="lang-select" class="visually-hidden">Preferred language</label>
+        <select id="lang-select" aria-label="Select language">
+          <option value="en" selected>English</option>
+          <option value="hi" disabled title="D-01/D-02 merged — Hindi integration scheduled for A-02">हिंदी (A-02)</option>
+          <option value="regional" disabled title="Regional language to be confirmed at kickoff">Regional (TBD)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" id="main" role="main">
+
+    <!-- ── SCREEN: Home ─────────────────────────────────────────────── -->
+    <section id="screen-home" aria-labelledby="home-heading">
+
+      <!-- Hero card -->
+      <div class="card">
+        <h2 id="home-heading" class="card-title" style="font-size:1.4rem;">
+          Welcome to IP-SAKTI Sahayak
+        </h2>
+        <p class="card-subtitle">
+          Get guided, source-cited information on Ayurvedic IP, biodiversity and product
+          regulatory topics — for India and international overview.
+        </p>
+
+        <div class="disclaimer-box" role="note" aria-label="Scope disclaimer">
+          <strong>Information only, not legal advice.</strong>
+          This system provides publicly available regulatory information.
+          It does not replace a qualified IP or regulatory professional.
+          Evidence coverage or AI confidence is not proof of legal correctness.
+        </div>
+
+        <button
+          class="btn btn-primary"
+          id="btn-start"
+          aria-describedby="scope-note"
+          onclick="showScope()"
+        >
+          Start guided intake →
+        </button>
+        <p id="scope-note" class="text-sm text-muted mt-1">
+          You will first see a brief scope notice before the intake form.
+        </p>
+      </div>
+
+      <!-- Feature overview card -->
+      <div class="card">
+        <h3 class="card-title">What you can do here</h3>
+        <ul class="scope-list" aria-label="Supported tasks">
+          <li>Provisional Ayurvedic formulation classification (6 categories + unknown/ambiguous)</li>
+          <li>India-focused IP, traditional-knowledge protection, biodiversity and product category questions</li>
+          <li>WIPO/treaty overview with official pointers — not country-specific export eligibility</li>
+          <li>Cited answers with provision locators, or safe abstention when evidence is missing</li>
+          <li>Downloadable referral packet for professional follow-up</li>
+          <li>English, Hindi and one regional language (confirmed at project kickoff)</li>
+        </ul>
+
+        <p class="text-sm text-muted mt-2">
+          <strong>Corpus baseline (T-01/T-02):</strong> 12 official-source document records,
+          25 preliminary passages (activation gate applies; unactivated preliminary rows staged locally).
+          Supported topics and activated corpus coverage are limited; see the scope notice before submitting.
+        </p>
+      </div>
+
+      <!-- Status / corpus card (reflects actual merged-PR state per AGENTS.md truth rule) -->
+      <div class="card" aria-label="System status">
+        <h3 class="card-title">System status</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;" class="text-sm">
+          <div><strong>Corpus version:</strong></div><div>v0.1-synthetic-su01</div>
+          <div><strong>Model version:</strong></div><div>mock-stub-v1 (Su-01)</div>
+          <div><strong>Backend (Su-01):</strong></div><div>Merged PR #3 — MOCK_MODE=true in frontend</div>
+          <div><strong>Contracts (H-01):</strong></div><div>Merged PR #5 — contracts/v1/sahayak.schema.json</div>
+          <div><strong>UX strings (D-01/D-02):</strong></div><div>Merged PR #2, PR #10 — integration deferred to A-02</div>
+          <div><strong>Languages ready:</strong></div><div>English only (skeleton — Hindi integration A-02)</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── SCREEN: Scope notice ──────────────────────────────────────── -->
+    <section id="screen-scope" aria-labelledby="scope-heading" hidden>
+
+      <div class="card">
+        <!-- FIX-A11Y: tabindex="-1" so .focus() works reliably on programmatic show -->
+        <h2 id="scope-heading" class="card-title" tabindex="-1">What this system can and cannot do</h2>
+        <p class="card-subtitle">Please read before submitting your query.</p>
+
+        <div class="disclaimer-box" role="note">
+          This system provides information, not legal advice or regulatory approval.
+          A supported answer means the evidence exists in the corpus — it does not confirm legal
+          correctness, patent eligibility, or compliance.
+        </div>
+
+        <h3 class="scope-can-heading">✓ Within scope</h3>
+        <ul class="scope-list" aria-label="Within scope">
+          <li>Provisional formulation classification: classical/generic; patent-or-proprietary; novel/non-classical; phytopharmaceutical; Ayurveda Aahara; cosmetic; unknown/ambiguous</li>
+          <li>India-focused patent, TK, ABS and product-category questions backed by official sources</li>
+          <li>WIPO/treaty overview and official instrument links</li>
+          <li>Cited answers with provision IDs, or safe abstention/referral when evidence is missing or conflicting</li>
+          <li>Downloadable referral packet with your query, provisional class, citations and unresolved issues</li>
+          <li>English, Hindi and one regional language (to be confirmed)</li>
+        </ul>
+
+        <h3 class="scope-cannot-heading">✗ Outside scope</h3>
+        <ul class="scope-list" aria-label="Outside scope">
+          <li>Legal advice, regulatory approval decisions or patentability opinions</li>
+          <li>Country-specific export compliance details beyond India / WIPO overview</li>
+          <li>Conclusions about patent grant likelihood or legal entitlement</li>
+          <li>TKDL restricted records — public explanatory overview only</li>
+          <li>Topics beyond the documented source corpus or approved provisions</li>
+          <li>Live expert consultation (the referral packet helps you reach one independently)</li>
+        </ul>
+
+        <div class="mt-3 flex gap-2 flex-wrap">
+          <button class="btn btn-primary" onclick="showIntake()" aria-label="I understand the scope, go to intake form">
+            I understand — go to intake
+          </button>
+          <button class="btn btn-secondary" onclick="showHome()" aria-label="Go back to home">
+            ← Back to home
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p>
+      IP-SAKTI Sahayak provides information, not legal advice.
+      Consult a qualified professional for specific decisions.
+    </p>
+    <p class="mt-1">
+      Source corpus: 12 official records, 25 passages (T-01/T-02 baseline; activation gate applies).
+      SIH26045 · A-01 skeleton rev1 · Synthetic data only.
+    </p>
+  </footer>
+
+  <script type="module">
+    // Simple screen-switching for A-01 (no framework).
+    // In A-02+, this will be replaced with proper router.
+
+    function hideAll() {
+      document.getElementById("screen-home").hidden = true;
+      document.getElementById("screen-scope").hidden = true;
+    }
+
+    window.showHome = function () {
+      hideAll();
+      document.getElementById("screen-home").hidden = false;
+      document.title = "IP-SAKTI Sahayak — Home";
+    };
+
+    window.showScope = function () {
+      hideAll();
+      document.getElementById("screen-scope").hidden = false;
+      document.title = "IP-SAKTI Sahayak — Scope Notice";
+      document.getElementById("scope-heading").focus();
+    };
+
+    window.showIntake = function () {
+      // Navigate to intake.html
+      window.location.href = "intake.html";
+    };
+
+    // Language selector: Hindi/regional are disabled in A-01
+    document.getElementById("lang-select").addEventListener("change", function () {
+      if (this.value !== "en") {
+        alert("Hindi (D-01/D-02 merged) and regional language UI integration are scheduled for A-02. Only English is enabled in this A-01 skeleton.");
+        this.value = "en";
+      }
+    });
+  </script>
+
+</body>
+</html>
