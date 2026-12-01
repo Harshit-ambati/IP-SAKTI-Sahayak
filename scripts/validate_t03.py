@@ -39,6 +39,7 @@ DOCS_PATH = REPO_ROOT / "data" / "corpus" / "documents.csv"
 REG_PATH = REPO_ROOT / "data" / "corpus" / "source_register.csv"
 PASS_PATH = REPO_ROOT / "data" / "corpus" / "passages.csv"
 RULES_PATH = REPO_ROOT / "data" / "rules" / "decision_rules.json"
+V1_SCHEMA_PATH = REPO_ROOT / "contracts" / "v1" / "sahayak.schema.json"
 
 AUDIT_PATH = REPO_ROOT / "data" / "corpus" / "SOURCE_AUDIT_T03.md"
 SPEC_PATH = REPO_ROOT / "docs" / "work-plan" / "modules" / "thulasi-t03-decision-rules.md"
@@ -62,9 +63,11 @@ def check_whitespace(path: Path):
     if not path.exists():
         return
     with open(path, mode="r", encoding="utf-8") as f:
-        lines = f.readlines()
+        text = f.read()
+    lines = text.splitlines(keepends=True)
     trailing = [i + 1 for i, l in enumerate(lines) if l.rstrip("\r\n").endswith(" ") or l.rstrip("\r\n").endswith("\t")]
     assert not trailing, f"{path.name}: Trailing whitespace found on lines {trailing}"
+    assert not text.endswith("\n\n") and not text.endswith("\r\n\r\n"), f"{path.name}: Blank line at EOF"
 
 
 def main():
@@ -188,11 +191,101 @@ def main():
 
     # 4. Machine-readable decision rule contract checks
     print("\n[4/5] Auditing decision_rules.json contract & domain coverage...")
+    assert V1_SCHEMA_PATH.exists(), f"Missing v1 schema at {V1_SCHEMA_PATH}"
+    with open(V1_SCHEMA_PATH, mode="r", encoding="utf-8") as f:
+        v1_schema = json.load(f)
+    v1_routes = set(v1_schema["$defs"]["Route"]["enum"])
+    contract_routes = set(rules_data.get("route_contract", {}).get("canonical_routes_v1", []))
+    assert contract_routes == v1_routes, f"route_contract mismatch vs sahayak.schema.json: {contract_routes} != {v1_routes}"
+
+    assert rules_data.get("reviewed_by") == [], "reviewed_by must remain empty until actual GitHub approvals are recorded"
+    assert rules_data.get("requested_reviewers"), "requested_reviewers must be populated"
+
+    # Precedence policy check (safety & uncertainty before classification)
+    precedence = {item["domain"]: item["priority"] for item in rules_data.get("precedence_policy", {}).get("evaluation_order", [])}
+    assert precedence.get("safety_fallback", 999) < precedence.get("uncertainty_referral", 999) < precedence.get("product_classification", 999), \
+        f"Uncertainty/safety must precede classification: {precedence}"
+
+    # Applicant category missing_prompt subsection check (s. 6(1B), not s. 6(2) for commercialization)
+    app_cat = next(fld for fld in rules_data.get("intake_fields", []) if fld["id"] == "applicant_category")
+    assert "6(1b)" in app_cat["missing_prompt"].lower() and "6(2)" not in app_cat["missing_prompt"].lower(), \
+        f"applicant_category.missing_prompt must cite s. 6(1B) for commercialization approval: {app_cat['missing_prompt']}"
+
     rule_ids = [r["rule_id"] for r in rules_list]
     expected_rule_prefixes = {"RULE-CLS-", "RULE-PAT-", "RULE-ABS-", "RULE-ERR-", "RULE-UNC-"}
     for prefix in expected_rule_prefixes:
         matching = [rid for rid in rule_ids if rid.startswith(prefix)]
         assert matching, f"Missing rules with prefix {prefix}"
+
+    finding_codes = []
+    for r in rules_list:
+        rid = r["rule_id"]
+        domain = r["domain"]
+        cond = r["condition"]
+        outcome = r["outcome"]
+        fc = outcome.get("finding_code")
+        assert fc, f"{rid}: missing outcome.finding_code"
+        finding_codes.append(fc)
+
+        if domain == "product_classification":
+            assert outcome.get("route") in (v1_routes - {"unknown"}), \
+                f"{rid}: classification route must be canonical v1 product route, got {outcome.get('route')}"
+            assert "!= 'parenteral'" not in cond, f"{rid}: must use positive non-parenteral route, not != 'parenteral'"
+            assert "not synergistic_data_available" not in cond and "not phytopharmaceutical_criteria" not in cond, \
+                f"{rid}: must use explicit boolean equality instead of 'not <field>'"
+        elif domain in {"patent_screening", "biodiversity_abs"}:
+            assert "route" not in outcome, f"{rid}: overlay domain {domain} must emit finding_code without overriding outcome.route"
+            assert "not synergistic_data_available" not in cond, f"{rid}: must check explicit == false instead of 'not synergistic_data_available'"
+        elif domain in {"safety_fallback", "uncertainty_referral"}:
+            assert outcome.get("route") == "unknown", f"{rid}: expected canonical route 'unknown', got {outcome.get('route')}"
+
+    assert len(finding_codes) == len(set(finding_codes)), f"Duplicate finding_code values found: {finding_codes}"
+    print("      Canonical v1 routes, distinct finding_code values, precedence & positive conditions verified (OK)")
+
+    # Behavioral smoke test: missing/unknown facts must never trigger confident classification or false exclusion
+    r_unc = next(r for r in rules_list if r["rule_id"] == "RULE-UNC-01")
+    def eval_condition(expr: str, ctx: dict) -> bool:
+        py_expr = expr.replace("== null", "is None").replace("!= null", "is not None").replace("== true", "== True").replace("== false", "== False")
+        return bool(eval(py_expr, {"__builtins__": {}}, ctx))
+
+    unknown_route_ctx = {
+        "intended_use": "medicinal",
+        "ingredients_classical_status": "all_classical",
+        "formulation_source": "exact_classical_recipe",
+        "classical_book_citation": "Charaka Samhita",
+        "administration_route": "unknown",
+        "phytopharmaceutical_criteria": None,
+        "food_authoritative_text": None,
+        "disease_cure_claims": None,
+        "synthetic_nutrients_added": None,
+        "biological_resource_india": None,
+        "patent_filing_intended": False,
+        "synergistic_data_available": None,
+    }
+    assert eval_condition(r_unc["condition"], unknown_route_ctx), "RULE-UNC-01 must fire for unknown administration_route"
+    for r in rules_list:
+        if r["domain"] == "product_classification":
+            assert not eval_condition(r["condition"], unknown_route_ctx), \
+                f"{r['rule_id']} must NOT fire when administration_route == 'unknown'"
+
+    missing_synergy_ctx = {
+        "intended_use": "medicinal",
+        "ingredients_classical_status": "all_classical",
+        "formulation_source": "proprietary_combination",
+        "classical_book_citation": None,
+        "administration_route": "oral",
+        "phytopharmaceutical_criteria": False,
+        "food_authoritative_text": None,
+        "disease_cure_claims": False,
+        "synthetic_nutrients_added": False,
+        "biological_resource_india": False,
+        "patent_filing_intended": True,
+        "synergistic_data_available": None,
+    }
+    r_pat2 = next(r for r in rules_list if r["rule_id"] == "RULE-PAT-02")
+    assert not eval_condition(r_pat2["condition"], missing_synergy_ctx), \
+        "RULE-PAT-02 must NOT fire when synergistic_data_available is None"
+    print("      Behavioral check: unknown/missing facts safely blocked from confident routing & false exclusions (OK)")
 
     # RULE-ABS-01: 2024 Rules read with 2025 Amendment Rules
     r_abs = next(r for r in rules_list if r["rule_id"] == "RULE-ABS-01")
@@ -204,19 +297,24 @@ def main():
 
     # RULE-UNC-01: Explicit uncertain / needs-expert referral protocol
     r_unc = next(r for r in rules_list if r["rule_id"] == "RULE-UNC-01")
-    assert r_unc["outcome"]["route"] == "needs_expert_referral", "RULE-UNC-01 must route to needs_expert_referral"
+    assert r_unc["outcome"]["route"] == "unknown" and r_unc["outcome"]["finding_code"] == "needs_expert_referral", \
+        "RULE-UNC-01 must emit canonical route 'unknown' and finding_code 'needs_expert_referral'"
+    assert "administration_route == 'unknown'" in r_unc["condition"], \
+        "RULE-UNC-01 must explicitly catch unknown administration_route"
     print("      RULE-UNC-01: Explicit uncertain / needs-expert referral protocol verified (OK)")
 
     # 5. Whitespace checks
-    print("\n[5/5] Checking markdown documentation for trailing whitespace...")
+    print("\n[5/5] Checking markdown documentation & JSON for trailing whitespace / EOF blank lines...")
     check_whitespace(AUDIT_PATH)
     check_whitespace(SPEC_PATH)
     check_whitespace(MODULE_PATH)
     check_whitespace(README_PATH)
-    print("      SOURCE_AUDIT_T03.md:         0 trailing whitespace (OK)")
-    print("      thulasi-t03-decision-rules.md: 0 trailing whitespace (OK)")
-    print("      02-thulasi.md:               0 trailing whitespace (OK)")
-    print("      README.md:                   0 trailing whitespace (OK)")
+    check_whitespace(RULES_PATH)
+    print("      SOURCE_AUDIT_T03.md:         0 trailing whitespace / EOF blank lines (OK)")
+    print("      thulasi-t03-decision-rules.md: 0 trailing whitespace / EOF blank lines (OK)")
+    print("      02-thulasi.md:               0 trailing whitespace / EOF blank lines (OK)")
+    print("      README.md:                   0 trailing whitespace / EOF blank lines (OK)")
+    print("      decision_rules.json:         0 trailing whitespace / EOF blank lines (OK)")
 
     print("\n" + "=" * 70)
     print("SUCCESS: All Task T-03 verification checks passed cleanly.")

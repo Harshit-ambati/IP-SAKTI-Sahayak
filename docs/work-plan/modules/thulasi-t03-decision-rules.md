@@ -3,8 +3,8 @@
 **Task ID:** T-03
 **Module Owner:** Thulasi (Authoritative source corpus, formulation categories and decision rules)
 **Target Window:** Weeks 5–6
-**Status:** Submitted for activation review (Draft PR on `thulasi/t-03-phase-3`)
-**Reviewers:** Harshit (Technical lead / Corpus activation & rule contracts), Deepshika (Multilingual & Terminology)
+**Status:** Submitted for activation review ([Draft PR #19](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/19) on `thulasi/t-03-phase-3`)
+**Reviewers:** Harshit (`@Harshit-ambati`, Technical lead / Corpus activation & rule contracts), Deepshika (`@deepshikapalepu20`, Multilingual & Terminology) — reviews pending sign-off
 
 ---
 
@@ -90,9 +90,9 @@ The decision logic operates across three integrated legal domains:
 
 ## 3. Ten Reviewed Sample Rule Firings
 
-To validate the machine-readable rule contract against real-world scenarios, ten representative formulation cases were executed and mapped against source passages. Each scenario has been assigned to designated teammates for independent audit on Draft PR #1:
+To validate the machine-readable rule contract against real-world scenarios, ten representative formulation cases were executed and mapped against source passages. Each scenario is open for independent teammate audit on [Draft PR #19](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/19):
 
-| Case ID | Formulation Scenario & Input Facts | Rules Fired | Resulting Provisional Outcome | Cited Authority & Locators | Sample Scenario Verification Protocol (Assigned Reviewers on PR #1) |
+| Case ID | Formulation Scenario & Input Facts | Rules Fired | Resulting Provisional Outcome | Cited Authority & Locators | Sample Scenario Verification Protocol (Assigned Reviewers on PR #19) |
 |---|---|---|---|---|---|
 | **SCEN-01** | **Classical Chyawanprash:** Oral herbal paste; 100% ingredients and recipe match *Charaka Samhita*; claimed for general rejuvenation and disease mitigation. | `RULE-CLS-01` | **Route 1: Classical Ayurvedic Medicine** | `REAL-002` s. 3(a), `REAL-009` r. 158-B(I), `PASS-009`, `PASS-017`, `PASS-023` | **Assigned for review:** Harshit (rule logic & classical licensing proof locators). Pending teammate review. |
 | **SCEN-02** | **Proprietary Curcumin-Piperine Capsules:** Oral capsule; First Schedule ingredients; proprietary ratio; patent filing planned without comparative synergism data. | `RULE-CLS-02`, `RULE-PAT-02` | **Route 2: P&P Ayurvedic Medicine + Section 3(e) Patent Warning** | `REAL-002` s. 3(h), `REAL-001` s. 3(e), `REAL-010` para 4.1, `PASS-010`, `PASS-013`, `PASS-019` | **Assigned for review:** Deepshika (terminology for P&P vs Classical) & Harshit (patent s. 3(e) alert). Pending teammate review. |
@@ -112,10 +112,11 @@ To validate the machine-readable rule contract against real-world scenarios, ten
 The rule contract is formally serialized in [`data/rules/decision_rules.json`](../../data/rules/decision_rules.json).
 
 ### Integration Interface for Backend & RAG Engine
-1. **Intake Schema Validation:** Suresh's `/api/v1/classify` endpoint can directly deserialize and validate incoming requests against `intake_fields`.
-2. **Deterministic Pre-Filter:** The rules execute as an efficient deterministic pre-filter prior to RAG retrieval:
-   - If a disqualifying rule fires (`RULE-ERR-01`, `RULE-ERR-02`), substantive retrieval is bypassed, returning an immediate statutory violation response with cited provisions.
-   - If a referral rule fires (`RULE-CLS-03`, `RULE-CLS-04`, `RULE-UNC-01`), the system automatically packages a `ReferralPacket` without calling unconstrained generation.
-   - For valid product routes (`RULE-CLS-01`, `RULE-CLS-02`, `RULE-CLS-05`, `RULE-CLS-06`), the associated `source_ids` and `passage_locators` serve as gold retrieved evidence seeds for Harshit's citation validator.
-3. **Patent & ABS Flagging:** In parallel, any query with `patent_filing_intended == true` evaluates `RULE-PAT-01`, `RULE-PAT-02`, `RULE-PAT-03`, and `RULE-ABS-01`, automatically appending statutory warnings and Form 7 / Form 8 compliance alerts to the response.
-
+1. **Intake Schema Validation & Precedence (`precedence_policy`):** Suresh's `/api/v1/classify` endpoint can deserialize and validate incoming requests against `intake_fields`. Rules execute in strict priority order:
+   - **Priority 10 (`safety_fallback`: `RULE-ERR-01`, `RULE-ERR-02`):** Disqualifying statutory violations execute first and halt confident product classification (`route: "unknown"`, distinct `finding_code`).
+   - **Priority 20 (`uncertainty_referral`: `RULE-UNC-01`):** Uncertainty-first gate executes **before** `product_classification`. Any missing (`null`) or `'unknown'` required fact halts confident routing and emits `route: "unknown"` (`finding_code: "needs_expert_referral"`).
+   - **Priority 30 (`product_classification`: `RULE-CLS-01`–`RULE-CLS-06`):** Execute only when Priority 10/20 rules do not fire and all required classification facts (including affirmatively known non-parenteral routes `'oral'`, `'topical'`, `'nasal_ocular'`) are satisfied. Every classification outcome emits a canonical v1 route token from [`contracts/v1/sahayak.schema.json`](../../../contracts/v1/sahayak.schema.json) (`classical_generic`, `patent_proprietary`, `novel_non_classical`, `phytopharmaceutical`, `ayurveda_aahara`, `cosmetic`, `unknown` mapped to `ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS`) plus a domain-specific `finding_code`.
+   - **Priority 40 (`patent_screening` & `biodiversity_abs`: `RULE-PAT-01`–`03`, `RULE-ABS-01`):** Additive overlays evaluated when `patent_filing_intended == true`; missing screening booleans (`null`, e.g. `synergistic_data_available`) do not falsely trigger exclusion rules (`== false`).
+2. **Deterministic Pre-Filter & Evidence Seeding:**
+   - If a disqualifying rule (`RULE-ERR-01`, `RULE-ERR-02`) or referral rule (`RULE-CLS-03`, `RULE-CLS-04`, `RULE-UNC-01`) fires, substantive generation is bypassed and a structured `ReferralPacket` or violation response is returned.
+   - For valid product routes (`RULE-CLS-01`, `RULE-CLS-02`, `RULE-CLS-05`, `RULE-CLS-06`), the associated `source_ids` and `passage_locators` serve as gold retrieved evidence seeds for Harshit's citation validator, while Patent/ABS overlays append `finding_code` alerts and Form 7 / Form 8 / Form 9 compliance notes.

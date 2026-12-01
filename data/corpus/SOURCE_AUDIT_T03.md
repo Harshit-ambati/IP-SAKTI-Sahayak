@@ -78,4 +78,3 @@ All 36 provision passages currently indexed in `data/corpus/passages.csv` have b
   - `Harshit (Technical Lead)`: Assigned for review of machine-readable rule schema (`data/rules/decision_rules.json`), scenario locators, and patent/ABS multi-statute interaction.
   - `Deepshika (Terminology)`: Assigned for review of statutory terminology consistency across classical ASU, P&P ASU, Ayurveda Aahara, and cosmetic routes.
   - `Sabeena (Benchmarks)`: Assigned for validation of sample scenario outcomes against the benchmark protocol ledger.
-
