@@ -355,10 +355,11 @@ function displayAnswer(answerResult) {
   - Verified cosmetic vs. drug boundary in `PAIR-005` preventing unlawful disease treatment claims.
   - Verified jurisdictional referrals in `PAIR-003` (CDSCO) and `PAIR-006` (NBA / Biodiversity Act) cleanly suppressing affirmative claims (`claims: []`).
   - Confirmed 100% citation parity and frontend rendering readiness (`frontend/js/multilingual.js`) for Akshay's integration.
-- **Thulasi (`@Nagathulasi01`) — CHANGES REQUESTED ON d8ae040 (Review #6126843686; following prior Review #6118691516)**:
-  - Verified d8ae040 fixes for Added-Nutrients Ban (`PASS-003`), Disease Claims & Logo (`PASS-004`), and Regulation 13(f) oral-consumption limitation scope.
-  - Requested strict alignment of `PAIR-002` Claim 1 (`PASS-003`) in EN, HI, `semantic_audit_checks.exceptions`, and specification docs with `PASS-003` wording (`Schedule A` authoritative books and `Regulation 2(b)` exclusions of Ayurvedic drugs, proprietary medicines, and cosmetics) rather than overstating `"must contain exclusively ingredients authorized in authoritative classical books of Ayurveda"`, plus updating PR #18 body summary from 90/90 to 96/96 checks passed. Fix applied in follow-up commit; awaiting final sign-off.
-- **Harshit (`@Harshit-ambati`) — CHANGES REQUESTED (Review #6119403799)**:
+- **Thulasi (`@Nagathulasi01`) — APPROVED AT c9b8e8a (Review #6127048706; following Reviews #6118691516 and #6126843686)**:
+  - Re-verified commit `c9b8e8a` on PR #18 and approved domain terminology and statutory accuracy (96/96 parity checks, 30 v0 & 90 v1 glossary terms, 183 string keys, 37 pytest cases in 1.62s).
+  - Confirmed `PAIR-002` Claim 1 (`PASS-003`) accurately tracks Regulation 2(b) (`Schedule A` authoritative books, excluding Ayurvedic drugs, proprietary medicines, and cosmetics) and Regulation 3(4)'s unqualified prohibition on adding vitamins, minerals, or amino acids.
+  - Confirmed `PAIR-002` Claim 2 (`PASS-004`), Regulation 13(f) oral-consumption limitation scope, `semantic_audit_checks.exceptions`, `Schedule A` in `immutable_tokens`, and specification docs.
+- **Harshit (`@Harshit-ambati`) — PENDING FINAL RE-REVIEW (Review #6119403799)**:
   - Technical scope approved at `128bbca` (96/96 checks; fail-closed `jsonschema` validation; dual-language jurisdiction rejection verified).
-  - Identified `PAIR-002` Claim 1 (`PASS-003`) overstating Regulation 2(b) and `PAIR-002` Claim 2 (`PASS-004`) attribution mismatch; fixes applied across both claims, `semantic_audit_checks.exceptions`, and specification docs. Awaiting final re-review.
+  - Applied fixes for `PAIR-002` Claim 1 (`PASS-003`) and Claim 2 (`PASS-004`) attribution in `c9b8e8a` (verified and approved by Thulasi in Review #6127048706); awaiting Harshit's final re-review.
   - Noted phase boundary: approval does not activate corpus passages or clear the D-04 phase gate; Task D-03 PR #18 must merge into `main` before D-04 begins.
