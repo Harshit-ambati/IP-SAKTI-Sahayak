@@ -8,12 +8,13 @@ from contextlib import closing
 from pathlib import Path
 
 
-# Thulasi's approval: https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15#pullrequestreview-6117893488
+# Initial passage scope: https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15#pullrequestreview-6117893488
+# The H-02 source corrections are recorded in data/corpus/README.md.
 # Hash of source ID, jurisdiction, title, locator, paraphrase and source URL as a JSON array.
 APPROVED_DIGESTS = {
-    "PASS-002": "f1675fcd4e1dd1c8f2e4e7e5924e41e43d4b58383a72a8f05937b67899db5e9d",
-    "PASS-003": "7a2288e77748822e67030e1677d0bd30c6ac80586c0d536efcf62c88835bfa3c",
-    "PASS-004": "c710b642638aea97f4543c1713624802ce39f7a81fc6496fd9fc8dbee2fa0ea4",
+    "PASS-002": "856a8e00139d1275986040c717bdad1dae80f8ebfd5df6cf8f6c099789d6a137",
+    "PASS-003": "ebe334fd446dc0227665689272f5bb3649ec5b1d32ba8d46e74f100d7630c694",
+    "PASS-004": "40fee08ef6b212d00be9500a56ca5e204da66ab3eac68357295f6c6823b5c1b1",
 }
 
 

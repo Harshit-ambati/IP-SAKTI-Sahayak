@@ -100,6 +100,8 @@ def main():
     assert "disorder" not in p4[6], f"PASS-004 contains 'disorder': {p4[6]}"
     assert "human disease" in p4[6], f"PASS-004 missing 'human disease': {p4[6]}"
     assert "presentation" in p4[6], f"PASS-004 missing 'presentation': {p4[6]}"
+    assert "Schedule E logo on the front of the pack" in p4[6], f"PASS-004 logo wording: {p4[6]}"
+    assert "principal display panel" not in p4[6], f"PASS-004 adds unsupported wording: {p4[6]}"
     print(f"      PASS-004: Regulation 8 strictly confined to human disease & presentation (OK)")
 
     # 4. Whitespace checks

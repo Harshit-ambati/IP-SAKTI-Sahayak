@@ -236,7 +236,7 @@ Send `POST /api/v1/provisions/lookup` with JSON `{"jurisdiction":"India","phrase
 
 The activation command checks the exact reviewed content and locator for `PASS-002`, `PASS-003` and `PASS-004` before making the batch visible. It rolls back if a record differs and can be rerun on the same database. The [domain review](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15#pullrequestreview-6117893488) includes `PASS-015`, whose reviewed wording differs from the staged CSV. That passage stays inactive pending reconciliation. Reinitializing from the raw CSV restages the corpus and requires reapplying the batch.
 
-The integration tests verify resolution through the application source and passage endpoints. Direct PDF checks from the development machine timed out for India Code and returned HTTP 502 for the FSSAI Gazette file. The reviewed URLs are preserved. Additional official entry points are [IP India's Section 3 page](https://www.ipindia.gov.in/acts/patent-act-1970/section-3) and [FSSAI's regulations register](https://fssai.gov.in/food-law/regulations).
+The integration tests verify resolution through the application source and passage endpoints. H-02 replaced the unreachable PDF URLs with official copies verified during the source check. See the [corpus record of the link and wording corrections](../data/corpus/README.md#h-02-source-corrections).
 
 ---
 
