@@ -140,10 +140,10 @@ The paired test suite in [`data/translations/paired_answer_fixtures.json`](../..
    - **Key Assertions:** Formulation is excluded from patentability as traditional knowledge under Section 3(p); manufacture must strictly follow Rule 158-B(I) without altering classical recipes.
    - **Semantic Checks:** Negation (`"excluded from patentability"` / `"पेटेंट योग्यता से बाहर"`), Duty (`"must strictly follow"` / `"अनिवार्य रूप से पालन करते हुए"`).
 2. **`PAIR-002` (Ayurveda Aahara Food Product — `ayurveda_aahara`, `answered`, `India`)**:
-   - **Scenario:** Dietary food formulation containing classical Ayurvedic ingredients querying FSSAI regulations and prohibition of additives.
+   - **Scenario:** Dietary food formulation containing classical Ayurvedic ingredients querying FSSAI regulations, prohibited additives, and human disease claim prohibitions.
    - **Statutory Provisions:** FSSAI (Ayurveda Aahara) Regulations 2022 Regulation 2(b) & 3(4) (`PASS-003`), Regulation 8 & 13(a) (`PASS-004`).
-   - **Key Assertions:** Must contain exclusively authoritative ingredients; strictly prohibited from parenteral administration; shall contain no added synthetic vitamins or minerals.
-   - **Semantic Checks:** Negation (`"strictly prohibited from parenteral"` / `"गैर-पैरेंट्रल (non-parenteral)"`, `"no added synthetic vitamins"` / `"कोई अतिरिक्त सिंथेटिक विटामिन नहीं"`), Duty (`"shall contain no added"` / `"अनिवार्य रूप से"`).
+   - **Key Assertions:** Must contain exclusively authoritative classical ingredients and shall contain no added vitamins, minerals, or amino acids (Reg 2(b) & 3(4), `PASS-003`); strictly prohibited from claiming to prevent, treat or cure any human disease in labelling, advertising or presentation, and must display official front-of-pack logo (Reg 8 & 13(a), `PASS-004`). Mandatory oral-consumption restriction ('not for parenteral use') is attributed to Regulation 13(f).
+   - **Semantic Checks:** Negation (`"prevent, treat or cure"` / `"रोकथाम, उपचार या निवारण"`, `"no added vitamins"` / `"कोई अतिरिक्त विटामिन"`), Duty (`"must contain"`, `"shall contain"` / `"होने चाहिए"`, `"अनिवार्य रूप से"`).
 3. **`PAIR-003` (Phytopharmaceutical Drug — `phytopharmaceutical`, `answered`, `India`)**:
    - **Scenario:** Purified, standardized plant extract fraction with four marker compounds evaluating regulatory approval vs classical ASU drugs.
    - **Statutory Provisions:** Drugs and Cosmetics Rules Rule 2(eb) (`PASS-012`), Rule 158-B(II) (`PASS-018`).
@@ -355,9 +355,7 @@ function displayAnswer(answerResult) {
   - Confirmed 100% citation parity across all 6 product route fixtures.
   - Verified statutory negations (patentability exclusions, non-parenteral restrictions, and disease claim bars) maintain strict legal force between English and Hindi with zero semantic drift.
   - Incorporated advisory polish in `PAIR-002` dropping the qualifier "synthetic" from "no added synthetic vitamins" to match the unqualified bar under FSSAI Regulation 3(4).
-- **Harshit (`@Harshit-ambati`) — APPROVED**:
-  - Re-reviewed PR #18 at commit `128bbca` and approved the technical scope.
-  - Confirmed 96/96 check pass in normal test suite with Draft 2020-12 schema validator.
-  - Validated that missing `jsonschema` library causes the verifier to fail closed (12 failures, exit 1).
-  - Validated that domestic Indian evidence injected into Hindi international fixtures is strictly rejected by the dual-language isolation check.
+- **Harshit (`@Harshit-ambati`) — PENDING FINAL VERIFICATION OF PAIR-002**:
+  - Re-reviewed PR #18 at commit `128bbca` and approved the technical scope (96/96 checks; fail-closed `jsonschema` validation; dual-language jurisdiction rejection verified).
+  - Requested changes on PAIR-002 claim-passage attribution: corrected Claim 1 to cover Regulation 2(b) & Regulation 3(4) (classical ingredients + ban on added vitamins/minerals/amino acids) citing `PASS-003`; corrected Claim 2 to cover Regulation 8 & Regulation 13(a) (human disease claim prohibition + front-of-pack logo) citing `PASS-004`; and properly contextualized mandatory oral-only consumption under Regulation 13(f) in limitations and assumptions.
   - Noted phase boundary: approval does not activate corpus passages or clear the D-04 phase gate; Task D-03 PR #18 must merge into `main` before D-04 begins.

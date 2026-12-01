@@ -196,15 +196,15 @@
     "route": "ayurveda_aahara",
     "status": "answered",
     "jurisdiction": "India",
-    "scenario_description": "Dietary food product prepared from classical Ayurvedic ingredients inquiring about FSSAI regulations, prohibited additives, and administration route restrictions.",
+    "scenario_description": "Dietary food product prepared from classical Ayurvedic ingredients inquiring about FSSAI regulations, prohibited additives, and disease prevention/treatment claim prohibitions.",
     "semantic_audit_checks": {
       "negations": {
         "en": [
-          "strictly prohibited from parenteral",
+          "prevent, treat or cure",
           "no added vitamins"
         ],
         "hi": [
-          "गैर-पैरेंट्रल (non-parenteral)",
+          "रोकथाम, उपचार या निवारण",
           "कोई अतिरिक्त विटामिन"
         ]
       },
@@ -257,13 +257,13 @@
       ],
       "claims": [
         {
-          "text": "Products classified as Ayurveda Aahara under FSSAI Regulation 2(b) & Regulation 3(4) must contain exclusively ingredients authorized in authoritative classical books of Ayurveda.",
+          "text": "Products classified as Ayurveda Aahara under FSSAI Regulation 2(b) & Regulation 3(4) must contain exclusively ingredients authorized in authoritative classical books of Ayurveda and shall contain no added vitamins, minerals, or amino acids.",
           "evidence_ids": [
             "PASS-003"
           ]
         },
         {
-          "text": "Under FSSAI Regulation 8 & Regulation 13(a), Ayurveda Aahara products are strictly prohibited from parenteral administration and shall contain no added vitamins, minerals, or amino acids.",
+          "text": "Under FSSAI Regulation 8 & Regulation 13(a), Ayurveda Aahara products are strictly prohibited from labelling, advertising or presentation claiming to prevent, treat or cure any human disease, and must display the official Ayurveda Aahara logo on the principal display panel.",
           "evidence_ids": [
             "PASS-004"
           ]
@@ -295,7 +295,7 @@
       ],
       "limitations": [
         "Applies exclusively to domestic Indian food safety regime under Food Safety and Standards (Ayurveda Aahara) Regulations, 2022.",
-        "Does not permit therapeutic disease cure claims under food categorization.",
+        "Does not permit therapeutic disease prevention, treatment or cure claims under food categorization; mandatory oral-consumption warning ('not for parenteral use') is enacted under Regulation 13(f).",
         "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
@@ -315,13 +315,13 @@
       ],
       "claims": [
         {
-          "text": "FSSAI विनियम 2(b) और विनियम 3(4) (Regulation 2(b) & Regulation 3(4)) के तहत आयुर्वेद आहार (Ayurveda Aahara) के रूप में वर्गीकृत उत्पादों में विशेष रूप से आयुर्वेद के आधिकारिक शास्त्रीय ग्रंथों में अधिकृत घटक होने चाहिए।",
+          "text": "FSSAI विनियम 2(b) और विनियम 3(4) (Regulation 2(b) & Regulation 3(4)) के तहत आयुर्वेद आहार (Ayurveda Aahara) के रूप में वर्गीकृत उत्पादों में विशेष रूप से आयुर्वेद के आधिकारिक शास्त्रीय ग्रंथों में अधिकृत घटक होने चाहिए और इनमें कोई अतिरिक्त विटामिन, खनिज या अमीनो एसिड नहीं मिलाया जाएगा।",
           "evidence_ids": [
             "PASS-003"
           ]
         },
         {
-          "text": "FSSAI विनियम 8 और विनियम 13(a) (Regulation 8 & Regulation 13(a)) के तहत आयुर्वेद आहार (Ayurveda Aahara) उत्पाद अनिवार्य रूप से गैर-पैरेंट्रल (non-parenteral) उपयोग के लिए हैं और इनमें कोई अतिरिक्त विटामिन, खनिज या अमीनो एसिड नहीं मिलाया जाएगा।",
+          "text": "FSSAI विनियम 8 और विनियम 13(a) (Regulation 8 & Regulation 13(a)) के तहत आयुर्वेद आहार (Ayurveda Aahara) उत्पादों के लेबल, विज्ञापन या प्रस्तुति में किसी भी मानव रोग की रोकथाम, उपचार या निवारण (prevent, treat or cure any human disease) का दावा करना सख्त प्रतिबंधित है, और मुख्य डिस्प्ले पैनल पर आधिकारिक आयुर्वेद आहार लोगो अनिवार्य रूप से प्रदर्शित किया जाना चाहिए।",
           "evidence_ids": [
             "PASS-004"
           ]
@@ -353,7 +353,7 @@
       ],
       "limitations": [
         "खाद्य सुरक्षा और मानक (आयुर्वेद आहार) विनियम, 2022 के तहत घरेलू भारतीय खाद्य सुरक्षा व्यवस्था पर विशेष रूप से लागू होता है।",
-        "खाद्य वर्गीकरण के तहत चिकित्सीय रोग उपचार दावों की अनुमति नहीं देता है।",
+        "खाद्य वर्गीकरण के तहत चिकित्सीय रोग रोकथाम, उपचार या निवारण दावों की अनुमति नहीं देता है; अनिवार्य मौखिक उपभोग चेतावनी ('not for parenteral use') विनियम 13(f) के तहत अधिनियमित है।",
         "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
