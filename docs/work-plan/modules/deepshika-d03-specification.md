@@ -42,7 +42,7 @@ Task D-03 delivers the core multilingual answer infrastructure, Hindi display in
      - **Hindi:** `"इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।"`
      - **English:** `"Translation of this statutory provision is unreviewed; please refer to the original English text and official sources."`
 8. **Automated Verification & Semantic Audit Suite (`scripts/verify_citation_parity.py`)**:
-   - Evaluates **90 individual checks** across formal JSON Schema validation (Draft 2020-12), 100% citation parity, jurisdiction isolation, pending status transparency, immutable tokens, negation preservation (`PRESERVE_NEGATION`), duties (`"must"`, `"shall"`, `"अनिवार्य"`), exceptions (`"except"`, `"के सिवाय"`), and safe fallback injection. **Observed result: 90/90 checks passed (100%)**.
+   - Evaluates **96 individual checks** across formal JSON Schema validation (Draft 2020-12, failing closed if `jsonschema` is unavailable), 100% citation parity, claim-to-evidence referential integrity, dual-language jurisdiction isolation, pending status transparency, immutable tokens, negation preservation (`PRESERVE_NEGATION`), duties (`"must"`, `"shall"`, `"अनिवार्य"`), exceptions (`"excluding"`, `"को छोड़कर"`), and safe fallback injection. **Observed result: 96/96 checks passed (100%)**.
 9. **Frontend Display Handoff for Akshay (`frontend/js/multilingual.js` & `scripts/multilingual_renderer.py`)**:
    - Ready-to-integrate JavaScript ES module and reference renderer providing language switching, review status badges, accessible citation pill generation, evidence drawer integration, and fallback banner rendering.
 
@@ -140,10 +140,10 @@ The paired test suite in [`data/translations/paired_answer_fixtures.json`](../..
    - **Key Assertions:** Formulation is excluded from patentability as traditional knowledge under Section 3(p); manufacture must strictly follow Rule 158-B(I) without altering classical recipes.
    - **Semantic Checks:** Negation (`"excluded from patentability"` / `"पेटेंट योग्यता से बाहर"`), Duty (`"must strictly follow"` / `"अनिवार्य रूप से पालन करते हुए"`).
 2. **`PAIR-002` (Ayurveda Aahara Food Product — `ayurveda_aahara`, `answered`, `India`)**:
-   - **Scenario:** Dietary food formulation containing classical Ayurvedic ingredients querying FSSAI regulations, prohibited additives, and human disease claim prohibitions.
+   - **Scenario:** Food product prepared according to Schedule A authoritative books inquiring about FSSAI Ayurveda Aahara definition, Regulation 2(b) exclusions, Regulation 3(4) prohibited additives, and Regulation 8/13(a) disease claims and logo requirements.
    - **Statutory Provisions:** FSSAI (Ayurveda Aahara) Regulations 2022 Regulation 2(b) & 3(4) (`PASS-003`), Regulation 8 & 13(a) (`PASS-004`).
-   - **Key Assertions:** Must contain exclusively authoritative classical ingredients and shall contain no added vitamins, minerals, or amino acids (Reg 2(b) & 3(4), `PASS-003`); strictly prohibited from claiming to prevent, treat or cure any human disease in labelling, advertising or presentation, and must display official front-of-pack logo (Reg 8 & 13(a), `PASS-004`). Mandatory oral-consumption restriction ('not for parenteral use') is attributed to Regulation 13(f).
-   - **Semantic Checks:** Negation (`"prevent, treat or cure"` / `"रोकथाम, उपचार या निवारण"`, `"no added vitamins"` / `"कोई अतिरिक्त विटामिन"`), Duty (`"must contain"`, `"shall contain"` / `"होने चाहिए"`, `"अनिवार्य रूप से"`).
+   - **Key Assertions:** Defined as food prepared according to authoritative books listed in Schedule A, excluding Ayurvedic drugs, proprietary medicines, and cosmetics, and Regulation 3(4) strictly prohibits adding vitamins, minerals, or amino acids (`PASS-003`); strictly prohibited from claiming to prevent, treat or cure any human disease in labelling, advertising or presentation, and must display official front-of-pack logo (`PASS-004`). Mandatory oral-consumption warning ('not for parenteral use') is attributed separately to Regulation 13(f) in limitations.
+   - **Semantic Checks:** Negation (`"prevent, treat or cure"` / `"रोकथाम, उपचार या निवारण"`, `"strictly prohibits adding vitamins, minerals, or amino acids"` / `"विटामिन, खनिज या अमीनो एसिड मिलाने पर सख्त प्रतिबंध"`), Exception (`"excluding Ayurvedic drugs, proprietary medicines, and cosmetics"` / `"आयुर्वेदिक औषधियों, स्वत्वधारी (proprietary) दवाओं और सौंदर्य प्रसाधनों को छोड़कर"`), Duty (`"must display"` / `"अनिवार्य रूप से"`).
 3. **`PAIR-003` (Phytopharmaceutical Drug — `phytopharmaceutical`, `answered`, `India`)**:
    - **Scenario:** Purified, standardized plant extract fraction with four marker compounds evaluating regulatory approval vs classical ASU drugs.
    - **Statutory Provisions:** Drugs and Cosmetics Rules Rule 2(eb) (`PASS-012`), Rule 158-B(II) (`PASS-018`).
@@ -189,8 +189,9 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Evidence Passage Parity: ['PASS-002', 'PASS-017', 'PASS-023']
   [PASS] 100% Source ID Parity: ['REAL-001', 'REAL-009', 'REAL-002']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
-  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
-  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
+  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India across EN and HI
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)
   [PASS] Statutory Token Preservation verified (10 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -206,9 +207,10 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Evidence Passage Parity: ['PASS-003', 'PASS-004']
   [PASS] 100% Source ID Parity: ['REAL-003', 'REAL-003']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
-  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
-  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
-  [PASS] Statutory Token Preservation verified (9 tokens)
+  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India across EN and HI
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)
+  [PASS] Statutory Token Preservation verified (10 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
   [PASS] Statutory Exceptions Preservation verified
@@ -223,8 +225,9 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Evidence Passage Parity: ['PASS-012', 'PASS-018']
   [PASS] 100% Source ID Parity: ['REAL-002', 'REAL-009']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
-  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
-  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
+  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India across EN and HI
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)
   [PASS] Statutory Token Preservation verified (8 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -240,8 +243,9 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Evidence Passage Parity: ['PASS-002', 'PASS-013']
   [PASS] 100% Source ID Parity: ['REAL-001', 'REAL-001']
   [PASS] 100% Claim-level Evidence ID Parity across 2 claims
-  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
-  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
+  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India across EN and HI
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)
   [PASS] Statutory Token Preservation verified (5 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -257,8 +261,9 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Evidence Passage Parity: ['PASS-011']
   [PASS] 100% Source ID Parity: ['REAL-002']
   [PASS] 100% Claim-level Evidence ID Parity across 0 claims
-  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India
-  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
+  [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to India across EN and HI
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)
   [PASS] Statutory Token Preservation verified (3 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -275,8 +280,8 @@ Multilingual Answer Contract, Citation Parity & Hindi Display
   [PASS] 100% Source ID Parity: ['REAL-006', 'REAL-006']
   [PASS] 100% Claim-level Evidence ID Parity across 0 claims
   [PASS] Claim-to-Evidence Referential Integrity verified: 100% claim evidence_ids resolve to response evidence
-  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to international_overview
-  [PASS] Corpus Activation Status Transparency verified (pending status disclosed)
+  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to international_overview across EN and HI
+  [PASS] Corpus Activation Status Transparency verified (pending status disclosed across EN and HI)
   [PASS] Statutory Token Preservation verified (6 tokens)
   [PASS] Semantic Negation Preservation verified
   [PASS] Statutory Duties Preservation verified
@@ -350,12 +355,10 @@ function displayAnswer(answerResult) {
   - Verified cosmetic vs. drug boundary in `PAIR-005` preventing unlawful disease treatment claims.
   - Verified jurisdictional referrals in `PAIR-003` (CDSCO) and `PAIR-006` (NBA / Biodiversity Act) cleanly suppressing affirmative claims (`claims: []`).
   - Confirmed 100% citation parity and frontend rendering readiness (`frontend/js/multilingual.js`) for Akshay's integration.
-- **Thulasi (`@Nagathulasi01`) — APPROVED (Review #6118691516)**:
-  - Validated Controlled Glossary v1 (all 90 terms across jurisdiction, evidence_citation, uncertainty_abstention, and product_category) against operative provisions of the Drugs and Cosmetics Act, 1940, Drugs Rules, 1945, Patents Act, 1970, FSSAI Ayurveda Aahara Regulations, 2022, and Biological Diversity Act, 2002.
-  - Confirmed 100% citation parity across all 6 product route fixtures.
-  - Verified statutory negations (patentability exclusions, non-parenteral restrictions, and disease claim bars) maintain strict legal force between English and Hindi with zero semantic drift.
-  - Incorporated advisory polish in `PAIR-002` dropping the qualifier "synthetic" from "no added synthetic vitamins" to match the unqualified bar under FSSAI Regulation 3(4).
-- **Harshit (`@Harshit-ambati`) — PENDING FINAL VERIFICATION OF PAIR-002**:
-  - Re-reviewed PR #18 at commit `128bbca` and approved the technical scope (96/96 checks; fail-closed `jsonschema` validation; dual-language jurisdiction rejection verified).
-  - Requested changes on PAIR-002 claim-passage attribution: corrected Claim 1 to cover Regulation 2(b) & Regulation 3(4) (classical ingredients + ban on added vitamins/minerals/amino acids) citing `PASS-003`; corrected Claim 2 to cover Regulation 8 & Regulation 13(a) (human disease claim prohibition + front-of-pack logo) citing `PASS-004`; and properly contextualized mandatory oral-only consumption under Regulation 13(f) in limitations and assumptions.
+- **Thulasi (`@Nagathulasi01`) — CHANGES REQUESTED ON d8ae040 (Review #6126843686; following prior Review #6118691516)**:
+  - Verified d8ae040 fixes for Added-Nutrients Ban (`PASS-003`), Disease Claims & Logo (`PASS-004`), and Regulation 13(f) oral-consumption limitation scope.
+  - Requested strict alignment of `PAIR-002` Claim 1 (`PASS-003`) in EN, HI, `semantic_audit_checks.exceptions`, and specification docs with `PASS-003` wording (`Schedule A` authoritative books and `Regulation 2(b)` exclusions of Ayurvedic drugs, proprietary medicines, and cosmetics) rather than overstating `"must contain exclusively ingredients authorized in authoritative classical books of Ayurveda"`, plus updating PR #18 body summary from 90/90 to 96/96 checks passed. Fix applied in follow-up commit; awaiting final sign-off.
+- **Harshit (`@Harshit-ambati`) — CHANGES REQUESTED (Review #6119403799)**:
+  - Technical scope approved at `128bbca` (96/96 checks; fail-closed `jsonschema` validation; dual-language jurisdiction rejection verified).
+  - Identified `PAIR-002` Claim 1 (`PASS-003`) overstating Regulation 2(b) and `PAIR-002` Claim 2 (`PASS-004`) attribution mismatch; fixes applied across both claims, `semantic_audit_checks.exceptions`, and specification docs. Awaiting final re-review.
   - Noted phase boundary: approval does not activate corpus passages or clear the D-04 phase gate; Task D-03 PR #18 must merge into `main` before D-04 begins.

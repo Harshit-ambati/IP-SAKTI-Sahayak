@@ -196,34 +196,32 @@
     "route": "ayurveda_aahara",
     "status": "answered",
     "jurisdiction": "India",
-    "scenario_description": "Dietary food product prepared from classical Ayurvedic ingredients inquiring about FSSAI regulations, prohibited additives, and disease prevention/treatment claim prohibitions.",
+    "scenario_description": "Food product prepared according to Schedule A authoritative books inquiring about FSSAI Ayurveda Aahara definition, Regulation 2(b) exclusions, Regulation 3(4) prohibited additives, and Regulation 8/13(a) disease claims and logo requirements.",
     "semantic_audit_checks": {
       "negations": {
         "en": [
           "prevent, treat or cure",
-          "no added vitamins"
+          "strictly prohibits adding vitamins, minerals, or amino acids"
         ],
         "hi": [
           "रोकथाम, उपचार या निवारण",
-          "कोई अतिरिक्त विटामिन"
+          "विटामिन, खनिज या अमीनो एसिड मिलाने पर सख्त प्रतिबंध"
         ]
       },
       "duties": {
         "en": [
-          "must contain",
-          "shall contain"
+          "must display"
         ],
         "hi": [
-          "होने चाहिए",
           "अनिवार्य रूप से"
         ]
       },
       "exceptions": {
         "en": [
-          "exclusively ingredients authorized"
+          "excluding Ayurvedic drugs, proprietary medicines, and cosmetics"
         ],
         "hi": [
-          "विशेष रूप से"
+          "आयुर्वेदिक औषधियों, स्वत्वधारी (proprietary) दवाओं और सौंदर्य प्रसाधनों को छोड़कर"
         ]
       },
       "jurisdiction_label": {
@@ -235,6 +233,7 @@
         "Regulation 3(4)",
         "Regulation 8",
         "Regulation 13(a)",
+        "Schedule A",
         "Ayurveda Aahara",
         "FSSAI",
         "PASS-003",
@@ -252,12 +251,12 @@
       "route": "ayurveda_aahara",
       "assumptions": [
         "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
-        "The product is prepared in accordance with classical authoritative Ayurveda texts and is intended solely for oral consumption as food.",
-        "No added vitamins, minerals, or pharmaceutical active ingredients are incorporated into the formulation."
+        "The product is prepared in accordance with authoritative books listed in Schedule A and is intended for oral consumption as food.",
+        "No added vitamins, minerals, or amino acids are incorporated into the formulation, and the product is not an Ayurvedic drug, proprietary medicine, or cosmetic."
       ],
       "claims": [
         {
-          "text": "Products classified as Ayurveda Aahara under FSSAI Regulation 2(b) & Regulation 3(4) must contain exclusively ingredients authorized in authoritative classical books of Ayurveda and shall contain no added vitamins, minerals, or amino acids.",
+          "text": "Under FSSAI Regulation 2(b) & Regulation 3(4), Ayurveda Aahara is defined as food prepared according to authoritative books listed in Schedule A, excluding Ayurvedic drugs, proprietary medicines, and cosmetics, and Regulation 3(4) strictly prohibits adding vitamins, minerals, or amino acids.",
           "evidence_ids": [
             "PASS-003"
           ]
@@ -310,12 +309,12 @@
       "route": "ayurveda_aahara",
       "assumptions": [
         "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
-        "उत्पाद शास्त्रीय आधिकारिक आयुर्वेद ग्रंथों के अनुसार तैयार किया गया है और केवल भोजन के रूप में मौखिक उपभोग के लिए अभिप्रेत है।",
-        "सूत्रीकरण में कोई अतिरिक्त विटामिन, खनिज या फार्मास्युटिकल सक्रिय घटक शामिल नहीं किए गए हैं।"
+        "उत्पाद Schedule A में सूचीबद्ध आधिकारिक ग्रंथों के अनुसार तैयार किया गया है और भोजन के रूप में मौखिक उपभोग के लिए अभिप्रेत है।",
+        "सूत्रीकरण में कोई अतिरिक्त विटामिन, खनिज या अमीनो एसिड शामिल नहीं किए गए हैं, और उत्पाद आयुर्वेदिक औषधि, स्वत्वधारी (proprietary) दवा या सौंदर्य प्रसाधन नहीं है।"
       ],
       "claims": [
         {
-          "text": "FSSAI विनियम 2(b) और विनियम 3(4) (Regulation 2(b) & Regulation 3(4)) के तहत आयुर्वेद आहार (Ayurveda Aahara) के रूप में वर्गीकृत उत्पादों में विशेष रूप से आयुर्वेद के आधिकारिक शास्त्रीय ग्रंथों में अधिकृत घटक होने चाहिए और इनमें कोई अतिरिक्त विटामिन, खनिज या अमीनो एसिड नहीं मिलाया जाएगा।",
+          "text": "FSSAI विनियम 2(b) और विनियम 3(4) (Regulation 2(b) & Regulation 3(4)) के तहत आयुर्वेद आहार (Ayurveda Aahara) को Schedule A में सूचीबद्ध आधिकारिक ग्रंथों के अनुसार तैयार किए गए भोजन के रूप में परिभाषित किया गया है, जिसमें आयुर्वेदिक औषधियों, स्वत्वधारी (proprietary) दवाओं और सौंदर्य प्रसाधनों को छोड़कर रखा गया है, और विनियम 3(4) विटामिन, खनिज या अमीनो एसिड मिलाने पर सख्त प्रतिबंध लगाता है।",
           "evidence_ids": [
             "PASS-003"
           ]
