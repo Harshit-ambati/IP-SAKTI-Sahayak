@@ -1,123 +1,134 @@
 <!DOCTYPE html>
 <html lang="en">
 <!--
-  IP-SAKTI Sahayak — Answer / Abstention Skeleton Screen
-  Task: A-01 rev1 (fixes for Suresh PR #16 review)
-
-  Fixes applied:
-  - FIX-JUR: jurisdiction comparison uses "India" (capital I, matches JurisdictionEnum.INDIA)
-              not lowercase "india". Badge logic updated to match.
-  - FIX-ROUTE: classMap key corrected to "ayurveda_aahara" (matches ProvisionalRouteEnum).
-  - FIX-EVIDENCE: evidence_status read from top-level AnswerResult field (not per-claim).
-  - FIX-NAV: answer.html no longer sends a second empty answer() call. Context is forwarded
-             from intake.html via sessionStorage; answer.html reads it and sends one call.
-  - FIX-SCHEMA: claims rendered using claim_id/claim_text/evidence_ids (Su-01 Claim schema).
-
-  DEPENDENCY: Deepshika (D-01, PR #2 merged; D-02, PR #10 merged). Using ui_strings_en.json.
-  DEPENDENCY: Suresh (Su-01, PR #3 merged). MOCK_MODE=true; real call path uses POST /api/v1/answer.
-
-  SYNTHETIC DATA — no real retrieval or legal content.
+  IP-SAKTI Sahayak — Answer / Abstention / Referral Screen
+  Updated for Task D-04: Trilingual UI integration (English 'en', Hindi 'hi', Telugu 'te')
+  across answered, clarify, abstained, and referral states, keeping evidence IDs invariant,
+  showing explicit uncertainty notices for unreviewed dynamic content, and preserving keyboard access.
+  SYNTHETIC SAMPLE DATA — no real retrieval or legal content when MOCK_MODE=true.
 -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IP-SAKTI Sahayak — Result</title>
+  <title>IP-SAKTI Sahayak — Guidance</title>
   <link rel="stylesheet" href="../css/sakti.css" />
 </head>
 <body>
 
-  <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-01 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+  <a class="skip-link" href="#main" id="skip-link">Skip to main content</a>
+
+  <div class="synthetic-banner" id="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-01/D-04 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
   </div>
 
   <header class="site-header" role="banner">
     <div>
-      <h1>IP-SAKTI Sahayak</h1>
-      <div class="tagline">Cited guidance</div>
+      <h1 id="header-app-name">IP-SAKTI Sahayak</h1>
+      <div class="tagline" id="header-tagline">Cited guidance</div>
     </div>
     <div class="flex gap-2 flex-wrap" style="align-items:center;">
-      <!-- FIX-JUR: badge set after response is loaded; initial placeholder only -->
       <span class="jurisdiction-badge" id="jurisdiction-badge">—</span>
       <span class="text-sm" style="color:#c7d2fe;" id="language-label">—</span>
+      <div class="language-selector">
+        <label for="lang-select" id="lang-select-label" class="visually-hidden">Preferred language</label>
+        <select id="lang-select" aria-label="Select interface language">
+          <option value="en" selected>English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="te">తెలుగు (Telugu)</option>
+        </select>
+      </div>
     </div>
   </header>
 
-  <main class="main-content" id="main" role="main">
+  <main class="main-content" id="main" role="main" tabindex="-1">
+
+    <!-- Telugu / regional reviewer gap disclosure -->
+    <aside id="regional-review-notice" class="regional-review-notice" role="status" aria-live="polite" hidden>
+      <span aria-hidden="true">ℹ️</span>
+      <strong id="regional-review-notice-text"></strong>
+    </aside>
+
+    <!-- Unreviewed dynamic translation / fallback uncertainty alert -->
+    <aside id="unreviewed-translation-banner" class="safety-fallback-banner" role="alert" aria-live="polite" hidden>
+      <span aria-hidden="true">⚠️</span>
+      <strong id="unreviewed-translation-text"></strong>
+    </aside>
 
     <!-- ── LOADING state ───────────────────────────────────────────── -->
     <div id="loading-state" class="loading-state card" role="status" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
-      <p>Retrieving relevant provisions…</p>
+      <p id="loading-answer-text">Retrieving relevant provisions…</p>
     </div>
 
     <!-- ── ERROR state ─────────────────────────────────────────────── -->
-    <div id="error-state" class="error-state" role="alert" aria-atomic="true" hidden>
-      <h3>Could not load the result</h3>
+    <div id="error-state" class="error-state" role="alert" aria-atomic="true" tabindex="-1" hidden>
+      <h3 id="error-heading">Could not load the result</h3>
       <p id="error-body">Something went wrong. Please try again.</p>
-      <a href="intake.html" class="btn btn-secondary btn-sm mt-1">← Back to intake</a>
+      <a href="intake.html" class="btn btn-secondary btn-sm mt-1" id="error-back-link">← Back to intake</a>
     </div>
 
     <!-- ── ANSWERED state ──────────────────────────────────────────── -->
     <section id="screen-answer" aria-labelledby="answer-heading" hidden>
 
       <div class="card" style="padding-bottom:1rem;">
-        <h2 id="answer-heading" class="card-title">Provisional result</h2>
+        <h2 id="answer-heading" class="card-title" tabindex="-1">Provisional result</h2>
 
         <div class="flex gap-2 flex-wrap mt-1" style="align-items:center;">
           <div>
-            <span class="text-sm text-muted">Provisional category: </span>
+            <span class="text-sm text-muted" id="lbl-answer-class">Provisional category: </span>
             <span class="class-badge" id="class-badge">—</span>
           </div>
           <div>
-            <span class="text-sm text-muted">Jurisdiction: </span>
+            <span class="text-sm text-muted" id="lbl-answer-jur">Jurisdiction: </span>
             <strong class="text-sm" id="answer-jurisdiction">—</strong>
           </div>
           <div>
-            <span class="text-sm text-muted">Language: </span>
+            <span class="text-sm text-muted" id="lbl-answer-lang">Language: </span>
             <strong class="text-sm" id="answer-language">—</strong>
           </div>
           <div>
-            <!-- FIX-EVIDENCE: evidence_status is a top-level AnswerResult field -->
-            <span class="text-sm text-muted">Evidence status: </span>
+            <span class="text-sm text-muted" id="lbl-answer-evidence">Evidence status: </span>
             <span class="support-badge" id="evidence-status-badge">—</span>
           </div>
         </div>
 
         <div class="disclaimer-box mt-2" role="note">
-          <strong>Provisional only.</strong>
-          This classification and evidence summary is based on mock data for A-01 testing.
-          It does not constitute legal advice, regulatory confirmation, or any representation
-          about actual legal status.
+          <strong id="answer-provisional-strong">Provisional only.</strong>
+          <span id="answer-provisional-body">
+            This classification and evidence summary is based on mock or pending-activation data.
+            It does not constitute legal advice, regulatory confirmation, or any representation
+            about actual legal status.
+          </span>
         </div>
       </div>
 
       <!-- Answer text -->
       <div class="card" id="answer-text-card">
-        <h3 class="section-heading">Summary</h3>
+        <h3 class="section-heading" id="lbl-summary-heading">Summary</h3>
         <p id="answer-text" class="text-sm"></p>
       </div>
 
       <!-- Assumptions -->
       <div class="card" id="assumptions-card">
-        <h3 class="section-heading">Assumptions made</h3>
+        <h3 class="section-heading" id="lbl-assumptions-heading">Assumptions made</h3>
         <ul class="assumptions-list" id="assumptions-list" aria-label="Assumptions"></ul>
       </div>
 
-      <!-- Claims with evidence (Su-01 Claim schema: claim_id, claim_text, evidence_ids) -->
+      <!-- Claims with invariant evidence_ids -->
       <div class="card" id="claims-card">
-        <h3 class="section-heading">What the sources say</h3>
+        <h3 class="section-heading" id="lbl-claims-heading">What the sources say</h3>
         <div id="claims-container" aria-label="Claims and evidence"></div>
       </div>
 
       <!-- Cited provisions -->
       <div class="card" id="cited-card">
-        <h3 class="section-heading">Cited provisions</h3>
+        <h3 class="section-heading" id="lbl-cited-heading">Cited provisions</h3>
         <ul class="limitations-list" id="cited-list" aria-label="Cited provisions"></ul>
       </div>
 
       <!-- Limitations -->
       <div class="card" id="limitations-card">
-        <h3 class="section-heading">Limitations</h3>
+        <h3 class="section-heading" id="lbl-limitations-heading">Limitations</h3>
         <ul class="limitations-list" id="limitations-list" aria-label="Limitations"></ul>
       </div>
 
@@ -125,40 +136,44 @@
       <div class="card" style="padding-top:1rem;padding-bottom:1rem;">
         <div class="flex gap-2 flex-wrap" style="align-items:center;justify-content:space-between;">
           <div class="text-sm text-muted">
-            Corpus: <span class="font-mono" id="corpus-version">—</span> ·
-            Model: <span class="font-mono" id="model-version">—</span>
+            <span id="lbl-corpus-ver">Corpus:</span> <span class="font-mono" id="corpus-version">—</span> ·
+            <span id="lbl-model-ver">Model:</span> <span class="font-mono" id="model-version">—</span>
           </div>
           <div class="flex gap-2 flex-wrap">
             <button id="referral-btn" class="btn btn-outline btn-sm" aria-label="Export referral packet">
               ↓ Referral packet
             </button>
-            <a href="intake.html" class="btn btn-secondary btn-sm">Start new query</a>
+            <a href="intake.html" class="btn btn-secondary btn-sm" id="btn-new-query">Start new query</a>
           </div>
         </div>
       </div>
 
     </section>
 
-    <!-- ── ABSTAINED / CLARIFY state ───────────────────────────────── -->
+    <!-- ── ABSTAINED / CLARIFY / REFERRAL state ────────────────────── -->
     <section id="screen-abstain" aria-labelledby="abstain-heading" hidden>
       <div class="card abstain-card">
         <div class="abstain-icon" aria-hidden="true">⚠️</div>
-        <h2 id="abstain-heading" class="card-title">Safe abstention</h2>
+        <h2 id="abstain-heading" class="card-title" tabindex="-1">Safe abstention</h2>
         <p class="card-subtitle" id="abstain-desc">
           The system did not find sufficient approved evidence to answer this query.
         </p>
         <div class="flex gap-2 flex-wrap mt-1" style="align-items:center;">
-          <span class="text-sm text-muted">Evidence status: </span>
+          <span class="text-sm text-muted" id="lbl-abstain-evidence">Evidence status: </span>
           <span class="support-badge insufficient" id="abstain-evidence-badge">—</span>
         </div>
         <ul class="limitations-list mt-1" id="abstain-limitations" aria-label="Limitations and missing facts"></ul>
+        <div class="mt-2">
+          <h3 class="section-heading" id="lbl-abstain-steps">What you can do next</h3>
+          <ul class="limitations-list" id="abstain-steps-list"></ul>
+        </div>
         <div class="text-sm text-muted mt-1">
-          Corpus: <span class="font-mono" id="abstain-corpus-version">—</span> ·
-          Model: <span class="font-mono" id="abstain-model-version">—</span>
+          <span id="lbl-abstain-corpus-ver">Corpus:</span> <span class="font-mono" id="abstain-corpus-version">—</span> ·
+          <span id="lbl-abstain-model-ver">Model:</span> <span class="font-mono" id="abstain-model-version">—</span>
         </div>
         <div class="mt-2 flex gap-2 flex-wrap">
           <button id="abstain-referral-btn" class="btn btn-outline btn-sm">↓ Referral packet</button>
-          <a href="intake.html" class="btn btn-secondary btn-sm">Start new query</a>
+          <a href="intake.html" class="btn btn-secondary btn-sm" id="btn-abstain-new-query">Start new query</a>
         </div>
       </div>
 
@@ -169,28 +184,36 @@
             <circle cx="24" cy="24" r="22" stroke="#ccc" stroke-width="2.5"/>
             <path d="M24 14v14M24 32v2" stroke="#ccc" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
-          <p>No approved source passages cover this topic in the current corpus baseline.</p>
-          <p class="text-sm text-muted mt-1">
+          <p id="empty-corpus-msg">No approved source passages cover this topic in the current corpus baseline.</p>
+          <p class="text-sm text-muted mt-1" id="empty-corpus-hint">
             The corpus is growing. If your topic should be covered, please flag it via the team issue tracker.
           </p>
         </div>
       </div>
     </section>
 
+    <div id="referral-preview-mount"></div>
+
   </main>
 
   <footer class="site-footer" role="contentinfo">
-    <p>
+    <p id="footer-disclaimer">
       IP-SAKTI Sahayak — information only, not legal advice.
-      SIH26045 · A-01 skeleton rev1 · Synthetic data only.
+      SIH26045 · A-01/D-04 trilingual skeleton · Synthetic data only.
     </p>
   </footer>
 
   <script type="module">
     import { answer, exportReferral } from "../js/api.js";
+    import { getStrings } from "../js/strings.js";
+    import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "../js/state.js";
+    import {
+      UNREVIEWED_FALLBACK_BANNER_EN,
+      UNREVIEWED_FALLBACK_BANNER_HI,
+      UNREVIEWED_FALLBACK_BANNER_TE,
+      renderReferralSummary,
+    } from "../js/multilingual.js";
 
-    // Short-lived navigation handoff: read sakti_answer_ctx once into memory and clear
-    // sessionStorage immediately so formulation details do not persist in browser storage.
     let ctx = null;
     try {
       const raw = sessionStorage.getItem("sakti_answer_ctx");
@@ -206,37 +229,19 @@
       try { sessionStorage.removeItem("sakti_answer_ctx"); } catch (_) {}
     });
 
+    let currentLang = normalizeLanguage(ctx?.language || getLanguageFromUrl());
+    let lastLoadedData = null;
+
     const hasValidContext = Boolean(ctx && typeof ctx.query === "string" && ctx.query.trim().length > 0 && ctx.intakePayload);
 
-    // Build the AnswerRequest payload (POST /api/v1/answer) only when context exists
     const answerPayload = hasValidContext
       ? {
           query: ctx.query,
           jurisdiction: ctx.jurisdiction || "India",
-          language: ctx.language || "en",
+          language: currentLang,
           intake: ctx.intakePayload,
         }
       : null;
-
-    // FIX-ROUTE: Corrected route label map — "ayurveda_aahara" (not "aahara")
-    // Keys match ProvisionalRouteEnum values in schemas.py exactly.
-    // Labels from data/translations/ui_strings_en.json routes section.
-    const ROUTE_LABELS = {
-      classical_generic:    "Classical ASU Drug",
-      patent_proprietary:   "Patent or Proprietary (P&P) ASU Drug",
-      novel_non_classical:  "Novel / Non-Classical Formulation",
-      phytopharmaceutical:  "Phytopharmaceutical Drug",
-      ayurveda_aahara:      "Ayurveda Aahara",   // FIX-ROUTE: was "aahara"
-      cosmetic:             "Ayurvedic Cosmetic",
-      unknown_ambiguous:    "Unknown / Ambiguous",
-    };
-
-    // FIX-EVIDENCE: evidence_status label map (top-level AnswerResult field)
-    const EVIDENCE_LABELS = {
-      supported:    { text: "Supported", cls: "supported" },
-      partial:      { text: "Partially Supported", cls: "partial" },
-      insufficient: { text: "Insufficient Evidence", cls: "insufficient" },
-    };
 
     function escHtml(str) {
       return String(str ?? "")
@@ -249,10 +254,112 @@
         const el = document.getElementById(s);
         if (!el) return;
         el.hidden = s !== id;
-        el.classList.toggle("visible", s === id && !["screen-answer","screen-abstain"].includes(s));
+        el.classList.toggle("visible", s === id && !["screen-answer", "screen-abstain"].includes(s));
       });
       const target = document.getElementById(id);
       if (target) target.hidden = false;
+    }
+
+    function applyChromeLanguage(lang) {
+      currentLang = normalizeLanguage(lang);
+      const t = getStrings(currentLang);
+      document.documentElement.lang = currentLang;
+
+      const sel = document.getElementById("lang-select");
+      if (sel.value !== currentLang) sel.value = currentLang;
+
+      document.getElementById("skip-link").textContent = t.skip_to_content;
+      document.getElementById("synthetic-banner").textContent = t.synthetic_data_notice;
+      document.getElementById("header-app-name").textContent = t.app_name;
+      document.getElementById("header-tagline").textContent = t.nav_answer;
+      document.getElementById("lang-select-label").textContent = t.lang_label;
+      document.getElementById("language-label").textContent = currentLang.toUpperCase();
+      document.getElementById("loading-answer-text").textContent = t.loading_answer;
+
+      const noticeEl = document.getElementById("regional-review-notice");
+      if (t.regional_review_notice) {
+        document.getElementById("regional-review-notice-text").textContent = t.regional_review_notice;
+        noticeEl.hidden = false;
+      } else {
+        noticeEl.hidden = true;
+      }
+
+      document.getElementById("error-heading").textContent = t.error_heading;
+      const errBack = document.getElementById("error-back-link");
+      errBack.textContent = t.error_back_intake;
+      errBack.href = withLanguageParam("intake.html", currentLang);
+
+      document.getElementById("answer-heading").textContent = t.answer_heading;
+      document.getElementById("lbl-answer-class").textContent = t.answer_class_label + " ";
+      document.getElementById("lbl-answer-jur").textContent = t.answer_jurisdiction_label + " ";
+      document.getElementById("lbl-answer-lang").textContent = t.answer_language_label + " ";
+      document.getElementById("lbl-answer-evidence").textContent = t.answer_evidence_label + " ";
+      document.getElementById("answer-provisional-strong").textContent = t.answer_provisional_strong;
+      document.getElementById("answer-provisional-body").textContent = " " + t.answer_provisional_body;
+      document.getElementById("lbl-summary-heading").textContent = t.answer_summary_heading;
+      document.getElementById("lbl-assumptions-heading").textContent = t.answer_assumptions_heading;
+      document.getElementById("lbl-claims-heading").textContent = t.answer_claims_heading;
+      document.getElementById("lbl-cited-heading").textContent = t.answer_citations_heading;
+      document.getElementById("lbl-limitations-heading").textContent = t.answer_limitations_heading;
+      document.getElementById("lbl-corpus-ver").textContent = t.answer_corpus_label;
+      document.getElementById("lbl-model-ver").textContent = t.answer_model_label;
+      document.getElementById("referral-btn").textContent = t.answer_referral_cta;
+
+      const newQ = document.getElementById("btn-new-query");
+      newQ.textContent = t.answer_new_query_cta;
+      newQ.href = withLanguageParam("intake.html", currentLang);
+
+      document.getElementById("lbl-abstain-evidence").textContent = t.answer_evidence_label + " ";
+      document.getElementById("lbl-abstain-steps").textContent = t.abstain_suggested_steps_heading;
+      const stepsList = document.getElementById("abstain-steps-list");
+      stepsList.innerHTML = "";
+      for (const s of t.abstain_suggested_steps) {
+        const li = document.createElement("li"); li.textContent = s; stepsList.appendChild(li);
+      }
+      document.getElementById("lbl-abstain-corpus-ver").textContent = t.answer_corpus_label;
+      document.getElementById("lbl-abstain-model-ver").textContent = t.answer_model_label;
+      document.getElementById("abstain-referral-btn").textContent = t.answer_referral_cta;
+
+      const absNewQ = document.getElementById("btn-abstain-new-query");
+      absNewQ.textContent = t.answer_new_query_cta;
+      absNewQ.href = withLanguageParam("intake.html", currentLang);
+
+      document.getElementById("footer-disclaimer").textContent = t.footer_disclaimer;
+
+      if (!hasValidContext) {
+        document.getElementById("error-body").textContent = t.error_no_context;
+      }
+
+      if (lastLoadedData) {
+        if (lastLoadedData.status === "answered") {
+          renderAnswered(lastLoadedData);
+        } else {
+          renderAbstain(lastLoadedData);
+        }
+      }
+
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("lang", currentLang);
+        window.history.replaceState({}, "", u.toString());
+      } catch (_) {}
+    }
+
+    function updateUncertaintyFallbackBanner(data) {
+      const t = getStrings(currentLang);
+      const banners = [UNREVIEWED_FALLBACK_BANNER_EN, UNREVIEWED_FALLBACK_BANNER_HI, UNREVIEWED_FALLBACK_BANNER_TE];
+      const hasLimBanner = (data.limitations || []).some((l) => banners.some((b) => l.includes(b)));
+      const responseLang = normalizeLanguage(data.language || "en");
+      const languageFallbackNeeded = currentLang !== "en" && responseLang !== currentLang;
+      const showFallback = data.unreviewed_dynamic_translation === true || hasLimBanner || languageFallbackNeeded;
+
+      const bannerEl = document.getElementById("unreviewed-translation-banner");
+      if (showFallback) {
+        document.getElementById("unreviewed-translation-text").textContent = t.unreviewed_dynamic_notice;
+        bannerEl.hidden = false;
+      } else {
+        bannerEl.hidden = true;
+      }
     }
 
     function renderJurisdictionBadge(jurisdiction) {
@@ -272,110 +379,115 @@
       return "Unknown";
     }
 
+    async function handleReferralExport() {
+      try {
+        const packet = await exportReferral(ctx.intakePayload);
+        const mount = document.getElementById("referral-preview-mount");
+        mount.innerHTML = "";
+        mount.appendChild(renderReferralSummary({
+          contract_version: "1.0.0",
+          request_id: packet.packet_id || "MOCK-REF",
+          jurisdiction: packet.jurisdiction === "International" ? "international_overview" : "India",
+          language: currentLang,
+          question: ctx.query,
+          route: packet.provisional_route || "unknown",
+          assumptions: packet.assumptions || [],
+          evidence_ids: packet.cited_provisions || [],
+          unresolved_issues: packet.unresolved_issues || [],
+        }));
+
+        const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
+        a.click(); URL.revokeObjectURL(url);
+      } catch (err) {
+        alert("Referral export failed: " + err.message);
+      }
+    }
+
     function renderAnswered(data) {
+      const t = getStrings(currentLang);
+      updateUncertaintyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
-      document.getElementById("answer-language").textContent = (data.language || "en").toUpperCase();
-      document.getElementById("language-label").textContent = (data.language || "en").toUpperCase();
+      document.getElementById("answer-language").textContent = currentLang.toUpperCase();
 
-      // Class badge: prefer AnswerResult.provisional_class, else forwarded ClassificationResult.provisional_route
-      const resolvedRoute = data.provisional_class || ctx?.classifyResult?.provisional_route || null;
-      document.getElementById("class-badge").textContent =
-        ROUTE_LABELS[resolvedRoute] || resolvedRoute || "Pending classification";
+      const resolvedRoute = data.provisional_class || data.route || ctx?.classifyResult?.provisional_route || "unknown";
+      document.getElementById("class-badge").textContent = t.route_labels[resolvedRoute] || resolvedRoute;
 
-      // FIX-EVIDENCE: read evidence_status from top-level field
-      const evInfo = EVIDENCE_LABELS[data.evidence_status] || { text: data.evidence_status || "—", cls: "partial" };
+      const evKey = data.evidence_status || "partial";
       const evBadge = document.getElementById("evidence-status-badge");
-      evBadge.textContent = evInfo.text;
-      evBadge.className = `support-badge ${evInfo.cls}`;
+      evBadge.textContent = t.evidence_labels[evKey] || evKey;
+      evBadge.className = `support-badge ${["supported", "partial", "insufficient"].includes(evKey) ? evKey : "partial"}`;
 
-      // Answer text
       document.getElementById("answer-text").textContent = data.answer_text || "";
 
-      // Assumptions
       const aList = document.getElementById("assumptions-list");
       aList.innerHTML = "";
       for (const a of (data.assumptions || [])) {
         const li = document.createElement("li"); li.textContent = a; aList.appendChild(li);
       }
-      if (!data.assumptions?.length) document.getElementById("assumptions-card").hidden = true;
+      document.getElementById("assumptions-card").hidden = !(data.assumptions?.length);
 
-      // Claims (FIX-SCHEMA: use claim_id, claim_text, evidence_ids per Su-01 Claim schema)
       const claimsContainer = document.getElementById("claims-container");
       claimsContainer.innerHTML = "";
       for (const claim of (data.claims || [])) {
         const div = document.createElement("div");
         div.className = "claim-block";
+        const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
+        const claimTxt = claim.claim_text || claim.text || "";
         div.innerHTML = `
-          <p class="claim-text"><strong>[${escHtml(claim.claim_id)}]</strong> ${escHtml(claim.claim_text)}</p>
+          <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
           <p class="text-sm text-muted mt-1">Evidence IDs: ${
             (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
           }</p>`;
         claimsContainer.appendChild(div);
       }
-      if (!data.claims?.length) document.getElementById("claims-card").hidden = true;
+      document.getElementById("claims-card").hidden = !(data.claims?.length);
 
-      // Cited provisions
       const citedList = document.getElementById("cited-list");
       citedList.innerHTML = "";
       for (const prov of (data.cited_provisions || [])) {
         const li = document.createElement("li"); li.textContent = prov; citedList.appendChild(li);
       }
-      if (!data.cited_provisions?.length) document.getElementById("cited-card").hidden = true;
+      document.getElementById("cited-card").hidden = !(data.cited_provisions?.length);
 
-      // Limitations
       const limList = document.getElementById("limitations-list");
       limList.innerHTML = "";
       for (const lim of (data.limitations || [])) {
         const li = document.createElement("li"); li.textContent = lim; limList.appendChild(li);
       }
-      if (!data.limitations?.length) document.getElementById("limitations-card").hidden = true;
+      document.getElementById("limitations-card").hidden = !(data.limitations?.length);
 
       document.getElementById("corpus-version").textContent = data.corpus_version || "MOCK";
       document.getElementById("model-version").textContent = data.model_version || "MOCK";
 
-      // Referral button — POST /api/v1/referral/export with valid Intake payload only
       const referralBtn = document.getElementById("referral-btn");
-      if (!ctx?.intakePayload) {
-        referralBtn.disabled = true;
-        referralBtn.title = "Complete intake first to export a referral packet";
-      } else {
-        referralBtn.addEventListener("click", async () => {
-          try {
-            const packet = await exportReferral(ctx.intakePayload);
-            const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-            a.click(); URL.revokeObjectURL(url);
-          } catch (err) {
-            alert("Referral export failed: " + err.message);
-          }
-        });
-      }
+      referralBtn.disabled = !ctx?.intakePayload;
+      referralBtn.onclick = ctx?.intakePayload ? handleReferralExport : null;
 
       show("screen-answer");
     }
 
     function renderAbstain(data) {
+      const t = getStrings(currentLang);
+      updateUncertaintyFallbackBanner(data);
       renderJurisdictionBadge(data.jurisdiction || answerPayload?.jurisdiction);
       const descEl = document.getElementById("abstain-desc");
       if (data.status === "clarify") {
-        document.getElementById("abstain-heading").textContent = "Clarification Required";
-        descEl.textContent = data.answer_text || "More information is needed to classify this formulation.";
+        document.getElementById("abstain-heading").textContent = t.abstain_heading_clarify;
+        descEl.textContent = data.answer_text || t.abstain_default_clarify;
       } else {
         document.getElementById("abstain-heading").textContent =
-          data.status === "referral" ? "Professional Referral Recommended" : "Safe abstention";
-        descEl.textContent =
-          data.answer_text ||
-          "The authoritative corpus does not contain sufficient approved evidence for this query. " +
-          "To prevent misleading guidance, the assistant safely abstains.";
+          data.status === "referral" ? t.abstain_heading_referral : t.abstain_heading_abstained;
+        descEl.textContent = data.answer_text || t.abstain_default_abstain;
       }
 
-      const evInfo = EVIDENCE_LABELS[data.evidence_status] || { text: data.evidence_status || "Insufficient", cls: "insufficient" };
+      const evKey = data.evidence_status || "insufficient";
       const evBadge = document.getElementById("abstain-evidence-badge");
-      evBadge.textContent = evInfo.text;
-      evBadge.className = `support-badge ${evInfo.cls}`;
+      evBadge.textContent = t.evidence_labels[evKey] || evKey;
+      evBadge.className = `support-badge ${["supported", "partial", "insufficient"].includes(evKey) ? evKey : "insufficient"}`;
 
       const limList = document.getElementById("abstain-limitations");
       limList.innerHTML = "";
@@ -391,34 +503,27 @@
       document.getElementById("abstain-model-version").textContent = data.model_version || "MOCK";
 
       const abstainRefBtn = document.getElementById("abstain-referral-btn");
-      if (!ctx?.intakePayload) {
-        abstainRefBtn.disabled = true;
-        abstainRefBtn.title = "Complete intake first to export a referral packet";
-      } else {
-        abstainRefBtn.addEventListener("click", async () => {
-          try {
-            const packet = await exportReferral(ctx.intakePayload);
-            const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-            a.click(); URL.revokeObjectURL(url);
-          } catch (err) { alert("Referral export failed: " + err.message); }
-        });
-      }
+      abstainRefBtn.disabled = !ctx?.intakePayload;
+      abstainRefBtn.onclick = ctx?.intakePayload ? handleReferralExport : null;
+
       show("screen-abstain");
     }
 
-    // Load answer — guard against missing intake context so we never POST empty/fallback payloads
+    document.getElementById("lang-select").addEventListener("change", (e) => {
+      applyChromeLanguage(e.target.value);
+    });
+
+    applyChromeLanguage(currentLang);
+
     if (!hasValidContext) {
       renderJurisdictionBadge(null);
-      document.getElementById("error-body").textContent =
-        "No intake session found. Please complete the guided intake form first.";
+      document.getElementById("error-body").textContent = getStrings(currentLang).error_no_context;
       show("error-state");
     } else {
       show("loading-state");
       try {
         const data = await answer(answerPayload);
+        lastLoadedData = data;
         if (data.status === "answered") {
           renderAnswered(data);
         } else {
