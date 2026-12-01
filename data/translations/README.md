@@ -1,17 +1,21 @@
-# Translation and UI Localization Assets (Task D-02)
+# Translation and UI Localization Assets (Tasks D-02 & D-03)
 
 - **Module:** Deepshika (`@deepshikapalepu20`)
-- **Phase:** Task D-02 (Weeks 3–4)
+- **Phase:** Task D-02 (Weeks 3–4) & Task D-03 (Weeks 5–8)
 - **Status:** Complete for English and Hindi; Telugu regional language strings planned for Task D-04 upon team kickoff confirmation.
-- **Verification Script:** [scripts/verify_strings.py](../../scripts/verify_strings.py)
+- **Verification Scripts:**
+  - UI Strings Parity: [scripts/verify_strings.py](../../scripts/verify_strings.py)
+  - Citation Parity & Multilingual Answers: [scripts/verify_citation_parity.py](../../scripts/verify_citation_parity.py)
+  - Controlled Glossary (v0 & v1): [scripts/verify_glossary.py](../../scripts/verify_glossary.py)
 
 ---
 
 ## 1. Directory Overview
 
-This directory contains the authoritative user interface (UI) localization dictionaries for IP-SAKTI Sahayak:
-- [`ui_strings_en.json`](ui_strings_en.json): Canonical English UI dictionary.
-- [`ui_strings_hi.json`](ui_strings_hi.json): Verified Hindi UI dictionary with 100% key parity and strict statutory preservation rules.
+This directory contains the authoritative user interface (UI) localization dictionaries, paired multilingual answer fixtures, and translation safety resources for IP-SAKTI Sahayak:
+- [`ui_strings_en.json`](ui_strings_en.json): Canonical English UI dictionary (183 keys).
+- [`ui_strings_hi.json`](ui_strings_hi.json): Verified Hindi UI dictionary with 100% key parity and strict statutory preservation rules (183 keys).
+- [`paired_answer_fixtures.json`](paired_answer_fixtures.json): 6 paired English/Hindi `AnswerResult` fixtures across all supported classification routes (`classical_generic`, `ayurveda_aahara`, `phytopharmaceutical`, `patent_proprietary`, `cosmetic`, `novel_non_classical`), enforcing 100% citation parity and dual-script statutory preservation.
 
 ---
 
@@ -78,3 +82,23 @@ Checks:
 - Non-empty values for all terminal string keys.
 - Rigorous per-string preservation of 24 monitored statutory and institutional tokens (`Section 3(a)`, `Section 3(h)`, `Section 3(p)`, `Section 3(e)`, `Section 3(aaa)`, `Rule 2(eb)`, `Regulation 2(b)`, `Regulation 8`, `Regulation 3(4)`, `Ayurveda Aahara`, `Phytopharmaceutical Drug`, `WIPO`, `AYUSH`, `FSSAI`, `NBA`, `TKDL`, and 8 `Q-` question IDs) across 49 instances.
 - *Scope note:* Automated checks verify template key and token preservation. Referential integrity of database citation IDs (`PASS-xxx`, `REAL-xxx`) is validated by corpus and benchmark suites (`validate_t02.py`, `validate_sa01.py`). Semantic legal nuance remains subject to independent human review.
+
+---
+
+## 6. Multilingual Answer Contract & Citation Parity (Task D-03)
+
+In accordance with `contracts/v1/sahayak.schema.json`, multilingual answer outputs in English (`en`) and Hindi (`hi`) are strictly paired:
+1. **100% Citation Parity:**
+   - Every cited passage (`passage_id`), source document (`source_id`), and locator is identical across English and Hindi outputs.
+   - Claim-level `evidence_ids` arrays correspond 1:1 between language versions.
+2. **Statutory Token Preservation:**
+   - Section numbers (`Section 3(p)`, `Section 3(e)`, `Section 3(aaa)`), rule numbers (`Rule 2(eb)`, `Rule 158-B(I)`), regulation numbers (`Regulation 2(b)`, `Regulation 8`), and institutional acronyms (`AYUSH`, `FSSAI`, `NBA`, `TKDL`, `WIPO`) remain in Latin alphanumeric script.
+3. **Safe Unreviewed Dynamic Translation Fallback:**
+   - When dynamic translation is requested for unreviewed or out-of-scope statutory provisions, the system injects a standardized localized warning banner:
+     - Hindi: `"इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।"`
+     - English: `"Translation of this statutory provision is unreviewed; please refer to the original English text and official sources."`
+
+Run the multilingual citation parity verification suite:
+```bash
+python scripts/verify_citation_parity.py
+```
