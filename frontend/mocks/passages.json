@@ -1,0 +1,36 @@
+{
+  "_notice": "SYNTHETIC FIXTURE — PassageListResponse { total, items } for A-02 Knowledge Sources screen. No real or invented legal provisions.",
+  "_mock_version": "a-02",
+  "_schema_ref": "backend/app/models/schemas.py — PassageListResponse",
+  "total": 2,
+  "items": [
+    {
+      "passage_id": "MOCK-PASS-IN-01",
+      "source_id": "MOCK-SRC-001",
+      "jurisdiction": "India",
+      "authority": "[SYNTHETIC] Sample Authority A",
+      "document_title": "[SYNTHETIC] Sample Instrument A — Placeholder Record",
+      "locator": "MOCK-LOC-IN-01",
+      "paraphrased_content": "[SYNTHETIC PLACEHOLDER] Sample India-scoped passage excerpt for A-02 source browser and drawer testing. Not approved legal evidence.",
+      "source_url": "https://example.invalid/mock-source-1",
+      "source_type": "synthetic",
+      "review_status": "pending",
+      "review_note": "Synthetic fixture for A-02 source drawer testing only.",
+      "is_synthetic": true
+    },
+    {
+      "passage_id": "MOCK-PASS-INT-01",
+      "source_id": "MOCK-SRC-002",
+      "jurisdiction": "International",
+      "authority": "[SYNTHETIC] Sample Authority B",
+      "document_title": "[SYNTHETIC] Sample Instrument B — Placeholder Record",
+      "locator": "MOCK-LOC-INT-01",
+      "paraphrased_content": "[SYNTHETIC PLACEHOLDER] Sample International-scoped passage excerpt for A-02 source browser and drawer testing. Not approved legal evidence.",
+      "source_url": "https://example.invalid/mock-source-2",
+      "source_type": "synthetic",
+      "review_status": "pending",
+      "review_note": "Synthetic fixture for A-02 source drawer testing only.",
+      "is_synthetic": true
+    }
+  ]
+}

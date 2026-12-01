@@ -33,14 +33,29 @@
   <header class="site-header" role="banner">
     <div>
       <h1>IP-SAKTI Sahayak</h1>
-      <div class="tagline">Cited guidance</div>
+      <div class="tagline" data-i18n="nav.answer">Cited guidance</div>
     </div>
     <div class="flex gap-2 flex-wrap" style="align-items:center;">
-      <!-- FIX-JUR: badge set after response is loaded; initial placeholder only -->
       <span class="jurisdiction-badge" id="jurisdiction-badge">—</span>
       <span class="text-sm" style="color:#c7d2fe;" id="language-label">—</span>
+      <div class="language-selector">
+        <label for="lang-select" class="visually-hidden" data-i18n="nav.language_selector_label">Language</label>
+        <select id="lang-select" aria-label="Select interface language">
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="regional" disabled>Regional (TBD)</option>
+        </select>
+      </div>
     </div>
   </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" data-i18n="nav.home">Home</a>
+    <a href="intake.html" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" aria-current="page" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
 
   <main class="main-content" id="main" role="main">
 
@@ -187,7 +202,10 @@
   </footer>
 
   <script type="module">
-    import { answer, exportReferral } from "../js/api.js";
+    import { answer, getPassages } from "../js/api.js";
+    import { openSourceDrawer } from "../js/source-drawer.js";
+    import { createEvidenceCard } from "../js/multilingual.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     // Short-lived navigation handoff: read sakti_answer_ctx once into memory and clear
     // sessionStorage immediately so formulation details do not persist in browser storage.
@@ -300,28 +318,66 @@
       }
       if (!data.assumptions?.length) document.getElementById("assumptions-card").hidden = true;
 
-      // Claims (FIX-SCHEMA: use claim_id, claim_text, evidence_ids per Su-01 Claim schema)
+      // Claims (clickable citation pills open the Accessible Source Drawer)
       const claimsContainer = document.getElementById("claims-container");
       claimsContainer.innerHTML = "";
+      const evidenceList = data.evidence || [];
       for (const claim of (data.claims || [])) {
         const div = document.createElement("div");
         div.className = "claim-block";
-        div.innerHTML = `
-          <p class="claim-text"><strong>[${escHtml(claim.claim_id)}]</strong> ${escHtml(claim.claim_text)}</p>
-          <p class="text-sm text-muted mt-1">Evidence IDs: ${
-            (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
-          }</p>`;
+        const p = document.createElement("p");
+        p.className = "claim-text";
+        p.innerHTML = `<strong>[${escHtml(claim.claim_id)}]</strong> ${escHtml(claim.claim_text)}`;
+        div.appendChild(p);
+
+        const evRow = document.createElement("div");
+        evRow.className = "text-sm text-muted mt-1";
+        evRow.textContent = "Evidence IDs: ";
+        for (const eid of (claim.evidence_ids || [])) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "citation-pill";
+          btn.textContent = eid;
+          btn.setAttribute("aria-label", `View citation ${eid}`);
+          btn.addEventListener("click", async (e) => {
+            const trigger = e.currentTarget;
+            let matched = evidenceList.find(ep => ep.passage_id === eid);
+            if (!matched) {
+              try {
+                const passResp = await getPassages();
+                matched = (passResp.items || []).find(pItem => pItem.passage_id === eid);
+              } catch (_) {}
+            }
+            openSourceDrawer(
+              matched || { passage_id: eid, source_id: "MOCK-SRC", source_title: "Cited Source", locator: eid, review_status: "pending" },
+              data.language || "en",
+              trigger
+            );
+          });
+          evRow.appendChild(btn);
+        }
+        div.appendChild(evRow);
         claimsContainer.appendChild(div);
       }
       if (!data.claims?.length) document.getElementById("claims-card").hidden = true;
 
-      // Cited provisions
+      // Cited provisions + interactive evidence cards (via D-03 multilingual.js)
       const citedList = document.getElementById("cited-list");
       citedList.innerHTML = "";
       for (const prov of (data.cited_provisions || [])) {
         const li = document.createElement("li"); li.textContent = prov; citedList.appendChild(li);
       }
-      if (!data.cited_provisions?.length) document.getElementById("cited-card").hidden = true;
+      const prevWrap = citedList.parentElement.querySelector(".evidence-wrap");
+      if (prevWrap) prevWrap.remove();
+      if (evidenceList.length > 0) {
+        const evWrap = document.createElement("div");
+        evWrap.className = "evidence-wrap mt-2";
+        for (const ep of evidenceList) {
+          evWrap.appendChild(createEvidenceCard(ep, data.language || "en"));
+        }
+        citedList.parentElement.appendChild(evWrap);
+      }
+      if (!data.cited_provisions?.length && !evidenceList.length) document.getElementById("cited-card").hidden = true;
 
       // Limitations
       const limList = document.getElementById("limitations-list");
@@ -334,24 +390,16 @@
       document.getElementById("corpus-version").textContent = data.corpus_version || "MOCK";
       document.getElementById("model-version").textContent = data.model_version || "MOCK";
 
-      // Referral button — POST /api/v1/referral/export with valid Intake payload only
+      // Referral button — navigate to referral.html with short-lived handoff
       const referralBtn = document.getElementById("referral-btn");
       if (!ctx?.intakePayload) {
         referralBtn.disabled = true;
         referralBtn.title = "Complete intake first to export a referral packet";
       } else {
-        referralBtn.addEventListener("click", async () => {
-          try {
-            const packet = await exportReferral(ctx.intakePayload);
-            const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-            a.click(); URL.revokeObjectURL(url);
-          } catch (err) {
-            alert("Referral export failed: " + err.message);
-          }
-        });
+        referralBtn.onclick = () => {
+          sessionStorage.setItem("sakti_referral_ctx", JSON.stringify({ intakePayload: ctx.intakePayload }));
+          window.location.href = "referral.html";
+        };
       }
 
       show("screen-answer");
@@ -395,30 +443,26 @@
         abstainRefBtn.disabled = true;
         abstainRefBtn.title = "Complete intake first to export a referral packet";
       } else {
-        abstainRefBtn.addEventListener("click", async () => {
-          try {
-            const packet = await exportReferral(ctx.intakePayload);
-            const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-            a.click(); URL.revokeObjectURL(url);
-          } catch (err) { alert("Referral export failed: " + err.message); }
-        });
+        abstainRefBtn.onclick = () => {
+          sessionStorage.setItem("sakti_referral_ctx", JSON.stringify({ intakePayload: ctx.intakePayload }));
+          window.location.href = "referral.html";
+        };
       }
       show("screen-abstain");
     }
 
-    // Load answer — guard against missing intake context so we never POST empty/fallback payloads
-    if (!hasValidContext) {
-      renderJurisdictionBadge(null);
-      document.getElementById("error-body").textContent =
-        "No intake session found. Please complete the guided intake form first.";
-      show("error-state");
-    } else {
+    async function loadAndRenderAnswer(langOverride = null) {
+      if (!hasValidContext) {
+        renderJurisdictionBadge(null);
+        document.getElementById("error-body").textContent =
+          "No intake session found. Please complete the guided intake form first.";
+        show("error-state");
+        return;
+      }
       show("loading-state");
       try {
-        const data = await answer(answerPayload);
+        const req = { ...answerPayload, language: langOverride || answerPayload.language };
+        const data = await answer(req);
         if (data.status === "answered") {
           renderAnswered(data);
         } else {
@@ -430,6 +474,15 @@
         show("error-state");
       }
     }
+
+    const activeLang = getSavedLanguage();
+    const initDict = await loadStrings(activeLang);
+    applyI18n(initDict, activeLang);
+    bindLanguageSelector(document.getElementById("lang-select"), async (nextLang) => {
+      if (hasValidContext) await loadAndRenderAnswer(nextLang);
+    });
+
+    await loadAndRenderAnswer(activeLang);
   </script>
 
 </body>

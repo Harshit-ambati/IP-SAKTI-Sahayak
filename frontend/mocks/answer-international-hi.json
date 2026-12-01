@@ -1,0 +1,46 @@
+{
+  "_notice": "SYNTHETIC FIXTURE (INTERNATIONAL, HINDI) — not a real API response. Strictly separated from India mock.",
+  "_mock_version": "a-02",
+  "_schema_ref": "backend/app/models/schemas.py — AnswerResult",
+  "status": "answered",
+  "jurisdiction": "International",
+  "language": "hi",
+  "provisional_class": null,
+  "answer_text": "[सिंथेटिक मॉक उत्तर — अंतर्राष्ट्रीय] A-02 बहुभाषी अंतर्राष्ट्रीय अवलोकन परीक्षण हेतु प्लेसहोल्डर उत्तर। देश-विशिष्ट निर्यात अनुपालन दायरे से बाहर है।",
+  "assumptions": [
+    "[सिंथेटिक] प्रश्न केवल अंतर्राष्ट्रीय रूपरेखा अवलोकन से संबंधित है।",
+    "[सिंथेटिक] देश-विशिष्ट निर्यात पात्रता MVP दायरे से बाहर है।"
+  ],
+  "claims": [
+    {
+      "claim_id": "MOCK-CLAIM-INT-01",
+      "claim_text": "[सिंथेटिक प्लेसहोल्डर] केवल अंतर्राष्ट्रीय हिंदी रेंडरिंग सत्यापन हेतु नमूना दावा।",
+      "evidence_ids": ["MOCK-PASS-INT-01"]
+    }
+  ],
+  "cited_provisions": [
+    "MOCK-PROV-INT-01 (Synthetic Placeholder — not a real treaty or article)"
+  ],
+  "evidence": [
+    {
+      "passage_id": "MOCK-PASS-INT-01",
+      "source_id": "MOCK-SRC-002",
+      "jurisdiction": "International",
+      "source_title": "[SYNTHETIC] Sample Instrument B — Placeholder Record",
+      "source_url": "https://example.invalid/mock-source-2",
+      "locator": "MOCK-LOC-INT-01",
+      "text": "[SYNTHETIC PLACEHOLDER] Sample International-scoped passage excerpt for A-02 source drawer testing. Not approved legal evidence.",
+      "review_status": "pending",
+      "corpus_version": "v0.1-synthetic-a02"
+    }
+  ],
+  "limitations": [
+    "यह A-02 परीक्षण हेतु एक सिंथेटिक मॉक उत्तर है। कोई वास्तविक खोज नहीं की गई है।",
+    "अंतर्राष्ट्रीय अवलोकन भारत के घरेलू मार्गदर्शन से पूरी तरह अलग रखा गया है।",
+    "केवल सूचनात्मक मार्गदर्शन; औपचारिक कानूनी सलाह या निर्यात स्वीकृति नहीं।"
+  ],
+  "evidence_status": "partial",
+  "corpus_version": "v0.1-synthetic-a02",
+  "model_version": "mock-stub-a02",
+  "is_synthetic_fixture": true
+}

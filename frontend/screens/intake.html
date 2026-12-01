@@ -44,13 +44,21 @@
       <div class="language-selector">
         <label for="lang-select" class="visually-hidden">Language</label>
         <select id="lang-select" aria-label="Select language">
-          <option value="en" selected>English</option>
-          <option value="hi" disabled>हिंदी (D-01/D-02 merged — integration pending A-02)</option>
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
           <option value="regional" disabled>Regional (TBD at kickoff)</option>
         </select>
       </div>
     </div>
   </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" data-i18n="nav.home">Home</a>
+    <a href="intake.html" aria-current="page" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
 
   <main class="main-content" id="main" role="main">
 
@@ -113,8 +121,8 @@
               <div class="radio-group">
                 <label><input type="radio" name="language" value="en" checked /> English</label>
                 <label>
-                  <input type="radio" name="language" value="hi" disabled />
-                  हिंदी (D-01/D-02 merged — string integration deferred to A-02)
+                  <input type="radio" name="language" value="hi" />
+                  हिंदी (Hindi)
                 </label>
                 <label>
                   <input type="radio" name="language" value="regional" disabled />
@@ -363,6 +371,28 @@
   <script type="module">
     import { classify, isMockMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
+    import { getSavedLanguage, saveLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+
+    const initLang = getSavedLanguage();
+    const initDict = await loadStrings(initLang);
+    applyI18n(initDict, initLang);
+    const langRadio = document.querySelector(`input[name="language"][value="${initLang}"]`);
+    if (langRadio) langRadio.checked = true;
+    bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
+      const r = document.querySelector(`input[name="language"][value="${nextLang}"]`);
+      if (r) r.checked = true;
+    });
+    document.querySelectorAll("input[name='language']").forEach(r => {
+      r.addEventListener("change", async function () {
+        if (this.value === "en" || this.value === "hi") {
+          const next = saveLanguage(this.value);
+          const sel = document.getElementById("lang-select");
+          if (sel) sel.value = next;
+          const dict = await loadStrings(next);
+          applyI18n(dict, next);
+        }
+      });
+    });
 
     let _classifyResult = null;
     let _pendingCtx = null;

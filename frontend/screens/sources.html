@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  IP-SAKTI Sahayak — Knowledge Sources & Passage Browser Screen
+  Task: A-02 (Source cards & accessible source-view drawer from D-02/D-03 specs)
+  SYNTHETIC SAMPLE DATA — MOCK_MODE=true in A-02.
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP-SAKTI Sahayak — Knowledge Sources</title>
+  <link rel="stylesheet" href="../css/sakti.css" />
+</head>
+<body>
+
+  <div class="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
+  </div>
+
+  <header class="site-header" role="banner">
+    <div>
+      <h1>IP-SAKTI Sahayak</h1>
+      <div class="tagline" data-i18n="nav.sources">Knowledge Sources</div>
+    </div>
+    <div class="flex gap-2 flex-wrap" style="align-items:center;">
+      <span class="jurisdiction-badge" id="jurisdiction-badge">All</span>
+      <div class="language-selector">
+        <label for="lang-select" class="visually-hidden" data-i18n="nav.language_selector_label">Language</label>
+        <select id="lang-select" aria-label="Select interface language">
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="regional" disabled>Regional (TBD)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" data-i18n="nav.home">Home</a>
+    <a href="intake.html" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" aria-current="page" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
+
+  <main class="main-content" id="main" role="main">
+
+    <div class="card">
+      <h2 class="card-title" id="sources-heading">Knowledge Sources &amp; Passages</h2>
+      <p class="card-subtitle" id="sources-subtitle">
+        Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.
+      </p>
+
+      <div class="flex gap-2 flex-wrap mt-2" style="align-items:center;">
+        <label for="jur-filter" class="text-sm"><strong>Jurisdiction:</strong></label>
+        <select id="jur-filter" class="form-control" style="width:auto;">
+          <option value="ALL">All</option>
+          <option value="India">India</option>
+          <option value="International">International</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loading-state" class="loading-state card" role="status" aria-live="polite" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading sources and passages…</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="error-state" class="error-state card" role="alert" hidden>
+      <h3>Could not load sources</h3>
+      <p id="error-body">Please try again.</p>
+      <button type="button" class="btn btn-secondary btn-sm" id="retry-btn">Retry</button>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="card empty-state" hidden>
+      <p id="empty-msg">No matching sources or passages found for this filter.</p>
+    </div>
+
+    <!-- Source cards -->
+    <section id="sources-section" aria-labelledby="sources-list-heading" hidden>
+      <h3 id="sources-list-heading" class="section-heading">Source Documents</h3>
+      <div id="sources-list"></div>
+    </section>
+
+    <!-- Passage cards -->
+    <section id="passages-section" aria-labelledby="passages-list-heading" hidden>
+      <h3 id="passages-list-heading" class="section-heading">Evidence Passages</h3>
+      <div id="passages-list"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p data-i18n="disclaimer.footer_full">
+      IP-SAKTI Sahayak provides information, not legal advice. Consult a qualified professional for specific decisions.
+    </p>
+    <p class="mt-1">SIH26045 · A-02 · Synthetic fixture mode.</p>
+  </footer>
+
+  <script type="module">
+    import { getSources, getPassages } from "../js/api.js";
+    import { openSourceDrawer } from "../js/source-drawer.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+
+    let _sources = [];
+    let _passages = [];
+    let _lang = getSavedLanguage();
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      const jur = document.getElementById("jur-filter").value;
+      const jurBadge = document.getElementById("jurisdiction-badge");
+      jurBadge.textContent = jur === "ALL" ? "All" : jur;
+      jurBadge.classList.toggle("international", jur === "International");
+
+      const filteredPassages = jur === "ALL"
+        ? _passages
+        : _passages.filter(p => p.jurisdiction === jur);
+
+      const sourcesContainer = document.getElementById("sources-list");
+      const passagesContainer = document.getElementById("passages-list");
+      sourcesContainer.innerHTML = "";
+      passagesContainer.innerHTML = "";
+
+      if (_sources.length === 0 && filteredPassages.length === 0) {
+        document.getElementById("empty-state").hidden = false;
+        document.getElementById("sources-section").hidden = true;
+        document.getElementById("passages-section").hidden = true;
+        return;
+      }
+
+      document.getElementById("empty-state").hidden = true;
+
+      for (const src of _sources) {
+        const card = document.createElement("div");
+        card.className = "source-card";
+        card.innerHTML = `
+          <div class="source-card-title">
+            <span class="source-id-badge font-mono">${escHtml(src.source_id)}</span>
+            ${escHtml(src.title)}
+          </div>
+          <div class="source-meta"><span>Authority:</span> ${escHtml(src.authority)} · <span>Topic:</span> ${escHtml(src.topic)}</div>
+          <div class="source-meta"><span>Status:</span> ${escHtml(src.verification_status)}</div>
+          <button type="button" class="btn btn-outline btn-sm mt-1">
+            ${_lang === "hi" ? "स्रोत विवरण देखें" : "Inspect Source"}
+          </button>
+        `;
+        card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(src, _lang, e.currentTarget));
+        sourcesContainer.appendChild(card);
+      }
+      document.getElementById("sources-section").hidden = _sources.length === 0;
+
+      for (const pass of filteredPassages) {
+        const card = document.createElement("div");
+        card.className = "evidence-card";
+        card.innerHTML = `
+          <div class="evidence-header">
+            <span class="evidence-id-badge">${escHtml(pass.passage_id)}</span>
+            <span class="evidence-source-id">${escHtml(pass.source_id)}</span>
+            <span class="evidence-locator">${escHtml(pass.locator)}</span>
+            <span class="support-badge partial">${escHtml(pass.review_status)}</span>
+          </div>
+          <div class="source-card-title">${escHtml(pass.document_title)} (${escHtml(pass.jurisdiction)})</div>
+          <p class="text-sm text-muted">${escHtml(pass.paraphrased_content)}</p>
+          <button type="button" class="btn btn-outline btn-sm mt-1">
+            ${_lang === "hi" ? "उद्धरण पैनल खोलें" : "Open Source Drawer"}
+          </button>
+        `;
+        card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(pass, _lang, e.currentTarget));
+        passagesContainer.appendChild(card);
+      }
+      document.getElementById("passages-section").hidden = filteredPassages.length === 0;
+    }
+
+    async function loadData() {
+      document.getElementById("loading-state").hidden = false;
+      document.getElementById("loading-state").classList.add("visible");
+      document.getElementById("error-state").hidden = true;
+      try {
+        const [srcResp, passResp] = await Promise.all([getSources(), getPassages()]);
+        _sources = srcResp.items || [];
+        _passages = passResp.items || [];
+        document.getElementById("loading-state").hidden = true;
+        document.getElementById("loading-state").classList.remove("visible");
+        renderAll();
+      } catch (err) {
+        document.getElementById("loading-state").hidden = true;
+        document.getElementById("loading-state").classList.remove("visible");
+        document.getElementById("error-body").textContent = err.message;
+        document.getElementById("error-state").hidden = false;
+        document.getElementById("error-state").classList.add("visible");
+      }
+    }
+
+    document.getElementById("jur-filter").addEventListener("change", renderAll);
+    document.getElementById("retry-btn").addEventListener("click", loadData);
+
+    const initDict = await loadStrings(_lang);
+    applyI18n(initDict, _lang);
+    bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
+      _lang = nextLang;
+      renderAll();
+    });
+
+    await loadData();
+  </script>
+
+</body>
+</html>

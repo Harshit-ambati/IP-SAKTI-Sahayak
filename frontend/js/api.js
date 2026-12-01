@@ -103,11 +103,12 @@ export async function classify(intakePayload) {
  */
 export async function answer(answerPayload) {
   if (MOCK_MODE) {
-    // Keep India and International mock responses strictly separated
-    const mockFile =
-      answerPayload?.jurisdiction === "International"
-        ? "answer-international.json"
-        : "answer.json";
+    // Keep India/International and EN/HI mock responses strictly separated
+    const isIntl = answerPayload?.jurisdiction === "International";
+    const isHi = answerPayload?.language === "hi";
+    const mockFile = isIntl
+      ? (isHi ? "answer-international-hi.json" : "answer-international.json")
+      : (isHi ? "answer-hi.json" : "answer.json");
     return fetchMock(mockFile);
   }
   return fetchReal("POST", "/api/v1/answer", answerPayload);
@@ -149,7 +150,7 @@ export async function getSourceDetail(sourceId) {
  * @returns {Promise<{total: number, items: EvidencePassage[]}>}
  */
 export async function getPassages(params = {}) {
-  if (MOCK_MODE) return fetchMock("source-list.json"); // reuse mock; passages list not in A-01 scope
+  if (MOCK_MODE) return fetchMock("passages.json");
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   ).toString();

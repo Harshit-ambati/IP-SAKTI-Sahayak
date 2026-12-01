@@ -87,4 +87,5 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 
 | Task ID | Status | Evidence / issue / PR | Reviewer | Blocker / next action |
 |---|---|---|---|---|
-| A-01 | In progress (PR open — draft) | Branch `akshay-a01-phase1`; PR #16 against main | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Su-01 (PR #3), H-01 (PR #5), D-01 (PR #2), D-02 (PR #10), and T-01/T-02 (PR #1, PR #8) merged on main. Rev1 addresses Suresh review findings: schemas, endpoints, casing, navigation state, and diff formatting aligned. See `docs/a-01-dependency-log.md`. |
+| A-01 | Merged | PR #16 (`https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/16`), merge commit `3d0ef99d7f8ce17a3766a838b5d2144313329e14` | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Merged into `main` on 2026-12-01. |
+| A-02 | In progress (PR open — draft) | Branch `akshay-a02-phase2`; prior merged A-01 PR #16 (`3d0ef99d7f8ce17a3766a838b5d2144313329e14`) | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Six screen/component groups completed against fixture data; real API wiring deferred to A-04. |
