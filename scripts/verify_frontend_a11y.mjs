@@ -75,4 +75,54 @@ assert.ok(css.includes(":focus-visible"), "Missing :focus-visible keyboard outli
 assert.ok(css.includes(".skip-link:focus"), "Missing .skip-link:focus rule in sakti.css");
 assert.ok(css.includes("@media (max-width: 600px)") && css.includes("min-height: 44px"), "Missing mobile responsive 44px touch target rule in sakti.css");
 console.log("[PASS] CSS Indic typography, :focus-visible outlines, and responsive mobile rules verified");
+
+// 5. Frontend renderAnswerResult unreviewed translation fallback behavior (suppressed vs original English)
+function createMockNode(tagName) {
+  return {
+    tagName: tagName.toUpperCase(),
+    className: "",
+    id: "",
+    textContent: "",
+    attributes: {},
+    children: [],
+    setAttribute(k, v) { this.attributes[k] = String(v); },
+    appendChild(child) { this.children.push(child); return child; },
+  };
+}
+function collectText(node) {
+  return [node.textContent || "", ...(node.children || []).map(collectText)].join(" ");
+}
+function findByClass(node, cls) {
+  const out = [];
+  if ((node.className || "").split(/\s+/).includes(cls)) out.push(node);
+  for (const ch of (node.children || [])) out.push(...findByClass(ch, cls));
+  return out;
+}
+
+const origDocument = globalThis.document;
+globalThis.document = { createElement: (tag) => createMockNode(tag) };
+try {
+  const fixtures = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "data/translations/paired_answer_fixtures.json"), "utf8")
+  );
+  const pair004 = fixtures.find((p) => p.pair_id === "PAIR-004");
+  const teClaim = pair004.te.claims[0].text;
+  const enClaim = pair004.en.claims[0].text;
+
+  const suppressedNode = multiMod.renderAnswerResult(pair004.te);
+  const suppressedText = collectText(suppressedNode);
+  assert.ok(suppressedText.includes(multiMod.UNREVIEWED_FALLBACK_BANNER_TE), "Missing TE uncertainty banner");
+  assert.ok(!suppressedText.includes(teClaim), "Unreviewed TE claim must be suppressed when English original is absent");
+  assert.equal(findByClass(suppressedNode, "answer-claims")[0]?.attributes["data-fallback-mode"], "suppressed");
+
+  const englishNode = multiMod.renderAnswerResult(pair004.te, null, pair004.en);
+  const englishText = collectText(englishNode);
+  assert.ok(englishText.includes(multiMod.UNREVIEWED_FALLBACK_BANNER_TE), "Missing TE uncertainty banner with EN fallback");
+  assert.ok(englishText.includes(enClaim), "Original English claim must be displayed when supplied");
+  assert.ok(!englishText.includes(teClaim), "Unreviewed TE claim must not be displayed alongside English fallback");
+  assert.equal(findByClass(englishNode, "answer-claims")[0]?.attributes["data-fallback-mode"], "english");
+  console.log("[PASS] Frontend renderAnswerResult suppresses unreviewed claims and displays verified English fallback when available");
+} finally {
+  globalThis.document = origDocument;
+}
 console.log("SUCCESS: All D-04 frontend trilingual & accessibility checks passed.");

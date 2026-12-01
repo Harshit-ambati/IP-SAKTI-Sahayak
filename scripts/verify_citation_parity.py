@@ -23,6 +23,7 @@ Usage:
     python scripts/verify_citation_parity.py
 """
 
+import csv
 import io
 import json
 import sys
@@ -44,6 +45,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURES_PATH = REPO_ROOT / "data" / "translations" / "paired_answer_fixtures.json"
+PASSAGES_PATH = REPO_ROOT / "data" / "corpus" / "passages.csv"
 SCHEMA_PATH = REPO_ROOT / "contracts" / "v1" / "sahayak.schema.json"
 
 VALID_STATUSES = {"clarify", "answered", "abstained", "referral"}
@@ -187,31 +189,62 @@ def aggregate_text(obj: dict) -> str:
     )
 
 
-def run_checks():
-    print("=" * 70)
-    print("IP-SAKTI Sahayak — Task D-04 Verification Suite")
-    print("Trilingual Answer Contract (EN/HI/TE), Citation Parity & Referral Checks")
-    print("=" * 70)
+def normalize_corpus_jurisdiction(raw_jur: str) -> str:
+    j = str(raw_jur or "").strip()
+    if j.lower() in {"international", "international_overview"}:
+        return "international_overview"
+    return j
 
-    if not FIXTURES_PATH.exists():
-        print(f"[FAIL] Fixtures file not found: {FIXTURES_PATH}")
-        sys.exit(1)
 
-    try:
-        with open(FIXTURES_PATH, mode="r", encoding="utf-8") as f:
-            fixtures = json.load(f)
-    except Exception as e:
-        print(f"[FAIL] Malformed JSON in {FIXTURES_PATH.name}: {e}")
-        sys.exit(1)
+def normalize_corpus_review_status(raw_status: str) -> str:
+    s = str(raw_status or "").strip().lower()
+    if s in VALID_REVIEW_STATUSES:
+        return s
+    if "pending" in s:
+        return "pending"
+    if s in {"approved", "active"} or s.startswith("approved_"):
+        return "approved"
+    if "stale" in s or "superseded" in s or "omitted" in s:
+        return "stale"
+    if "reject" in s or "out_of_scope" in s or "excluded" in s:
+        return "rejected"
+    return s
 
-    print(f"[INFO] Loaded {len(fixtures)} trilingual scenario sets from {FIXTURES_PATH.name}")
+
+def load_corpus_passages(passages_path: Path = PASSAGES_PATH) -> dict:
+    if not passages_path.exists():
+        raise FileNotFoundError(f"Corpus passages file not found: {passages_path}")
+
+    passages = {}
+    with open(passages_path, mode="r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            pid = str(row.get("passage_id", "")).strip()
+            if not pid:
+                continue
+            raw_status = str(row.get("review_status", "")).strip()
+            passages[pid] = {
+                "passage_id": pid,
+                "source_id": str(row.get("source_id", "")).strip(),
+                "jurisdiction": normalize_corpus_jurisdiction(row.get("jurisdiction", "")),
+                "locator": str(row.get("locator", "")).strip(),
+                "raw_review_status": raw_status,
+                "expected_review_status": normalize_corpus_review_status(raw_status),
+            }
+    return passages
+
+
+def evaluate_fixtures(fixtures: list, corpus_passages: dict, verbose: bool = True):
+    def log(msg: str = ""):
+        if verbose:
+            print(msg)
 
     answer_validator = build_json_schema_validator("AnswerResult")
     referral_validator = build_json_schema_validator("ReferralPacket")
     if answer_validator is not None and referral_validator is not None:
-        print("[INFO] Initialized official Draft202012 JSON Schema Validators (AnswerResult & ReferralPacket)")
+        log("[INFO] Initialized official Draft202012 JSON Schema Validators (AnswerResult & ReferralPacket)")
     else:
-        print("[ERROR] 'jsonschema' package not available or schema file missing; formal JSON Schema checks will FAIL.")
+        log("[ERROR] 'jsonschema' package not available or schema file missing; formal JSON Schema checks will FAIL.")
 
     total_checks = 0
     passed_checks = 0
@@ -223,7 +256,7 @@ def run_checks():
         route = pair.get("route", "UNKNOWN")
         status = pair.get("status", "UNKNOWN")
         pair_jurisdiction = pair.get("jurisdiction", "UNKNOWN")
-        print(f"\n--- Checking Scenario Set: {pair_id} [{route} | {status} | {pair_jurisdiction}] ---")
+        log(f"\n--- Checking Scenario Set: {pair_id} [{route} | {status} | {pair_jurisdiction}] ---")
 
         lang_objs = {code: pair.get(code, {}) for code, _ in LANGUAGES}
 
@@ -234,17 +267,17 @@ def run_checks():
                 try:
                     answer_validator.validate(lang_objs[code])
                     passed_checks += 1
-                    print(f"  [PASS] {label} ({code}) AnswerResult conforms to official JSON Schema (Draft 2020-12)")
+                    log(f"  [PASS] {label} ({code}) AnswerResult conforms to official JSON Schema (Draft 2020-12)")
                 except Exception as e:
                     failed_checks += 1
                     err_msg = f"{pair_id} ({code.upper()}): JSON Schema validation error: {e}"
                     all_errors.append(err_msg)
-                    print(f"  [FAIL] {err_msg}")
+                    log(f"  [FAIL] {err_msg}")
             else:
                 failed_checks += 1
                 err_msg = f"{pair_id} ({code.upper()}): Formal JSON Schema validation unavailable (requires 'jsonschema' package and contracts/v1/sahayak.schema.json)"
                 all_errors.append(err_msg)
-                print(f"  [FAIL] {err_msg}")
+                log(f"  [FAIL] {err_msg}")
 
         # 4-6. Structural Constraints Validation (EN, HI, TE)
         for code, label in LANGUAGES:
@@ -253,10 +286,10 @@ def run_checks():
             if errs:
                 failed_checks += 1
                 all_errors.extend([f"{pair_id} ({code.upper()}): {e}" for e in errs])
-                print(f"  [FAIL] {label} ({code}) structural validation failed with {len(errs)} errors")
+                log(f"  [FAIL] {label} ({code}) structural validation failed with {len(errs)} errors")
             else:
                 passed_checks += 1
-                print(f"  [PASS] {label} ({code}) AnswerResult structural constraints verified")
+                log(f"  [PASS] {label} ({code}) AnswerResult structural constraints verified")
 
         # 7. Paired Intake Prompts Parity (EN, HI, TE)
         total_checks += 1
@@ -264,36 +297,36 @@ def run_checks():
         prompt_ok = all(isinstance(prompts.get(code), str) and prompts.get(code, "").strip() for code, _ in LANGUAGES)
         if prompt_ok:
             passed_checks += 1
-            print("  [PASS] Paired intake prompts verified across EN, HI, and TE")
+            log("  [PASS] Paired intake prompts verified across EN, HI, and TE")
         else:
             failed_checks += 1
             err_msg = f"{pair_id}: Missing non-empty paired_intake_prompts for one or more of EN/HI/TE"
             all_errors.append(err_msg)
-            print(f"  [FAIL] {err_msg}")
+            log(f"  [FAIL] {err_msg}")
 
         # 8. 100% Evidence Passage Parity (EN == HI == TE)
         total_checks += 1
         ev_id_lists = {code: [e.get("passage_id") for e in obj.get("evidence", [])] for code, obj in lang_objs.items()}
         if ev_id_lists["en"] == ev_id_lists["hi"] == ev_id_lists["te"]:
             passed_checks += 1
-            print(f"  [PASS] 100% Evidence Passage Parity (EN/HI/TE): {ev_id_lists['en']}")
+            log(f"  [PASS] 100% Evidence Passage Parity (EN/HI/TE): {ev_id_lists['en']}")
         else:
             failed_checks += 1
             err_msg = f"{pair_id}: Evidence passage parity mismatch: {ev_id_lists}"
             all_errors.append(err_msg)
-            print(f"  [FAIL] {err_msg}")
+            log(f"  [FAIL] {err_msg}")
 
         # 9. 100% Source ID Parity (EN == HI == TE)
         total_checks += 1
         src_id_lists = {code: [e.get("source_id") for e in obj.get("evidence", [])] for code, obj in lang_objs.items()}
         if src_id_lists["en"] == src_id_lists["hi"] == src_id_lists["te"]:
             passed_checks += 1
-            print(f"  [PASS] 100% Source ID Parity (EN/HI/TE): {src_id_lists['en']}")
+            log(f"  [PASS] 100% Source ID Parity (EN/HI/TE): {src_id_lists['en']}")
         else:
             failed_checks += 1
             err_msg = f"{pair_id}: Source ID parity mismatch: {src_id_lists}"
             all_errors.append(err_msg)
-            print(f"  [FAIL] {err_msg}")
+            log(f"  [FAIL] {err_msg}")
 
         # 10. Claim-level Evidence ID Parity across EN, HI, TE
         total_checks += 1
@@ -311,10 +344,10 @@ def run_checks():
 
         if claim_parity_ok:
             passed_checks += 1
-            print(f"  [PASS] 100% Claim-level Evidence ID Parity across {claim_counts['en']} claims (EN/HI/TE)")
+            log(f"  [PASS] 100% Claim-level Evidence ID Parity across {claim_counts['en']} claims (EN/HI/TE)")
         else:
             failed_checks += 1
-            print(f"  [FAIL] Claim-level Evidence ID Parity failure in {pair_id}")
+            log(f"  [FAIL] Claim-level Evidence ID Parity failure in {pair_id}")
 
         # 11. Claim-to-Evidence Referential Integrity (EN, HI, TE)
         total_checks += 1
@@ -330,34 +363,71 @@ def run_checks():
                         )
         if ref_integrity_ok:
             passed_checks += 1
-            print("  [PASS] Claim-to-Evidence Referential Integrity verified across EN, HI, and TE")
+            log("  [PASS] Claim-to-Evidence Referential Integrity verified across EN, HI, and TE")
         else:
             failed_checks += 1
-            print(f"  [FAIL] Claim-to-Evidence Referential Integrity failure in {pair_id}")
+            log(f"  [FAIL] Claim-to-Evidence Referential Integrity failure in {pair_id}")
 
-        # 12. Strict Jurisdiction Isolation across EN, HI, and TE
+        # 12. Strict Jurisdiction Isolation & Corpus Record Resolution across EN, HI, and TE
         total_checks += 1
         jurisdiction_ok = True
         for code, obj in lang_objs.items():
             for ep in obj.get("evidence", []):
+                pid = ep.get("passage_id")
                 ep_jur = ep.get("jurisdiction")
                 if ep_jur != pair_jurisdiction:
                     jurisdiction_ok = False
                     all_errors.append(
-                        f"{pair_id} ({code.upper()}): Fixture '{pair_jurisdiction}' cites '{ep.get('passage_id')}' "
+                        f"{pair_id} ({code.upper()}): Fixture '{pair_jurisdiction}' cites '{pid}' "
                         f"with mismatched jurisdiction '{ep_jur}'"
                     )
+                corpus_rec = corpus_passages.get(pid)
+                if not corpus_rec:
+                    jurisdiction_ok = False
+                    all_errors.append(
+                        f"{pair_id} ({code.upper()}): Cited passage '{pid}' does not exist in data/corpus/passages.csv"
+                    )
+                else:
+                    if corpus_rec["jurisdiction"] != pair_jurisdiction:
+                        jurisdiction_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({code.upper()}): Passage '{pid}' corpus jurisdiction '{corpus_rec['jurisdiction']}' "
+                            f"does not match fixture jurisdiction '{pair_jurisdiction}'"
+                        )
+                    if corpus_rec["source_id"] != ep.get("source_id"):
+                        jurisdiction_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({code.upper()}): Passage '{pid}' source_id '{ep.get('source_id')}' "
+                            f"does not match corpus source_id '{corpus_rec['source_id']}'"
+                        )
         if jurisdiction_ok:
             passed_checks += 1
-            print(f"  [PASS] Jurisdiction Isolation verified: 100% evidence scoped to {pair_jurisdiction} across EN/HI/TE")
+            log(f"  [PASS] Jurisdiction Isolation & Corpus Resolution verified: 100% evidence scoped to {pair_jurisdiction} across EN/HI/TE")
         else:
             failed_checks += 1
-            print(f"  [FAIL] Jurisdiction Isolation failed in {pair_id}")
+            log(f"  [FAIL] Jurisdiction Isolation or Corpus Resolution failed in {pair_id}")
 
-        # 13. Corpus Activation Status Transparency (EN, HI, TE)
+        # 13. Corpus Activation Status Parity & Transparency (EN, HI, TE)
         total_checks += 1
         corpus_status_ok = True
         all_evidence = [ep for obj in lang_objs.values() for ep in obj.get("evidence", [])]
+        for code, obj in lang_objs.items():
+            for ep in obj.get("evidence", []):
+                pid = ep.get("passage_id")
+                ep_status = ep.get("review_status")
+                corpus_rec = corpus_passages.get(pid)
+                if not corpus_rec:
+                    corpus_status_ok = False
+                    all_errors.append(
+                        f"{pair_id} ({code.upper()}): Cannot verify review_status for missing corpus passage '{pid}'"
+                    )
+                elif ep_status != corpus_rec["expected_review_status"]:
+                    corpus_status_ok = False
+                    all_errors.append(
+                        f"{pair_id} ({code.upper()}): Passage '{pid}' has review_status '{ep_status}', "
+                        f"expected '{corpus_rec['expected_review_status']}' from corpus record '{corpus_rec['raw_review_status']}'"
+                    )
+
         has_pending = any(ep.get("review_status") == "pending" for ep in all_evidence)
         if has_pending:
             for code, obj in lang_objs.items():
@@ -372,10 +442,10 @@ def run_checks():
                 all_errors.append(f"{pair_id}: Mixed approved and pending statuses without clear provenance")
         if corpus_status_ok:
             passed_checks += 1
-            print("  [PASS] Corpus Activation Status Transparency verified across EN, HI, and TE")
+            log("  [PASS] Corpus Activation Status Parity & Transparency verified across EN, HI, and TE")
         else:
             failed_checks += 1
-            print(f"  [FAIL] Corpus Activation Status Transparency failed in {pair_id}")
+            log(f"  [FAIL] Corpus Activation Status Parity or Transparency failed in {pair_id}")
 
         # 14. Statutory Immutable Token Preservation (HI and TE)
         audit = pair.get("semantic_audit_checks", {})
@@ -391,10 +461,10 @@ def run_checks():
                 all_errors.append(f"{pair_id} ({code.upper()}): Missing immutable tokens: {missing}")
         if tok_ok:
             passed_checks += 1
-            print(f"  [PASS] Statutory Token Preservation verified in HI and TE ({len(immutable_tokens)} tokens)")
+            log(f"  [PASS] Statutory Token Preservation verified in HI and TE ({len(immutable_tokens)} tokens)")
         else:
             failed_checks += 1
-            print(f"  [FAIL] Statutory Token Preservation failed in {pair_id}")
+            log(f"  [FAIL] Statutory Token Preservation failed in {pair_id}")
 
         # 15-17. Semantic Audit Checks: Negations, Duties, Exceptions (EN, HI, TE)
         for field_name, label in [("negations", "Negation"), ("duties", "Duties"), ("exceptions", "Exceptions")]:
@@ -410,21 +480,21 @@ def run_checks():
                         all_errors.append(f"{pair_id} ({code.upper()}): Missing expected {label.lower()} '{phrase}'")
             if sem_ok:
                 passed_checks += 1
-                print(f"  [PASS] Semantic {label} Preservation verified across EN, HI, and TE")
+                log(f"  [PASS] Semantic {label} Preservation verified across EN, HI, and TE")
             else:
                 failed_checks += 1
-                print(f"  [FAIL] Semantic {label} Preservation failed in {pair_id}")
+                log(f"  [FAIL] Semantic {label} Preservation failed in {pair_id}")
 
         # 18. Jurisdiction Label Alignment (EN == HI == TE == pair.jurisdiction)
         total_checks += 1
         jurs = {code: obj.get("jurisdiction") for code, obj in lang_objs.items()}
         if jurs["en"] == jurs["hi"] == jurs["te"] == pair_jurisdiction:
             passed_checks += 1
-            print(f"  [PASS] Jurisdiction Label verified across EN/HI/TE ({pair_jurisdiction})")
+            log(f"  [PASS] Jurisdiction Label verified across EN/HI/TE ({pair_jurisdiction})")
         else:
             failed_checks += 1
             all_errors.append(f"{pair_id}: Jurisdiction label mismatch across EN/HI/TE: {jurs}")
-            print(f"  [FAIL] Jurisdiction label mismatch in {pair_id}")
+            log(f"  [FAIL] Jurisdiction label mismatch in {pair_id}")
 
         # 19. Safe Unreviewed Dynamic Translation Fallback (EN, HI, TE)
         total_checks += 1
@@ -442,12 +512,12 @@ def run_checks():
         if fb_ok:
             passed_checks += 1
             msg = "Unreviewed translation fallback banner verified (EN/HI/TE)" if has_fallback else "Standard reviewed limitations verified (EN/HI/TE)"
-            print(f"  [PASS] {msg}")
+            log(f"  [PASS] {msg}")
         else:
             failed_checks += 1
-            print(f"  [FAIL] Fallback banner audit failed in {pair_id}")
+            log(f"  [FAIL] Fallback banner audit failed in {pair_id}")
 
-        # 20. ReferralPacket schema & evidence_ids parity (when referral_packet present)
+        # 20. ReferralPacket schema, jurisdiction isolation, corpus resolution & evidence_ids parity
         if "referral_packet" in pair:
             total_checks += 1
             rp_map = pair["referral_packet"]
@@ -468,18 +538,103 @@ def run_checks():
                 else:
                     rp_ok = False
                     all_errors.append(f"{pair_id} ({code.upper()}): ReferralPacket formal validation unavailable")
-                rp_eids[code] = rp_obj.get("evidence_ids", [])
 
-            if rp_ok and not (rp_eids["en"] == rp_eids["hi"] == rp_eids["te"]):
+                if rp_obj.get("language") != code:
+                    rp_ok = False
+                    all_errors.append(
+                        f"{pair_id} ({code.upper()}): ReferralPacket language '{rp_obj.get('language')}' does not match '{code}'"
+                    )
+
+                rp_jur = rp_obj.get("jurisdiction")
+                if rp_jur != pair_jurisdiction:
+                    rp_ok = False
+                    all_errors.append(
+                        f"{pair_id} ({code.upper()}): ReferralPacket jurisdiction '{rp_jur}' "
+                        f"does not match fixture jurisdiction '{pair_jurisdiction}'"
+                    )
+
+                if rp_obj.get("route") != route:
+                    rp_ok = False
+                    all_errors.append(
+                        f"{pair_id} ({code.upper()}): ReferralPacket route '{rp_obj.get('route')}' does not match '{route}'"
+                    )
+
+                ev_by_id = {ep.get("passage_id"): ep for ep in lang_objs[code].get("evidence", [])}
+                eids = rp_obj.get("evidence_ids", [])
+                rp_eids[code] = eids
+                for eid in eids:
+                    corpus_rec = corpus_passages.get(eid)
+                    if not corpus_rec:
+                        rp_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({code.upper()}): ReferralPacket cites nonexistent passage ID '{eid}' missing from data/corpus/passages.csv"
+                        )
+                    elif corpus_rec["jurisdiction"] != rp_jur:
+                        rp_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({code.upper()}): ReferralPacket ({rp_jur}) cites '{eid}' whose corpus jurisdiction is '{corpus_rec['jurisdiction']}'"
+                        )
+
+                    ep = ev_by_id.get(eid)
+                    if not ep:
+                        rp_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({code.upper()}): ReferralPacket cites '{eid}' missing from {code.upper()} AnswerResult evidence"
+                        )
+                    elif ep.get("jurisdiction") != rp_jur:
+                        rp_ok = False
+                        all_errors.append(
+                            f"{pair_id} ({code.upper()}): ReferralPacket ({rp_jur}) cites '{eid}' whose evidence jurisdiction is '{ep.get('jurisdiction')}'"
+                        )
+
+            if len(rp_eids) == len(LANGUAGES) and not (rp_eids["en"] == rp_eids["hi"] == rp_eids["te"]):
                 rp_ok = False
                 all_errors.append(f"{pair_id}: ReferralPacket evidence_ids mismatch across EN/HI/TE: {rp_eids}")
 
             if rp_ok:
                 passed_checks += 1
-                print(f"  [PASS] ReferralPacket Draft 2020-12 Schema & evidence_ids parity verified (EN/HI/TE): {rp_eids['en']}")
+                log(
+                    f"  [PASS] ReferralPacket Draft 2020-12 Schema, Jurisdiction ({pair_jurisdiction}), "
+                    f"Evidence Resolution & Parity verified (EN/HI/TE): {rp_eids['en']}"
+                )
             else:
                 failed_checks += 1
-                print(f"  [FAIL] ReferralPacket verification failed in {pair_id}")
+                log(f"  [FAIL] ReferralPacket verification failed in {pair_id}")
+
+    return total_checks, passed_checks, failed_checks, all_errors
+
+
+def run_checks(fixtures_path: Path = FIXTURES_PATH, passages_path: Path = PASSAGES_PATH):
+    print("=" * 70)
+    print("IP-SAKTI Sahayak — Task D-04 Verification Suite")
+    print("Trilingual Answer Contract (EN/HI/TE), Citation Parity & Referral Checks")
+    print("=" * 70)
+
+    if not fixtures_path.exists():
+        print(f"[FAIL] Fixtures file not found: {fixtures_path}")
+        sys.exit(1)
+
+    try:
+        with open(fixtures_path, mode="r", encoding="utf-8") as f:
+            fixtures = json.load(f)
+    except Exception as e:
+        print(f"[FAIL] Malformed JSON in {fixtures_path.name}: {e}")
+        sys.exit(1)
+
+    try:
+        corpus_passages = load_corpus_passages(passages_path)
+    except Exception as e:
+        print(f"[FAIL] Failed to load corpus passages from {passages_path}: {e}")
+        sys.exit(1)
+
+    print(
+        f"[INFO] Loaded {len(fixtures)} trilingual scenario sets from {fixtures_path.name} "
+        f"and {len(corpus_passages)} corpus records from {passages_path.name}"
+    )
+
+    total_checks, passed_checks, failed_checks, all_errors = evaluate_fixtures(
+        fixtures, corpus_passages, verbose=True
+    )
 
     print("\n" + "=" * 70)
     print("VERIFICATION SUMMARY")
@@ -498,7 +653,7 @@ def run_checks():
     print("JSON Schema Validation: Draft 2020-12 compliant across EN, HI, and TE (AnswerResult & ReferralPacket).")
     print("Citation Parity: 100% across EN, HI, and TE evidence passages, source IDs, and claim attachments.")
     print("Jurisdiction Isolation: International overview cites 100% international evidence across EN, HI, and TE.")
-    print("Corpus Status: Pending activation status transparently labeled across EN, HI, and TE.")
+    print("Corpus Status: Pending activation status verified against corpus records and transparently labeled across EN, HI, and TE.")
     print("Preservation: All statutory identifiers, numbers, and acronyms preserved in Latin script.")
     print("Semantic Fidelity: Negations, duties, and exceptions verified across English, Hindi, and Telugu.")
     print("Safety Fallback: Uncertainty fallback banner confirmed for unreviewed dynamic translations across EN, HI, and TE.")

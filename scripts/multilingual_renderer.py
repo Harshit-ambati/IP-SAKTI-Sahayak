@@ -6,7 +6,7 @@ Supports English ('en'), Hindi ('hi'), and Telugu ('te').
 """
 
 import html
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 UNREVIEWED_FALLBACK_BANNER_EN = (
     "Translation of this statutory provision is unreviewed; please refer to the original English text and official sources."
@@ -37,6 +37,8 @@ LOCALE_UI = {
         "evidence_pending": "Demonstration Statutory Provisions (Pending Activation)",
         "evidence_cited": "Cited Statutory Provisions & Treaties",
         "citation_aria": "View citation",
+        "fallback_english_claims_note": "Showing verified original English findings because the translated wording is unreviewed:",
+        "suppressed_claim_notice": "Unreviewed translated findings have been suppressed because original English findings are unavailable; please review the cited official provisions below.",
     },
     "hi": {
         "approved": "समीक्षित एवं स्वीकृत (Approved)",
@@ -47,9 +49,11 @@ LOCALE_UI = {
         "assumptions": "अनुमान और प्रारंभिक संदर्भ",
         "claims": "साक्ष्य-समर्थित निष्कर्ष",
         "limitations": "वैधानिक सीमाएं और अस्वीकरण",
-        "evidence_pending": "प्रदर्शनात्मक वैधानिक प्रावधान (सक्रियण लंबित)",
+        "evidence_pending": "प्रదర్శनात्मक वैधानिक प्रावधान (सक्रियण लंबित)",
         "evidence_cited": "उद्धृत वैधानिक प्रावधान एवं संधियां (Cited Provisions)",
         "citation_aria": "साक्ष्य उद्धरण देखें",
+        "fallback_english_claims_note": "अनुवाद समीक्षाधीन होने के कारण मूल अंग्रेज़ी निष्कर्ष दिखाए जा रहे हैं:",
+        "suppressed_claim_notice": "समीक्षाधीन अनूदित निष्कर्ष छिपा दिए गए हैं क्योंकि मूल अंग्रेज़ी निष्कर्ष उपलब्ध नहीं हैं; कृपया नीचे उद्धृत आधिकारिक प्रावधान देखें।",
     },
     "te": {
         "approved": "సమీక్షించబడింది & ఆమోదించబడింది (Approved)",
@@ -63,6 +67,8 @@ LOCALE_UI = {
         "evidence_pending": "ప్రదర్శన చట్టపరమైన నిబంధనలు (యాక్టివేషన్ పెండింగ్)",
         "evidence_cited": "ఉదహరించబడిన చట్టపరమైన నిబంధనలు & ఒప్పందాలు (Cited Provisions)",
         "citation_aria": "ఈ ఆధార ఉల్లేఖనాన్ని చూడండి",
+        "fallback_english_claims_note": "అనువాదం సమీక్షలో ఉన్నందున మూల ఆంగ్ల ఫలితాలు చూపబడుతున్నాయి:",
+        "suppressed_claim_notice": "మూల ఆంగ్ల ఫలితాలు అందుబాటులో లేనందున సమీక్షించని అనువాద వాక్యాలు నిరోధించబడ్డాయి; దయచేసి దిగువ ఉదహరించిన అధికారిక నిబంధనలను చూడండి.",
     },
 }
 
@@ -122,9 +128,18 @@ def render_evidence_passage_html(evidence: Dict[str, Any], lang: str) -> str:
     )
 
 
-def render_answer_html(answer: Dict[str, Any]) -> str:
-    """Renders complete AnswerResult with trilingual support and safety fallback banners."""
+def render_answer_html(
+    answer: Dict[str, Any],
+    english_answer: Optional[Dict[str, Any]] = None,
+) -> str:
+    """
+    Renders complete AnswerResult with trilingual support and safety fallback banners.
+    When an unreviewed dynamic translation or unsupported language is encountered on
+    non-English content, displays original English claims if supplied and suppresses
+    the unreviewed claim text otherwise.
+    """
     raw_lang = answer.get("language", "en")
+    raw_lang_norm = str(raw_lang or "en").strip().lower()
     eff_lang = resolve_lang(raw_lang)
     t = LOCALE_UI[eff_lang]
     route = answer.get("route", "unknown")
@@ -136,7 +151,8 @@ def render_answer_html(answer: Dict[str, Any]) -> str:
         f'data-status="{status}" data-jurisdiction="{jurisdiction}">'
     ]
 
-    if str(raw_lang).strip().lower() not in {"en", "hi", "te", "regional"}:
+    has_unsupported_lang = raw_lang_norm not in {"en", "hi", "te", "regional"}
+    if has_unsupported_lang:
         out.append(
             f'  <aside class="safety-fallback-banner" role="alert" aria-live="polite">\n'
             f'    <span class="alert-icon" aria-hidden="true">⚠️</span>\n'
@@ -146,7 +162,10 @@ def render_answer_html(answer: Dict[str, Any]) -> str:
 
     limitations = answer.get("limitations", [])
     all_banners = set(FALLBACK_BANNERS.values())
-    has_fallback = any(any(b in lim for b in all_banners) for lim in limitations)
+    has_fallback = (
+        answer.get("unreviewed_dynamic_translation") is True
+        or any(any(b in lim for b in all_banners) for lim in limitations)
+    )
 
     if has_fallback:
         banner_text = FALLBACK_BANNERS[eff_lang]
@@ -178,7 +197,28 @@ def render_answer_html(answer: Dict[str, Any]) -> str:
         out.append('  </section>')
 
     claims = answer.get("claims", [])
-    if claims:
+    suppress_unreviewed_claims = raw_lang_norm != "en" and (has_fallback or has_unsupported_lang)
+    fallback_en = english_answer if isinstance(english_answer, dict) else answer.get("english_fallback")
+    has_valid_english_claims = (
+        isinstance(fallback_en, dict)
+        and str(fallback_en.get("language", "")).strip().lower() == "en"
+        and bool(fallback_en.get("claims"))
+    )
+
+    if suppress_unreviewed_claims:
+        out.append('  <section class="answer-claims" data-fallback-mode="'
+                   + ("english" if has_valid_english_claims else "suppressed") + '">')
+        out.append(f'    <h3>{t["claims"]}</h3>')
+        if has_valid_english_claims:
+            out.append(f'    <p class="fallback-source-note">{html.escape(t["fallback_english_claims_note"])}</p>')
+            out.append('    <ul class="claims-list" lang="en">')
+            for c in fallback_en.get("claims", []):
+                out.append("      " + render_claim_html(c, "en"))
+            out.append('    </ul>')
+        else:
+            out.append(f'    <p class="suppressed-claims-notice" role="status">{html.escape(t["suppressed_claim_notice"])}</p>')
+        out.append('  </section>')
+    elif claims:
         out.append('  <section class="answer-claims">')
         out.append(f'    <h3>{t["claims"]}</h3>')
         out.append('    <ul class="claims-list">')
@@ -221,6 +261,9 @@ if __name__ == "__main__":
     print(f"Loaded {len(fixtures)} fixtures. Rendering Pair 1 (PAIR-001) in Telugu (te):")
     te_html = render_answer_html(fixtures[0]["te"])
     print(te_html[:500] + "\n...")
-    print("\nRendering Pair 4 (PAIR-004 - Unreviewed Fallback) in Telugu (te):")
-    te_fallback_html = render_answer_html(fixtures[3]["te"])
-    print(te_fallback_html[:600] + "\n...")
+    print("\nRendering Pair 4 (PAIR-004 - Unreviewed Fallback, Suppressed Claim) in Telugu (te):")
+    te_suppressed_html = render_answer_html(fixtures[3]["te"])
+    print(te_suppressed_html[:650] + "\n...")
+    print("\nRendering Pair 4 (PAIR-004 - Unreviewed Fallback with English Source) in Telugu (te):")
+    te_english_fb_html = render_answer_html(fixtures[3]["te"], english_answer=fixtures[3]["en"])
+    print(te_english_fb_html[:650] + "\n...")

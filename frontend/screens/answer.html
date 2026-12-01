@@ -360,6 +360,7 @@
       } else {
         bannerEl.hidden = true;
       }
+      return { showFallback, responseLang };
     }
 
     function renderJurisdictionBadge(jurisdiction) {
@@ -408,7 +409,7 @@
 
     function renderAnswered(data) {
       const t = getStrings(currentLang);
-      updateUncertaintyFallbackBanner(data);
+      const { showFallback, responseLang } = updateUncertaintyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
       document.getElementById("answer-language").textContent = currentLang.toUpperCase();
@@ -432,19 +433,55 @@
 
       const claimsContainer = document.getElementById("claims-container");
       claimsContainer.innerHTML = "";
-      for (const claim of (data.claims || [])) {
-        const div = document.createElement("div");
-        div.className = "claim-block";
-        const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
-        const claimTxt = claim.claim_text || claim.text || "";
-        div.innerHTML = `
-          <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
-          <p class="text-sm text-muted mt-1">Evidence IDs: ${
-            (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
-          }</p>`;
-        claimsContainer.appendChild(div);
+      const suppressUnreviewed = showFallback && responseLang !== "en";
+      const fallbackClaims = Array.isArray(data.english_claims)
+        ? data.english_claims
+        : (data.english_fallback?.language === "en" && Array.isArray(data.english_fallback.claims)
+          ? data.english_fallback.claims
+          : null);
+
+      if (suppressUnreviewed) {
+        if (fallbackClaims && fallbackClaims.length > 0) {
+          const note = document.createElement("p");
+          note.className = "text-sm text-muted";
+          note.textContent = t.fallback_showing_english_claims;
+          claimsContainer.appendChild(note);
+          for (const claim of fallbackClaims) {
+            const div = document.createElement("div");
+            div.className = "claim-block";
+            div.setAttribute("lang", "en");
+            const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
+            const claimTxt = claim.claim_text || claim.text || "";
+            div.innerHTML = `
+              <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
+              <p class="text-sm text-muted mt-1">Evidence IDs: ${
+                (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
+              }</p>`;
+            claimsContainer.appendChild(div);
+          }
+        } else {
+          const sup = document.createElement("p");
+          sup.className = "suppressed-claims-notice";
+          sup.setAttribute("role", "status");
+          sup.textContent = t.fallback_claims_suppressed;
+          claimsContainer.appendChild(sup);
+        }
+        document.getElementById("claims-card").hidden = false;
+      } else {
+        for (const claim of (data.claims || [])) {
+          const div = document.createElement("div");
+          div.className = "claim-block";
+          const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
+          const claimTxt = claim.claim_text || claim.text || "";
+          div.innerHTML = `
+            <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
+            <p class="text-sm text-muted mt-1">Evidence IDs: ${
+              (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
+            }</p>`;
+          claimsContainer.appendChild(div);
+        }
+        document.getElementById("claims-card").hidden = !(data.claims?.length);
       }
-      document.getElementById("claims-card").hidden = !(data.claims?.length);
 
       const citedList = document.getElementById("cited-list");
       citedList.innerHTML = "";

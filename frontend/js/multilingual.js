@@ -42,6 +42,9 @@ const LABELS = {
     unresolvedTitle: 'Unresolved Factual & Regulatory Points',
     unsupportedLangNotice: (raw) =>
       `[UNCERTAINTY NOTICE] Language '${raw}' lacks an approved reviewer; reverting to verified English display.`,
+    fallbackEnglishClaimsNote: 'Showing verified original English findings because the translated wording is unreviewed:',
+    suppressedClaimNotice:
+      'Unreviewed translated findings have been suppressed because original English findings are unavailable; please review the cited official provisions below.',
   },
   hi: {
     status: {
@@ -63,6 +66,9 @@ const LABELS = {
     unresolvedTitle: 'अनसुलझे तथ्यात्मक एवं विनियामक बिंदु',
     unsupportedLangNotice: (raw) =>
       `[अनिश्चितता सूचना] भाषा '${raw}' के लिए सक्षम समीक्षक अनुपलब्ध है; अंग्रेज़ी आधारभूत पाठ दिखाया जा रहा है।`,
+    fallbackEnglishClaimsNote: 'अनुवाद समीक्षाधीन होने के कारण मूल अंग्रेज़ी निष्कर्ष दिखाए जा रहे हैं:',
+    suppressedClaimNotice:
+      'समीक्षाधीन अनूदित निष्कर्ष छिपा दिए गए हैं क्योंकि मूल अंग्रेज़ी निष्कर्ष उपलब्ध नहीं हैं; कृपया नीचे उद्धृत आधिकारिक प्रावधान देखें।',
   },
   te: {
     status: {
@@ -84,6 +90,9 @@ const LABELS = {
     unresolvedTitle: 'పరిష్కారం కాని వాస్తవ & నియంత్రణ అంశాలు',
     unsupportedLangNotice: (raw) =>
       `[అనిశ్చితి గమనిక] '${raw}' భాషకు అర్హత కలిగిన సమీక్షకుడు అందుబాటులో లేనందున ఆంగ్ల పాఠ్యం చూపబడుతోంది.`,
+    fallbackEnglishClaimsNote: 'అనువాదం సమీక్షలో ఉన్నందున మూల ఆంగ్ల ఫలితాలు చూపబడుతున్నాయి:',
+    suppressedClaimNotice:
+      'మూల ఆంగ్ల ఫలితాలు అందుబాటులో లేనందున సమీక్షించని అనువాద వాక్యాలు నిరోధించబడ్డాయి; దయచేసి దిగువ ఉదహరించిన అధికారిక నిబంధనలను చూడండి.',
   },
 };
 
@@ -225,12 +234,15 @@ export function createClaimItem(claim, lang = 'en', onCitationClick = null) {
 
 /**
  * Renders the entire AnswerResult container across en/hi/te and answered/clarify/abstained/referral states.
- * Keeps unsupported dynamic translations or missing reviewer languages in an explicit uncertainty state.
+ * Keeps unsupported dynamic translations or missing reviewer languages in an explicit uncertainty state,
+ * displaying verified English claims when available and suppressing unreviewed translated claims otherwise.
  * @param {Object} answer - AnswerResult conforming to sahayak.schema.json
  * @param {Function} onCitationClick - Optional callback for drawer focus
+ * @param {Object|null} englishAnswer - Optional original English AnswerResult for fallback display
  * @returns {HTMLElement}
  */
-export function renderAnswerResult(answer, onCitationClick = null) {
+export function renderAnswerResult(answer, onCitationClick = null, englishAnswer = null) {
+  const rawLangNorm = String(answer.language || 'en').trim().toLowerCase();
   const { lang, unsupportedOriginal } = resolveSupportedLanguage(answer.language);
   const t = LABELS[lang];
 
@@ -287,7 +299,44 @@ export function renderAnswerResult(answer, onCitationClick = null) {
     container.appendChild(sec);
   }
 
-  if (answer.claims && answer.claims.length > 0) {
+  const suppressUnreviewedClaims = rawLangNorm !== 'en' && (hasUnreviewedFallback || Boolean(unsupportedOriginal));
+  const fallbackSource = englishAnswer || answer.english_fallback || null;
+  const hasValidEnglishFallback =
+    Boolean(fallbackSource) &&
+    String(fallbackSource.language || '').trim().toLowerCase() === 'en' &&
+    Array.isArray(fallbackSource.claims) &&
+    fallbackSource.claims.length > 0;
+
+  if (suppressUnreviewedClaims) {
+    const sec = document.createElement('section');
+    sec.className = 'answer-claims';
+    sec.setAttribute('data-fallback-mode', hasValidEnglishFallback ? 'english' : 'suppressed');
+    const h3 = document.createElement('h3');
+    h3.textContent = t.claimsTitle;
+    sec.appendChild(h3);
+
+    if (hasValidEnglishFallback) {
+      const note = document.createElement('p');
+      note.className = 'fallback-source-note';
+      note.textContent = t.fallbackEnglishClaimsNote;
+      sec.appendChild(note);
+
+      const ul = document.createElement('ul');
+      ul.className = 'claims-list';
+      ul.setAttribute('lang', 'en');
+      fallbackSource.claims.forEach((claim) => {
+        ul.appendChild(createClaimItem(claim, 'en', onCitationClick));
+      });
+      sec.appendChild(ul);
+    } else {
+      const notice = document.createElement('p');
+      notice.className = 'suppressed-claims-notice';
+      notice.setAttribute('role', 'status');
+      notice.textContent = t.suppressedClaimNotice;
+      sec.appendChild(notice);
+    }
+    container.appendChild(sec);
+  } else if (answer.claims && answer.claims.length > 0) {
     const sec = document.createElement('section');
     sec.className = 'answer-claims';
     const h3 = document.createElement('h3');

@@ -32,6 +32,10 @@ const STRINGS = {
     regional_review_notice: "",
     unreviewed_dynamic_notice:
       "Translation of this dynamic/unreviewed content is pending review; please refer to the original English text and official sources.",
+    fallback_showing_english_claims:
+      "Showing verified original English findings because the translated wording is unreviewed:",
+    fallback_claims_suppressed:
+      "Unreviewed translated findings have been suppressed because original English findings are unavailable; please review the cited provisions below.",
 
     // Navigation / Header
     skip_to_content: "Skip to main content",
@@ -232,6 +236,10 @@ const STRINGS = {
     regional_review_notice: "",
     unreviewed_dynamic_notice:
       "इस प्रावधान या गतिशील अनुवाद की समीक्षा लंबित है; कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।",
+    fallback_showing_english_claims:
+      "अनुवाद समीक्षाधीन होने के कारण मूल अंग्रेज़ी निष्कर्ष दिखाए जा रहे हैं:",
+    fallback_claims_suppressed:
+      "समीक्षाधीन अनूदित निष्कर्ष छिपा दिए गए हैं क्योंकि मूल अंग्रेज़ी निष्कर्ष उपलब्ध नहीं हैं; कृपया नीचे उद्धृत प्रावधान देखें।",
 
     skip_to_content: "मुख्य सामग्री पर जाएं",
     lang_label: "पसंदीदा भाषा",
@@ -420,9 +428,13 @@ const STRINGS = {
     synthetic_data_notice:
       "⚠ A-01/D-04 నమూనా — సింథటిక్ ప్రదర్శన డేటా — కార్పస్ యాక్టివేషన్ మరియు తెలుగు సమీక్ష పెండింగ్‌లో ఉన్నాయి.",
     regional_review_notice:
-      "తెలుగు (te) ఇంటర్‌ఫేస్ మరియు అనువాద నమూనాలు D-04 స్వతంత్ర సహकर्मी సమీక్ష (Thulasi & Harshit) కోసం పెండింగ్‌లో ఉన్నాయి; సమీక్షించబడని డైనమిక్ పాఠ్యాలు అనిశ్చితి హెచ్చరికతో ఆంగ్ల ఆధారాన్ని చూపుతాయి.",
+      "తెలుగు (te) ఇంటర్‌ఫేస్ మరియు అనువాద నమూనాలు D-04 స్వతంత్ర సహోద్యోగి సమీక్ష (Thulasi & Harshit) కోసం పెండింగ్‌లో ఉన్నాయి; సమీక్షించబడని డైనమిక్ పాఠ్యాలు అనిశ్చితి హెచ్చరికతో ఆంగ్ల ఆధారాన్ని చూపుతాయి.",
     unreviewed_dynamic_notice:
       "ఈ చట్టపరమైన నిబంధన లేదా డైనమిక్ తెలుగు అనువాదం ఇంకా సమీక్షలో ఉంది; దయచేసి మూల ఆంగ్ల పాఠ్యాన్ని మరియు అధికారిక వనరులను చూడండి.",
+    fallback_showing_english_claims:
+      "అనువాదం సమీక్షలో ఉన్నందున మూల ఆంగ్ల ఫలితాలు చూపబడుతున్నాయి:",
+    fallback_claims_suppressed:
+      "మూల ఆంగ్ల ఫలితాలు అందుబాటులో లేనందున సమీక్షించని అనువాద వాక్యాలు నిరోధించబడ్డాయి; దయచేసి దిగువ ఉదహరించిన నిబంధనలను చూడండి.",
 
     skip_to_content: "ప్రధాన విషయానికి వెళ్ళండి",
     lang_label: "ఇష్టమైన భాష",
