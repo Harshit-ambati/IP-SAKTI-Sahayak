@@ -2,7 +2,7 @@
 
 **Date of Audit:** 14 November 2026
 **Auditor / Reviewer:** Thulasi (Authoritative source corpus, formulation categories and decision rules)
-**Deliverable:** T-03 Formal Provenance Audit of Twenty Official Instruments, 35 Provision Passages, Biodiversity Rules Harmonization, and Rule Verification Log
+**Deliverable:** T-03 Formal Provenance Audit of Twenty Official Instruments, 37 Provision Passages, Biodiversity Rules Harmonization, and Rule Verification Log
 **Target Repository:** `https://github.com/Harshit-ambati/IP-SAKTI-Sahayak`
 **Review Requests:** Harshit (Technical lead / Corpus activation & rule contracts), Deepshika (Multilingual & Terminology)
 
@@ -45,9 +45,9 @@ Under [MASTER_PLAN.md](../../docs/work-plan/MASTER_PLAN.md) (Section 5) and [02-
 
 ---
 
-## 3. Provision-Level Passage Ledger (Passages PASS-001 through PASS-036)
+## 3. Provision-Level Passage Ledger (Passages PASS-001 through PASS-037)
 
-All 36 provision passages currently indexed in `data/corpus/passages.csv` have been verified against official source documents:
+All 37 provision passages currently indexed in `data/corpus/passages.csv` have been verified against official source documents:
 - `PASS-001` to `PASS-025`: Fully verified and audited in Phases 1 & 2 (including corrected `PASS-003` for Reg 3(4) vitamins/minerals/amino acids ban, `PASS-004` for Reg 13(a) logo, `PASS-005`/`PASS-006` for NBA FAQ notification & commencement dates, `PASS-015` for Section 6(1) foreign approval Form 7, `PASS-016` for Section 6(1A) domestic registration Form 8 & s. 6(1B) commercialization approval, and `PASS-025` for WIPO Article 6 information systems).
 - `PASS-026`: *Patents Act, 1970* Section 10(4)(d)(ii) — Mandatory disclosure of biological material source and geographical origin in patent specifications.
 - `PASS-027`: *Patents Rules, 2003* Rule 13 & Form 1 — Procedural declaration regarding Indian biological material and status of NBA permission.
@@ -60,21 +60,22 @@ All 36 provision passages currently indexed in `data/corpus/passages.csv` have b
 - `PASS-034`: *CDSCO Phytopharmaceutical Guidance, 2018* Section 3 — Taxonomic authentication and chromatographic multi-marker standardization standards.
 - `PASS-035`: *PPV&FR Act, 2001* Section 39 — Farmers' rights to save, use, and share seed; boundary distinguishing plant variety protection from patent monopolies.
 - `PASS-036`: *WIPO GRATK Treaty (2024)* Article 5 — Sanctions and remedies for failure to comply with patent disclosure requirements regarding genetic resources and associated traditional knowledge.
+- `PASS-037`: *FSSAI Ayurveda Aahara Regulations, 2022* Regulation 13(f) — Mandatory label warning `'FOR ORAL CONSUMPTION ONLY, NOT FOR PARENTERAL USE'` confirming oral-only administration.
 
 ---
 
 ## 4. Formal Review Log & Handoff
 
-- **Log Entry 4 (2026-11-14, Task T-03):** Completed formal provenance audit of 20 official instruments and 35 provision passages. Integrated machine-readable JSON rule contract (`data/rules/decision_rules.json`).
+- **Log Entry 4 (2026-11-14, Task T-03):** Completed formal provenance audit of 20 official instruments and 37 provision passages. Integrated machine-readable JSON rule contract (`data/rules/decision_rules.json`).
 - **Log Entry 5 (2026-11-15, Peer Review Revisions):** Addressed initial peer-review points on WIPO Article 6, Ayurveda Aahara locators, and checksum column renaming.
-- **Log Entry 6 (2026-11-15, Follow-Up Review Revisions):** Resolved Harshit's follow-up review findings:
+- **Log Entry 6 (2026-11-15 / 2026-12-01, Review Revisions):** Resolved follow-up review findings:
   1. *Biological Diversity Act amended Section 6 Subsections:* Corrected citations across rules and passages: Section 3(2) foreign entities require prior approval before grant under **s. 6(1)** (Form 7); Section 7 domestic Indian entities must register before grant under **s. 6(1A)** (Form 8) and obtain approval prior to commercialization under **s. 6(1B)**. Section 6(2) governs benefit sharing determination. Clarified that the vaid/hakim and local grower exemption is located in the **proviso to Section 7(1)** and applies to routine commercial intimation, not Section 6 IPR duties.
-  2. *Drugs Rules Rule 170 Omission:* Formally marked `REAL-015` and `PASS-029` as `omitted_superseded_gsr360e` reflecting the Ministry of Ayush omission via G.S.R. 360(E) dated 1 July 2024. Removed Rule 170 from operative guidance.
+  2. *Drugs Rules Rule 170 Omission:* Formally marked `REAL-015` and `PASS-029` as `omitted_superseded_gsr360e` across `documents.csv`, `source_register.csv`, and `passages.csv`, reflecting the Ministry of Ayush omission via G.S.R. 360(E) dated 1 July 2024. Removed Rule 170 from operative guidance.
   3. *Notification and Effective Dates:* Recorded exact notification dates: `REAL-004` notified 22 Oct 2024 (commenced 21 Dec 2024); `REAL-005` notified 6 May 2025 (commenced 1 Nov 2025). Section 6 substantive amendments effective 1 April 2024. Updated NBA forms to Form 7 and Form 8 (superseding Form III).
-  4. *Regulation 3(4) Paraphrase Narrowing:* Narrowed `PASS-003` to strictly reflect the statutory prohibition on adding vitamins, minerals, or amino acids, removing extraneous references to all isolated chemical additives.
-  5. *Attribution and Checksum Integrity:* Retitled the sample scenarios evaluation column to explicitly reflect assigned teammate reviews on PR #1 rather than completed audits. Kept checksum status as `pending_w8_file_ingestion` until physical file capture.
+  4. *Regulation 3(4) Paraphrase Narrowing & Regulation 13(f) Indexing:* Narrowed `PASS-003` to strictly reflect the statutory prohibition on adding vitamins, minerals, or amino acids, removing extraneous references to all isolated chemical additives; indexed `PASS-037` (`REAL-003`, Regulation 13(f)) to ground the oral-only / non-parenteral boundary for Ayurveda Aahara.
+  5. *Attribution and Checksum Integrity:* Updated sample scenario and review status notes to reference Draft PR #19 (Task T-03). Kept checksum status as `pending_w8_file_ingestion` until physical file capture.
 - **TKDL Exclusion Check:** Re-verified that no private or restricted TKDL formulation dossiers are stored or accessible.
-- **Teammate Review Status on PR #1:**
+- **Teammate Review Status on Draft PR #19:**
   - `Harshit (Technical Lead)`: Assigned for review of machine-readable rule schema (`data/rules/decision_rules.json`), scenario locators, and patent/ABS multi-statute interaction.
   - `Deepshika (Terminology)`: Assigned for review of statutory terminology consistency across classical ASU, P&P ASU, Ayurveda Aahara, and cosmetic routes.
   - `Sabeena (Benchmarks)`: Assigned for validation of sample scenario outcomes against the benchmark protocol ledger.

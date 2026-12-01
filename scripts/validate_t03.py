@@ -79,18 +79,18 @@ def main():
     print("[1/5] Checking CSV schemas and row counts...")
     doc_header, doc_rows = check_csv(DOCS_PATH, 10, 20)
     reg_header, reg_rows = check_csv(REG_PATH, 16, 20)
-    pas_header, pas_rows = check_csv(PASS_PATH, 11, 36)
+    pas_header, pas_rows = check_csv(PASS_PATH, 11, 37)
 
     assert RULES_PATH.exists(), f"Missing decision_rules.json at {RULES_PATH}"
     with open(RULES_PATH, mode="r", encoding="utf-8") as f:
         rules_data = json.load(f)
     rules_list = rules_data.get("rules", [])
-    assert len(rules_list) == 13, f"Expected 13 rules in decision_rules.json, got {len(rules_list)}"
+    assert len(rules_list) == 14, f"Expected 14 rules in decision_rules.json, got {len(rules_list)}"
 
     print("      documents.csv:       10 cols, 20 rows (OK)")
     print("      source_register.csv: 16 cols, 20 rows (OK)")
-    print("      passages.csv:        11 cols, 36 rows (OK)")
-    print(f"      decision_rules.json: 13 rules (OK)")
+    print("      passages.csv:        11 cols, 37 rows (OK)")
+    print(f"      decision_rules.json: 14 rules (OK)")
 
     # 2. Referential integrity
     print("\n[2/5] Checking referential integrity...")
@@ -120,7 +120,7 @@ def main():
 
     assert not rule_source_errors, f"decision_rules.json references unknown source IDs: {rule_source_errors}"
     assert not rule_passage_errors, f"decision_rules.json references unknown passage IDs: {rule_passage_errors}"
-    print("      100% referential integrity across 20 sources, 36 passages, and 13 rules (OK)")
+    print(f"      100% referential integrity across {len(doc_rows)} sources, {len(pas_rows)} passages, and {len(rules_list)} rules (OK)")
 
     # 3. Statutory wording & review findings assertions
     print("\n[3/5] Verifying statutory provisions and review findings...")
@@ -168,12 +168,25 @@ def main():
         f"PASS-003 must state prohibition on vitamins/minerals/amino acids: {p3_text}"
     print("      PASS-003: Regulation 3(4) unqualified nutrient bar verified (OK)")
 
-    # PASS-029: Drugs Rules Rule 170 omitted via G.S.R. 360(E)
+    # PASS-029 & REAL-015: Drugs Rules Rule 170 omitted via G.S.R. 360(E) across all 3 CSVs
+    reg_dict = {r[0]: r for r in reg_rows}
+    assert doc_dict["REAL-015"][8] == "omitted_superseded_gsr360e", \
+        f"documents.csv REAL-015 must carry verification_status 'omitted_superseded_gsr360e', got {doc_dict['REAL-015'][8]}"
+    assert reg_dict["REAL-015"][14] == "omitted_superseded_gsr360e", \
+        f"source_register.csv REAL-015 must carry review_status 'omitted_superseded_gsr360e', got {reg_dict['REAL-015'][14]}"
     p29 = pas_dict["PASS-029"]
     p29_text = p29[6]
     assert "omitted" in p29_text.lower() and "360(e)" in p29_text.lower(), \
         f"PASS-029 must record Rule 170 omission via G.S.R. 360(E): {p29_text}"
-    print("      PASS-029: Drugs Rules Rule 170 omission via G.S.R. 360(E) verified (OK)")
+    assert p29[9] == "omitted_superseded_gsr360e", \
+        f"passages.csv PASS-029 must carry review_status 'omitted_superseded_gsr360e', got {p29[9]}"
+    print("      PASS-029 & REAL-015: Drugs Rules Rule 170 omission & status 'omitted_superseded_gsr360e' verified across all CSVs (OK)")
+
+    # PASS-037: FSSAI Regulation 13(f) oral-only / non-parenteral warning
+    p37 = pas_dict["PASS-037"]
+    assert p37[1] == "REAL-003" and "13(f)" in p37[5], f"PASS-037 must map REAL-003 Regulation 13(f): {p37}"
+    assert "not for parenteral use" in p37[6].lower(), f"PASS-037 must specify oral-only / non-parenteral warning: {p37[6]}"
+    print("      PASS-037: FSSAI Regulation 13(f) non-parenteral warning verified (OK)")
 
     # PASS-035: PPV&FR Act Section 39 farmers' rights
     p35 = pas_dict["PASS-035"]
@@ -242,11 +255,30 @@ def main():
     assert len(finding_codes) == len(set(finding_codes)), f"Duplicate finding_code values found: {finding_codes}"
     print("      Canonical v1 routes, distinct finding_code values, precedence & positive conditions verified (OK)")
 
-    # Behavioral smoke test: missing/unknown facts must never trigger confident classification or false exclusion
-    r_unc = next(r for r in rules_list if r["rule_id"] == "RULE-UNC-01")
-    def eval_condition(expr: str, ctx: dict) -> bool:
-        py_expr = expr.replace("== null", "is None").replace("!= null", "is not None").replace("== true", "== True").replace("== false", "== False")
-        return bool(eval(py_expr, {"__builtins__": {}}, ctx))
+    # Behavioral & precedence tests: priority 10 -> priority 20 -> priority 30, plus default_no_match_fallback
+    compiled_conditions = {
+        r["rule_id"]: compile(
+            r["condition"].replace("== null", "is None").replace("!= null", "is not None").replace("== true", "== True").replace("== false", "== False"),
+            f"<rule:{r['rule_id']}>",
+            "eval",
+        )
+        for r in rules_list
+    }
+
+    def eval_rule(rid: str, ctx: dict) -> bool:
+        return bool(eval(compiled_conditions[rid], {"__builtins__": {}}, ctx))
+
+    def resolve_route(ctx: dict) -> tuple[str, str, str]:
+        for prio in (10, 20):
+            matches = [r for r in rules_list if r.get("priority") == prio and eval_rule(r["rule_id"], ctx)]
+            if matches:
+                return matches[0]["rule_id"], matches[0]["outcome"]["route"], matches[0]["outcome"]["finding_code"]
+        cls_matches = [r for r in rules_list if r.get("priority") == 30 and eval_rule(r["rule_id"], ctx)]
+        assert len(cls_matches) <= 1, f"Ambiguous priority-30 overlap {[r['rule_id'] for r in cls_matches]} for {ctx}"
+        if cls_matches:
+            return cls_matches[0]["rule_id"], cls_matches[0]["outcome"]["route"], cls_matches[0]["outcome"]["finding_code"]
+        fallback = rules_data["precedence_policy"]["default_no_match_fallback"]
+        return "DEFAULT_FALLBACK", fallback["route"], fallback["finding_code"]
 
     unknown_route_ctx = {
         "intended_use": "medicinal",
@@ -254,7 +286,7 @@ def main():
         "formulation_source": "exact_classical_recipe",
         "classical_book_citation": "Charaka Samhita",
         "administration_route": "unknown",
-        "phytopharmaceutical_criteria": None,
+        "phytopharmaceutical_criteria": False,
         "food_authoritative_text": None,
         "disease_cure_claims": None,
         "synthetic_nutrients_added": None,
@@ -262,11 +294,82 @@ def main():
         "patent_filing_intended": False,
         "synergistic_data_available": None,
     }
-    assert eval_condition(r_unc["condition"], unknown_route_ctx), "RULE-UNC-01 must fire for unknown administration_route"
+    assert resolve_route(unknown_route_ctx) == ("RULE-UNC-01", "unknown", "needs_expert_referral")
     for r in rules_list:
         if r["domain"] == "product_classification":
-            assert not eval_condition(r["condition"], unknown_route_ctx), \
+            assert not eval_rule(r["rule_id"], unknown_route_ctx), \
                 f"{r['rule_id']} must NOT fire when administration_route == 'unknown'"
+
+    # Harshit Finding 1: contradictory all_classical + exact_classical_recipe + book_citation + phytopharmaceutical_criteria=True
+    contradictory_phyto_ctx = {
+        "intended_use": "medicinal",
+        "ingredients_classical_status": "all_classical",
+        "formulation_source": "exact_classical_recipe",
+        "classical_book_citation": "Charaka Samhita",
+        "administration_route": "oral",
+        "phytopharmaceutical_criteria": True,
+        "food_authoritative_text": None,
+        "disease_cure_claims": False,
+        "synthetic_nutrients_added": None,
+        "biological_resource_india": False,
+        "patent_filing_intended": False,
+        "synergistic_data_available": None,
+    }
+    assert resolve_route(contradictory_phyto_ctx) == ("RULE-UNC-01", "unknown", "needs_expert_referral"), \
+        f"Contradictory classical + phytopharmaceutical intake must route to RULE-UNC-01, got {resolve_route(contradictory_phyto_ctx)}"
+
+    # Harshit Finding 2: oral food + food_authoritative_text=True + disease_cure_claims=False + synthetic_nutrients_added=True
+    added_nutrients_food_ctx = {
+        "intended_use": "food_dietary",
+        "ingredients_classical_status": None,
+        "formulation_source": None,
+        "classical_book_citation": None,
+        "administration_route": "oral",
+        "phytopharmaceutical_criteria": None,
+        "food_authoritative_text": True,
+        "disease_cure_claims": False,
+        "synthetic_nutrients_added": True,
+        "biological_resource_india": False,
+        "patent_filing_intended": False,
+        "synergistic_data_available": None,
+    }
+    assert resolve_route(added_nutrients_food_ctx) == ("RULE-ERR-03", "unknown", "ayurveda_aahara_nutrient_violation"), \
+        f"Ayurveda Aahara with added nutrients must trigger RULE-ERR-03, got {resolve_route(added_nutrients_food_ctx)}"
+
+    # Verify RULE-ERR-01 grounds Regulation 13(f) in PASS-037 (not PASS-003)
+    r_err1 = next(r for r in rules_list if r["rule_id"] == "RULE-ERR-01")
+    assert "PASS-037" in r_err1["outcome"]["passage_locators"] and "PASS-003" not in r_err1["outcome"]["passage_locators"], \
+        "RULE-ERR-01 must cite PASS-037 for Regulation 13(f), not PASS-003"
+
+    # Verify exhaustive mutual exclusivity & zero unmapped gaps across all combinations
+    import itertools
+    grid = itertools.product(
+        ["medicinal", "food_dietary", "cosmetic", "other", None],
+        ["all_classical", "partial_classical", "synthetic_added", "unknown", None],
+        ["exact_classical_recipe", "proprietary_combination", "modified_dosage_form", "novel_unlisted", None],
+        ["Charaka Samhita", None],
+        ["oral", "topical", "nasal_ocular", "parenteral", "unknown", None],
+        [True, False, None],
+        [True, False, None],
+        [True, False, None],
+        [True, False, None],
+    )
+    evaluated_cases = 0
+    for use, ingr, src, cite, route, phyto, ftxt, dis, syn in grid:
+        ctx = {
+            "intended_use": use,
+            "ingredients_classical_status": ingr,
+            "formulation_source": src,
+            "classical_book_citation": cite,
+            "administration_route": route,
+            "phytopharmaceutical_criteria": phyto,
+            "food_authoritative_text": ftxt,
+            "disease_cure_claims": dis,
+            "synthetic_nutrients_added": syn,
+        }
+        rid, rroute, _ = resolve_route(ctx)
+        assert rid != "DEFAULT_FALLBACK", f"Unmapped intake case fell through to default fallback: {ctx}"
+        evaluated_cases += 1
 
     missing_synergy_ctx = {
         "intended_use": "medicinal",
@@ -283,9 +386,9 @@ def main():
         "synergistic_data_available": None,
     }
     r_pat2 = next(r for r in rules_list if r["rule_id"] == "RULE-PAT-02")
-    assert not eval_condition(r_pat2["condition"], missing_synergy_ctx), \
+    assert not eval_rule(r_pat2["rule_id"], missing_synergy_ctx), \
         "RULE-PAT-02 must NOT fire when synergistic_data_available is None"
-    print("      Behavioral check: unknown/missing facts safely blocked from confident routing & false exclusions (OK)")
+    print(f"      Behavioral & exhaustive matrix check ({evaluated_cases} combinations): 0 Priority-30 overlaps, 0 gaps (OK)")
 
     # RULE-ABS-01: 2024 Rules read with 2025 Amendment Rules
     r_abs = next(r for r in rules_list if r["rule_id"] == "RULE-ABS-01")

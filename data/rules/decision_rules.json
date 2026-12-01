@@ -29,21 +29,27 @@
   },
   "precedence_policy": {
     "strategy": "safety_and_uncertainty_first",
+    "default_no_match_fallback": {
+      "route": "unknown",
+      "finding_code": "needs_expert_referral",
+      "action": "clarification_and_referral",
+      "explanation": "If no priority 10, 20, or 30 rule matches an intake payload, consumers must never guess a classification route and must fall back to route 'unknown' (needs_expert_referral)."
+    },
     "evaluation_order": [
       {
         "priority": 10,
         "domain": "safety_fallback",
-        "behavior": "Disqualifying statutory violations (RULE-ERR-01, RULE-ERR-02) execute first and halt confident product classification."
+        "behavior": "Disqualifying statutory violations (RULE-ERR-01, RULE-ERR-02, RULE-ERR-03) execute first and halt confident product classification."
       },
       {
         "priority": 20,
         "domain": "uncertainty_referral",
-        "behavior": "RULE-UNC-01 executes before any product_classification rule. Missing (null) or 'unknown' required facts halt confident classification and route to 'unknown' (needs_expert_referral)."
+        "behavior": "RULE-UNC-01 executes before any product_classification rule. Missing (null), 'unknown', contradictory (e.g. all_classical with phytopharmaceutical_criteria == true), or non-Schedule-A food facts halt confident classification and route to 'unknown' (needs_expert_referral)."
       },
       {
         "priority": 30,
         "domain": "product_classification",
-        "behavior": "RULE-CLS-01 through RULE-CLS-06 execute only when no safety_fallback or uncertainty_referral rule triggered and all required classification facts are affirmatively known."
+        "behavior": "RULE-CLS-01 through RULE-CLS-06 are mutually exclusive and execute only when no safety_fallback or uncertainty_referral rule triggered and all required classification facts are affirmatively known."
       },
       {
         "priority": 40,
@@ -126,6 +132,7 @@
     {
       "id": "synthetic_nutrients_added",
       "type": "boolean",
+      "legacy_key_note": "Retained field ID 'synthetic_nutrients_added' for backwards schema compatibility with T-02/Su-01/D-02; enforces Regulation 3(4)'s unqualified prohibition against adding vitamins, minerals, or amino acids from any source (whether natural or synthetic).",
       "missing_prompt": "Are any vitamins, minerals, or amino acids (whether natural or synthetic) added to the formulation? (Prohibited under Regulation 3(4) of Ayurveda Aahara Regulations)."
     },
     {
@@ -165,16 +172,17 @@
         "route": "unknown",
         "finding_code": "prohibited_route_rejection",
         "action": "statutory_violation_rejection",
-        "legal_basis": "Drugs and Cosmetics Act, 1940 Section 3(h); FSSAI Ayurveda Aahara Regulations, 2022 Regulation 2(b) and Regulation 13(f)",
+        "legal_basis": "Drugs and Cosmetics Act, 1940 Section 3(h); Drugs Rules, 1945 Rule 2(eb); FSSAI Ayurveda Aahara Regulations, 2022 Regulation 13(f)",
         "source_ids": [
           "REAL-002",
           "REAL-003"
         ],
         "passage_locators": [
           "PASS-010",
-          "PASS-003"
+          "PASS-012",
+          "PASS-037"
         ],
-        "explanation": "Injectable/parenteral formulations cannot be licensed as Ayurvedic medicines or Ayurveda Aahara under Indian law."
+        "explanation": "Injectable/parenteral formulations cannot be licensed as Ayurvedic medicines, phytopharmaceuticals, or Ayurveda Aahara (oral-only under Reg. 13(f)) under Indian law."
       }
     },
     {
@@ -205,16 +213,36 @@
       }
     },
     {
+      "rule_id": "RULE-ERR-03",
+      "priority": 10,
+      "domain": "safety_fallback",
+      "name": "Added Vitamins, Minerals, or Amino Acids Prohibited in Ayurveda Aahara",
+      "condition": "intended_use == 'food_dietary' and synthetic_nutrients_added == true",
+      "outcome": {
+        "route": "unknown",
+        "finding_code": "ayurveda_aahara_nutrient_violation",
+        "action": "statutory_violation_rejection",
+        "legal_basis": "FSSAI Ayurveda Aahara Regulations, 2022 Regulation 3(4)",
+        "source_ids": [
+          "REAL-003"
+        ],
+        "passage_locators": [
+          "PASS-003"
+        ],
+        "explanation": "Regulation 3(4) enforces an unqualified statutory prohibition against adding vitamins, minerals, or amino acids (whether natural or synthetic) to Ayurveda Aahara. Product cannot be classified under Ayurveda Aahara and requires reformulation or referral under general FSSAI health supplement/nutraceutical counsel."
+      }
+    },
+    {
       "rule_id": "RULE-UNC-01",
       "priority": 20,
       "domain": "uncertainty_referral",
       "name": "Incomplete or Contradictory Formulation Facts",
-      "condition": "intended_use == null or intended_use == 'other' or administration_route == null or administration_route == 'unknown' or (intended_use == 'medicinal' and (ingredients_classical_status == null or ingredients_classical_status == 'unknown' or formulation_source == null)) or (intended_use == 'medicinal' and formulation_source == 'exact_classical_recipe' and (classical_book_citation == null or classical_book_citation == '')) or (intended_use == 'medicinal' and (ingredients_classical_status in ['partial_classical', 'synthetic_added'] or formulation_source == 'novel_unlisted') and phytopharmaceutical_criteria == null) or (intended_use == 'food_dietary' and (food_authoritative_text == null or disease_cure_claims == null or synthetic_nutrients_added == null or administration_route != 'oral')) or (intended_use == 'cosmetic' and (disease_cure_claims == null or administration_route != 'topical'))",
+      "condition": "intended_use == null or intended_use == 'other' or administration_route == null or administration_route == 'unknown' or (intended_use == 'medicinal' and (ingredients_classical_status == null or ingredients_classical_status == 'unknown' or formulation_source == null or phytopharmaceutical_criteria == null)) or (intended_use == 'medicinal' and formulation_source == 'exact_classical_recipe' and (classical_book_citation == null or classical_book_citation == '')) or (intended_use == 'medicinal' and ingredients_classical_status == 'all_classical' and phytopharmaceutical_criteria == true) or (intended_use == 'food_dietary' and (food_authoritative_text == null or food_authoritative_text == false or disease_cure_claims == null or synthetic_nutrients_added == null or administration_route != 'oral')) or (intended_use == 'cosmetic' and (disease_cure_claims == null or administration_route != 'topical'))",
       "outcome": {
         "route": "unknown",
         "finding_code": "needs_expert_referral",
         "action": "clarification_and_referral",
-        "legal_basis": "Master Plan Safety & Abstention Protocol; Drugs Rules Rule 158-B",
+        "legal_basis": "Master Plan Safety & Abstention Protocol; Drugs Rules Rule 158-B; FSSAI Ayurveda Aahara Regulations, 2022 Regulation 2(b) and Schedule A",
         "source_ids": [
           "REAL-001",
           "REAL-002",
@@ -227,7 +255,7 @@
           "PASS-009",
           "PASS-017"
         ],
-        "explanation": "Critical formulation facts are missing, unknown, or incompatible with affirmative routing. Missing classical treatise citation cannot be assumed proprietary. Issuing targeted missing-fact prompt and generating preliminary referral packet."
+        "explanation": "Critical formulation facts are missing, unknown, contradictory (e.g. classical First Schedule formulation combined with phytopharmaceutical standardized fraction criteria), or outside Schedule A food eligibility. Missing classical treatise citation cannot be assumed proprietary. Issuing targeted missing-fact prompt and generating preliminary referral packet."
       }
     },
     {
@@ -235,7 +263,7 @@
       "priority": 30,
       "domain": "product_classification",
       "name": "Classical Ayurvedic Medicine",
-      "condition": "intended_use == 'medicinal' and ingredients_classical_status == 'all_classical' and formulation_source == 'exact_classical_recipe' and classical_book_citation != null and classical_book_citation != '' and administration_route in ['oral', 'topical', 'nasal_ocular']",
+      "condition": "intended_use == 'medicinal' and ingredients_classical_status == 'all_classical' and formulation_source == 'exact_classical_recipe' and classical_book_citation != null and classical_book_citation != '' and phytopharmaceutical_criteria == false and administration_route in ['oral', 'topical', 'nasal_ocular']",
       "outcome": {
         "route": "classical_generic",
         "finding_code": "classical_ayurvedic_medicine",
@@ -260,7 +288,7 @@
       "priority": 30,
       "domain": "product_classification",
       "name": "Patent or Proprietary Ayurvedic Medicine",
-      "condition": "intended_use == 'medicinal' and ingredients_classical_status == 'all_classical' and formulation_source in ['proprietary_combination', 'modified_dosage_form'] and administration_route in ['oral', 'topical', 'nasal_ocular']",
+      "condition": "intended_use == 'medicinal' and ingredients_classical_status == 'all_classical' and formulation_source in ['proprietary_combination', 'modified_dosage_form'] and phytopharmaceutical_criteria == false and administration_route in ['oral', 'topical', 'nasal_ocular']",
       "outcome": {
         "route": "patent_proprietary",
         "finding_code": "patent_or_proprietary_ayurvedic_medicine",
@@ -306,7 +334,7 @@
       "priority": 30,
       "domain": "product_classification",
       "name": "Phytopharmaceutical Drug Referral",
-      "condition": "intended_use == 'medicinal' and phytopharmaceutical_criteria == true and administration_route in ['oral', 'topical', 'nasal_ocular']",
+      "condition": "intended_use == 'medicinal' and (ingredients_classical_status in ['partial_classical', 'synthetic_added'] or formulation_source == 'novel_unlisted') and phytopharmaceutical_criteria == true and administration_route in ['oral', 'topical', 'nasal_ocular']",
       "outcome": {
         "route": "phytopharmaceutical",
         "finding_code": "phytopharmaceutical_referral",
