@@ -1,0 +1,16 @@
+{
+  "_notice": "SYNTHETIC FIXTURE — not a real source detail. Aligned to Su-01 SourceRecord schema (PR #3 merged). No real or invented legal provisions.",
+  "_mock_version": "a-01-rev2",
+  "_schema_ref": "backend/app/models/schemas.py — SourceRecord",
+  "source_id": "MOCK-SRC-001",
+  "topic": "synthetic_topic_a",
+  "authority": "[SYNTHETIC] Sample Authority A",
+  "title": "[SYNTHETIC] Sample Instrument A — Placeholder Record",
+  "official_url": "https://example.invalid/mock-source-1",
+  "format": "html",
+  "role": "primary",
+  "priority": "required",
+  "verification_status": "synthetic-fixture",
+  "review_note": "Synthetic fixture for A-01 skeleton only. Not an approved corpus record.",
+  "is_synthetic": true
+}

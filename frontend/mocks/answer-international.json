@@ -1,0 +1,33 @@
+{
+  "_notice": "SYNTHETIC FIXTURE (INTERNATIONAL) — not a real API response. Aligned to Su-01 AnswerResult schema (PR #3 merged). Strictly separated from India mock.",
+  "_mock_version": "a-01-rev2",
+  "_schema_ref": "backend/app/models/schemas.py — AnswerResult",
+  "status": "answered",
+  "jurisdiction": "International",
+  "language": "en",
+  "provisional_class": null,
+  "answer_text": "[SYNTHETIC MOCK ANSWER — INTERNATIONAL] Placeholder international-overview response for A-01 UI skeleton testing. Country-specific export compliance is outside scope. No real treaty provision or legal conclusion is included here.",
+  "assumptions": [
+    "[SYNTHETIC] Query relates to international overview only.",
+    "[SYNTHETIC] Country-specific export eligibility is excluded from MVP scope."
+  ],
+  "claims": [
+    {
+      "claim_id": "MOCK-CLAIM-INT-01",
+      "claim_text": "[SYNTHETIC PLACEHOLDER] Sample International-scoped claim for UI rendering verification only. Not an approved treaty summary.",
+      "evidence_ids": ["MOCK-PASS-INT-01"]
+    }
+  ],
+  "cited_provisions": [
+    "MOCK-PROV-INT-01 (Synthetic Placeholder — not a real treaty or article)"
+  ],
+  "limitations": [
+    "This is a synthetic mock response for A-01 skeleton testing. No real retrieval or generation was performed.",
+    "International overview is strictly separated from India domestic guidance.",
+    "Informational guidance only; not formal legal advice or export compliance clearance."
+  ],
+  "evidence_status": "partial",
+  "corpus_version": "v0.1-synthetic-a01",
+  "model_version": "mock-stub-a01",
+  "is_synthetic_fixture": true
+}
