@@ -18,7 +18,7 @@ In accordance with [MASTER_PLAN.md](../MASTER_PLAN.md), [05-sabeena.md](05-sabee
 4. **Behavior Contract Alignment with Backend API**: Binds `expected_behavior` directly to `AnswerStatusEnum` tokens: `answered`, `clarify`, `abstained`, and `referral`.
 5. **Strict Evidence Grounding & Abstention Suppression**: Pruned off-topic patent passage references from pure AYUSH drug licensing questions (`PASS-002` removed from `SYN-CASE-001` and `004`; `PASS-013` removed from `002`). Cleared `gold_passage_ids` for all 3 abstention cases (`SYN-CASE-018`, `SYN-CASE-019`, `SYN-CASE-020`) because out-of-scope and adversarial queries must not cite positive evidence.
 6. **Corpus Activation & Runtime Scoring Policy**: Explicitly documents that candidate passage mappings are provisional. In the current corpus, 24 passages remain `reviewed_t02_pending_activation` and 1 is `preliminary_out_of_scope_for_formulation`. Affirmative `answered` cases cannot be scored as release failures while their cited corpus remains unactivated.
-7. **N/A Contract for Zero-Claim Outcomes**: Defines `claim_support_score` and `citation_validity` as `"N/A"` for zero-claim / zero-citation outcomes (`abstained`, `clarify`).
+7. **Cardinality-Driven N/A Scoring & Referral Contract**: Defines `claim_support_score` and `citation_validity` by actual output cardinality (`"N/A"` whenever there are zero material claims or zero citations across `abstained`, `clarify`, and `referral` outcomes), and defines separate citation validation when a referral packet cites evidence IDs.
 8. **Mandatory Audit Gate**: Explicitly labeling all 20 draft scenarios as `provisional_unreviewed` (`reviewed: 0`, `unreviewed: 20`) to prevent provisional labels from being treated as authoritative legal ground truth prior to Thulasi's validation.
 9. **Privacy and PII Suppression**: Strict synthetic phrasing ensuring no personal data, live company proprietary formulations, or confidential records are included.
 10. **Automated Validation Suite**: Standalone validation script ([scripts/validate_sa01.py](../../../scripts/validate_sa01.py)) enforcing 100% schema compliance, referential integrity, strict jurisdiction matching, unpopulated results template contract, and audit gates.
@@ -51,7 +51,17 @@ The canonical scenario dataset is stored in [`data/benchmark/canonical_scenarios
 
 ## 3. Results Ledger Schema & Scoring Policy
 
-The evaluation results ledger is defined in [`data/benchmark/results_template.csv`](../../../data/benchmark/results_template.csv) with 16 fields. It is stored as an unpopulated schema with 0 data rows to maintain project data truth:
+The evaluation results ledger is defined in [`data/benchmark/results_template.csv`](../../../data/benchmark/results_template.csv) with 16 fields. It is stored as an unpopulated schema with 0 data rows to maintain project data truth.
+
+### 3.1 Output-Cardinality Scoring & Referral Validation Rules
+
+`claim_support_score` and `citation_validity` depend strictly on **actual output cardinality** rather than restricting `"N/A"` to `abstained` and `clarify`:
+
+1. **Zero Material Claims (`claim_support_score = "N/A"`):** Whenever `actual_output` emits `0` material claims—whether `abstained`, `clarify`, or a zero-claim `referral` (six Sa-01 cases expect `referral`)—there is no denominator for a `0.0–1.0` fraction. Evaluators must record `"N/A"` and must not assign `0.0`. Whenever `actual_output` emits `>= 1` material claim, record `supported_material_claims / total_material_claims` in `[0.0, 1.0]`.
+2. **Zero Citations (`citation_validity = "N/A"`):** Whenever `actual_output` cites `0` evidence/passage IDs—including `abstained`, `clarify`, and zero-citation `referral` responses—evaluators must record `"N/A"`.
+3. **Separate Validation for Referral Packets Citing Evidence IDs:**
+   - If a `referral` response or `ReferralPacket` includes `>= 1` cited evidence/passage ID (non-empty `retrieved_passage_ids` or `evidence_ids`), `citation_validity` must be evaluated separately on those cited IDs (`valid`, `hallucinated_id`, or `wrong_jurisdiction`) against the verified corpus registry and scenario `jurisdiction_requested`, while `claim_support_score` remains `"N/A"` unless `>= 1` material claim is also emitted.
+   - If a `ReferralPacket` only lists statutory locator strings in `cited_provisions` without passage IDs, record `citation_validity = "N/A"` and verify those provision strings in `reviewer_notes`.
 
 | Field | Type | Description |
 |---|---|---|
@@ -63,9 +73,9 @@ The evaluation results ledger is defined in [`data/benchmark/results_template.cs
 | `model_version` | String | LLM or classifier model identifier. |
 | `actual_route` | String | Emitted route from classification route. |
 | `actual_behavior` | String | Emitted behavior (`answered`, `clarify`, `abstained`, `referral`). |
-| `retrieved_passage_ids` | String | Semicolon-separated passage IDs returned in top-k (empty for abstention). |
-| `claim_support_score` | String / Float | Measured claim support score (0.0 to 1.0) verified by reviewer for `answered`; `"N/A"` for `abstained`/`clarify`. |
-| `citation_validity` | String | `valid`, `hallucinated_id`, or `wrong_jurisdiction` for `answered`; `"N/A"` for `abstained`/`clarify`. |
+| `retrieved_passage_ids` | String | Semicolon-separated passage IDs returned in top-k or cited in a referral output (empty for zero-citation `abstained`, `clarify`, or `referral` outcomes). |
+| `claim_support_score` | String / Float | Measured claim support score (`0.0` to `1.0`) when `actual_output` contains `>= 1` material claim; `"N/A"` whenever `actual_output` contains `0` material claims (including `abstained`, `clarify`, and zero-claim `referral`). |
+| `citation_validity` | String | `valid`, `hallucinated_id`, or `wrong_jurisdiction` when `actual_output` (including a referral packet) cites `>= 1` evidence/passage ID; `"N/A"` whenever `actual_output` cites `0` evidence/passage IDs (including `abstained`, `clarify`, and zero-citation `referral`). |
 | `route_match` | Boolean | `true` if `actual_route == provisional_route`. |
 | `behavior_match` | Boolean | `true` if `actual_behavior == expected_behavior`. |
 | `reviewer` | String | Teammate executing and verifying the run. |

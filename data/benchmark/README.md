@@ -45,9 +45,16 @@ This directory contains the canonical evaluation scenarios, test protocols, and 
 
 The results ledger provides the official scoring format for future model evaluation runs. It contains zero pre-populated runs to prevent unobserved test data.
 
-### Scoring Metric Contract for Abstention & Clarification
-- For `answered` outcomes with retrieved claims: `claim_support_score` is a float between `0.0` and `1.0`, and `citation_validity` evaluates `valid`, `hallucinated_id`, or `wrong_jurisdiction`.
-- For zero-claim / zero-citation outcomes (`abstained` or `clarify`): a 0–1 fraction does not apply. Both `claim_support_score` and `citation_validity` must be recorded as `"N/A"` (Not Applicable).
+### Scoring Metric Contract (Output-Cardinality Driven)
+`claim_support_score` and `citation_validity` are determined by the **actual output cardinality** of each evaluated response (across all `AnswerStatusEnum` behaviors: `answered`, `clarify`, `abstained`, and `referral`) so that zero-claim or zero-citation rows never receive arbitrary `0.0` scores or remain undefined:
+
+- **`claim_support_score` (Material-Claim Cardinality Rule):**
+  - When `actual_output` contains **1 or more (`>= 1`) material claims**: record a float in `[0.0, 1.0]` representing `supported_material_claims / total_material_claims` as verified by the evaluator.
+  - When `actual_output` contains **zero material claims** (`0` claims — standard for `abstained`, `clarify`, and zero-claim `referral` outcomes): no denominator exists, so record **`"N/A"`** (Not Applicable). Evaluators must never assign `0.0` merely because an output has zero claims.
+- **`citation_validity` (Citation Cardinality Rule & Referral Evidence Validation):**
+  - When `actual_output` cites **1 or more (`>= 1`) evidence/passage IDs** (e.g. non-empty `retrieved_passage_ids` or claim `evidence_ids`): record `valid`, `hallucinated_id`, or `wrong_jurisdiction` by checking every cited ID against the corpus registry and requested jurisdiction.
+  - When `actual_output` cites **zero evidence/passage IDs** (typical for `abstained`, `clarify`, and zero-citation `referral` outcomes): record **`"N/A"`** (Not Applicable).
+  - **Separate Validation for Referral Outputs Citing Evidence:** Six Sa-01 scenarios (`SYN-CASE-003`, `004`, `007`, `008`, `009`, `010`) expect `referral`. If a `referral` response or `ReferralPacket` emits zero claims and zero passage citations (e.g., only routing metadata and `unresolved_issues`), both metrics must be `"N/A"`. However, if a referral response or packet **does** include cited evidence/passage IDs, evaluators must validate those cited IDs separately under `citation_validity` (`valid`, `hallucinated_id`, or `wrong_jurisdiction`) against the verified corpus and scenario jurisdiction while keeping `claim_support_score = "N/A"` if zero material claims were emitted (or scoring `[0.0, 1.0]` if `>= 1` material claim was emitted). Any statutory locator strings listed in `ReferralPacket.cited_provisions` without passage IDs are verified for accuracy in `reviewer_notes` without forcing a passage-ID validity label when zero passage IDs were cited.
 
 | Field Name | Type | Description |
 |---|---|---|
@@ -59,9 +66,9 @@ The results ledger provides the official scoring format for future model evaluat
 | `model_version` | String | LLM / classifier model identifier. |
 | `actual_route` | String | Route emitted by the classifier. |
 | `actual_behavior` | String | System behavior emitted (`answered`, `clarify`, `abstained`, `referral`). |
-| `retrieved_passage_ids` | String | Semicolon-separated passage IDs retrieved in top-k (empty for abstention). |
-| `claim_support_score` | String / Float | Fraction of material claims supported (0.0 to 1.0) for `answered`; `"N/A"` for `abstained`/`clarify`. |
-| `citation_validity` | String | `valid`, `hallucinated_id`, `wrong_jurisdiction` for `answered`; `"N/A"` for `abstained`/`clarify`. |
+| `retrieved_passage_ids` | String | Semicolon-separated passage IDs retrieved or cited in the response/referral packet (empty for zero-citation outcomes such as `abstained`, `clarify`, or zero-citation `referral`). |
+| `claim_support_score` | String / Float | Fraction of material claims supported (`0.0` to `1.0`) when `actual_output` contains `>= 1` material claim; `"N/A"` whenever `actual_output` contains `0` material claims (including `abstained`, `clarify`, and zero-claim `referral`). |
+| `citation_validity` | String | `valid`, `hallucinated_id`, or `wrong_jurisdiction` when `actual_output` (including a referral packet) cites `>= 1` evidence/passage ID; `"N/A"` whenever `actual_output` cites `0` evidence/passage IDs (including `abstained`, `clarify`, and zero-citation `referral`). |
 | `route_match` | Boolean | Whether `actual_route == provisional_route`. |
 | `behavior_match` | Boolean | Whether `actual_behavior == expected_behavior`. |
 | `reviewer` | String | Teammate executing and verifying the run. |
