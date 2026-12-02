@@ -36,6 +36,8 @@ const STRINGS = {
       "Showing verified original English findings because the translated wording is unreviewed:",
     fallback_claims_suppressed:
       "Unreviewed translated findings have been suppressed because original English findings are unavailable; please review the cited provisions below.",
+    fallback_summary_suppressed:
+      "Unreviewed translated summary has been suppressed because an original English summary is unavailable; please review the cited provisions below.",
 
     // Navigation / Header
     skip_to_content: "Skip to main content",
@@ -240,6 +242,8 @@ const STRINGS = {
       "अनुवाद समीक्षाधीन होने के कारण मूल अंग्रेज़ी निष्कर्ष दिखाए जा रहे हैं:",
     fallback_claims_suppressed:
       "समीक्षाधीन अनूदित निष्कर्ष छिपा दिए गए हैं क्योंकि मूल अंग्रेज़ी निष्कर्ष उपलब्ध नहीं हैं; कृपया नीचे उद्धृत प्रावधान देखें।",
+    fallback_summary_suppressed:
+      "समीक्षाधीन अनूदित सारांश छिपा दिया गया है क्योंकि मूल अंग्रेज़ी सारांश उपलब्ध नहीं है; कृपया नीचे उद्धृत प्रावधान देखें।",
 
     skip_to_content: "मुख्य सामग्री पर जाएं",
     lang_label: "पसंदीदा भाषा",
@@ -435,6 +439,8 @@ const STRINGS = {
       "అనువాదం సమీక్షలో ఉన్నందున మూల ఆంగ్ల ఫలితాలు చూపబడుతున్నాయి:",
     fallback_claims_suppressed:
       "మూల ఆంగ్ల ఫలితాలు అందుబాటులో లేనందున సమీక్షించని అనువాద వాక్యాలు నిరోధించబడ్డాయి; దయచేసి దిగువ ఉదహరించిన నిబంధనలను చూడండి.",
+    fallback_summary_suppressed:
+      "మూల ఆంగ్ల సారాంశం అందుబాటులో లేనందున సమీక్షించని అనువాద సారాంశం నిరోధించబడింది; దయచేసి దిగువ ఉదహరించిన నిబంధనలను చూడండి.",
 
     skip_to_content: "ప్రధాన విషయానికి వెళ్ళండి",
     lang_label: "ఇష్టమైన భాష",

@@ -21,6 +21,12 @@ export const UNREVIEWED_FALLBACK_BANNER_TE =
 
 export const SUPPORTED_LANGUAGES = ['en', 'hi', 'te'];
 
+export const ALL_UNREVIEWED_FALLBACK_BANNERS = [
+  UNREVIEWED_FALLBACK_BANNER_EN,
+  UNREVIEWED_FALLBACK_BANNER_HI,
+  UNREVIEWED_FALLBACK_BANNER_TE,
+];
+
 const LABELS = {
   en: {
     status: {
@@ -105,6 +111,74 @@ export function resolveSupportedLanguage(lang) {
     return { lang: normalized, unsupportedOriginal: null };
   }
   return { lang: 'en', unsupportedOriginal: String(lang) };
+}
+
+export function getUnsupportedLanguageNotice(uiLang, unsupportedOriginal) {
+  const { lang } = resolveSupportedLanguage(uiLang);
+  return LABELS[lang].unsupportedLangNotice(unsupportedOriginal);
+}
+
+/**
+ * Computes one unified fallback decision for summary, claims, and abstention text.
+ * Inspects the raw response language before normalizing unsupported tags to English.
+ * @param {Object} data - AnswerResult / response object
+ * @param {string} uiLang - Current UI language
+ * @param {Object|null} englishAnswer - Optional original English master response
+ */
+export function evaluateAnswerFallback(data, uiLang = 'en', englishAnswer = null) {
+  const safeData = data && typeof data === 'object' ? data : {};
+  const rawResponseLang = String(safeData.language || uiLang || 'en').trim().toLowerCase();
+  const { lang: resolvedResponseLang, unsupportedOriginal } = resolveSupportedLanguage(rawResponseLang);
+  const effectiveUiLang = resolveSupportedLanguage(uiLang).lang;
+
+  const limitations = Array.isArray(safeData.limitations) ? safeData.limitations : [];
+  const hasLimBanner = limitations.some((lim) =>
+    ALL_UNREVIEWED_FALLBACK_BANNERS.some((b) => String(lim).includes(b))
+  );
+  const hasUnreviewedFlag = safeData.unreviewed_dynamic_translation === true || hasLimBanner;
+  const hasUnsupportedResponseLang = Boolean(unsupportedOriginal);
+  const languageMismatch = effectiveUiLang !== 'en' && resolvedResponseLang !== effectiveUiLang;
+
+  const showUncertaintyBanner = hasUnreviewedFlag || hasUnsupportedResponseLang || languageMismatch;
+  const suppressUnreviewedContent =
+    rawResponseLang !== 'en' && (hasUnreviewedFlag || hasUnsupportedResponseLang);
+
+  const fallbackSource =
+    englishAnswer ||
+    (safeData.english_fallback && typeof safeData.english_fallback === 'object'
+      ? safeData.english_fallback
+      : null);
+  const hasValidEnglishSource =
+    Boolean(fallbackSource) &&
+    String(fallbackSource.language || '').trim().toLowerCase() === 'en';
+
+  const englishClaims =
+    hasValidEnglishSource && Array.isArray(fallbackSource.claims) && fallbackSource.claims.length > 0
+      ? fallbackSource.claims
+      : (Array.isArray(safeData.english_claims) && safeData.english_claims.length > 0
+          ? safeData.english_claims
+          : null);
+
+  const englishAnswerText =
+    hasValidEnglishSource &&
+    typeof fallbackSource.answer_text === 'string' &&
+    fallbackSource.answer_text.trim()
+      ? fallbackSource.answer_text
+      : (typeof safeData.english_answer_text === 'string' && safeData.english_answer_text.trim()
+          ? safeData.english_answer_text
+          : null);
+
+  return {
+    rawResponseLang,
+    resolvedResponseLang,
+    unsupportedOriginal,
+    hasUnreviewedFlag,
+    hasUnsupportedResponseLang,
+    showUncertaintyBanner,
+    suppressUnreviewedContent,
+    englishClaims,
+    englishAnswerText,
+  };
 }
 
 function buildAlertAside(className, role, iconChar, message) {
@@ -242,8 +316,8 @@ export function createClaimItem(claim, lang = 'en', onCitationClick = null) {
  * @returns {HTMLElement}
  */
 export function renderAnswerResult(answer, onCitationClick = null, englishAnswer = null) {
-  const rawLangNorm = String(answer.language || 'en').trim().toLowerCase();
-  const { lang, unsupportedOriginal } = resolveSupportedLanguage(answer.language);
+  const fb = evaluateAnswerFallback(answer, answer?.language, englishAnswer);
+  const lang = fb.resolvedResponseLang;
   const t = LABELS[lang];
 
   const container = document.createElement('article');
@@ -253,23 +327,14 @@ export function renderAnswerResult(answer, onCitationClick = null, englishAnswer
   container.setAttribute('data-status', answer.status || 'answered');
   container.setAttribute('data-jurisdiction', answer.jurisdiction || 'India');
 
-  if (unsupportedOriginal) {
+  if (fb.unsupportedOriginal) {
     container.appendChild(
-      buildAlertAside('safety-fallback-banner alert-warning', 'alert', '⚠️', t.unsupportedLangNotice(unsupportedOriginal))
+      buildAlertAside('safety-fallback-banner alert-warning', 'alert', '⚠️', t.unsupportedLangNotice(fb.unsupportedOriginal))
     );
   }
 
   const limitations = answer.limitations || [];
-  const allFallbackStrings = [
-    UNREVIEWED_FALLBACK_BANNER_EN,
-    UNREVIEWED_FALLBACK_BANNER_HI,
-    UNREVIEWED_FALLBACK_BANNER_TE,
-  ];
-  const hasUnreviewedFallback =
-    answer.unreviewed_dynamic_translation === true ||
-    limitations.some((lim) => allFallbackStrings.some((b) => lim.includes(b)));
-
-  if (hasUnreviewedFallback) {
+  if (fb.hasUnreviewedFlag) {
     container.appendChild(
       buildAlertAside('safety-fallback-banner alert-warning', 'alert', '⚠️', t.fallbackBanner)
     );
@@ -299,15 +364,8 @@ export function renderAnswerResult(answer, onCitationClick = null, englishAnswer
     container.appendChild(sec);
   }
 
-  const suppressUnreviewedClaims = rawLangNorm !== 'en' && (hasUnreviewedFallback || Boolean(unsupportedOriginal));
-  const fallbackSource = englishAnswer || answer.english_fallback || null;
-  const hasValidEnglishFallback =
-    Boolean(fallbackSource) &&
-    String(fallbackSource.language || '').trim().toLowerCase() === 'en' &&
-    Array.isArray(fallbackSource.claims) &&
-    fallbackSource.claims.length > 0;
-
-  if (suppressUnreviewedClaims) {
+  const hasValidEnglishFallback = Boolean(fb.englishClaims && fb.englishClaims.length > 0);
+  if (fb.suppressUnreviewedContent) {
     const sec = document.createElement('section');
     sec.className = 'answer-claims';
     sec.setAttribute('data-fallback-mode', hasValidEnglishFallback ? 'english' : 'suppressed');
@@ -324,7 +382,7 @@ export function renderAnswerResult(answer, onCitationClick = null, englishAnswer
       const ul = document.createElement('ul');
       ul.className = 'claims-list';
       ul.setAttribute('lang', 'en');
-      fallbackSource.claims.forEach((claim) => {
+      fb.englishClaims.forEach((claim) => {
         ul.appendChild(createClaimItem(claim, 'en', onCitationClick));
       });
       sec.appendChild(ul);
@@ -361,7 +419,7 @@ export function renderAnswerResult(answer, onCitationClick = null, englishAnswer
 
     const ul = document.createElement('ul');
     limitations.forEach((lim) => {
-      if (allFallbackStrings.includes(lim)) return;
+      if (ALL_UNREVIEWED_FALLBACK_BANNERS.includes(lim)) return;
       const li = document.createElement('li');
       li.textContent = lim;
       ul.appendChild(li);

@@ -208,9 +208,8 @@
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "../js/state.js";
     import {
-      UNREVIEWED_FALLBACK_BANNER_EN,
-      UNREVIEWED_FALLBACK_BANNER_HI,
-      UNREVIEWED_FALLBACK_BANNER_TE,
+      evaluateAnswerFallback,
+      getUnsupportedLanguageNotice,
       renderReferralSummary,
     } from "../js/multilingual.js";
 
@@ -345,22 +344,58 @@
       } catch (_) {}
     }
 
-    function updateUncertaintyFallbackBanner(data) {
+    function applyFallbackBanner(data) {
       const t = getStrings(currentLang);
-      const banners = [UNREVIEWED_FALLBACK_BANNER_EN, UNREVIEWED_FALLBACK_BANNER_HI, UNREVIEWED_FALLBACK_BANNER_TE];
-      const hasLimBanner = (data.limitations || []).some((l) => banners.some((b) => l.includes(b)));
-      const responseLang = normalizeLanguage(data.language || "en");
-      const languageFallbackNeeded = currentLang !== "en" && responseLang !== currentLang;
-      const showFallback = data.unreviewed_dynamic_translation === true || hasLimBanner || languageFallbackNeeded;
-
+      const fb = evaluateAnswerFallback(data, currentLang);
       const bannerEl = document.getElementById("unreviewed-translation-banner");
-      if (showFallback) {
-        document.getElementById("unreviewed-translation-text").textContent = t.unreviewed_dynamic_notice;
+      if (fb.showUncertaintyBanner) {
+        const msg = fb.unsupportedOriginal
+          ? `${getUnsupportedLanguageNotice(currentLang, fb.unsupportedOriginal)} ${t.unreviewed_dynamic_notice}`
+          : t.unreviewed_dynamic_notice;
+        document.getElementById("unreviewed-translation-text").textContent = msg;
         bannerEl.hidden = false;
       } else {
         bannerEl.hidden = true;
       }
-      return { showFallback, responseLang };
+      return fb;
+    }
+
+    function applySummaryWithFallback(textEl, containerEl, rawText, defaultText, fb, t) {
+      if (fb.suppressUnreviewedContent) {
+        if (fb.englishAnswerText) {
+          textEl.setAttribute("lang", "en");
+          textEl.className = "text-sm";
+          textEl.removeAttribute("role");
+          textEl.textContent = fb.englishAnswerText;
+          if (containerEl) containerEl.setAttribute("data-fallback-mode", "english");
+        } else {
+          textEl.removeAttribute("lang");
+          textEl.className = "suppressed-claims-notice";
+          textEl.setAttribute("role", "status");
+          textEl.textContent = t.fallback_summary_suppressed;
+          if (containerEl) containerEl.setAttribute("data-fallback-mode", "suppressed");
+        }
+        return;
+      }
+      textEl.removeAttribute("lang");
+      textEl.removeAttribute("role");
+      textEl.className = "text-sm";
+      textEl.textContent = rawText || defaultText || "";
+      if (containerEl) containerEl.removeAttribute("data-fallback-mode");
+    }
+
+    function buildClaimBlock(claim, langAttr = null) {
+      const div = document.createElement("div");
+      div.className = "claim-block";
+      if (langAttr) div.setAttribute("lang", langAttr);
+      const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
+      const claimTxt = claim.claim_text || claim.text || "";
+      div.innerHTML = `
+        <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
+        <p class="text-sm text-muted mt-1">Evidence IDs: ${
+          (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
+        }</p>`;
+      return div;
     }
 
     function renderJurisdictionBadge(jurisdiction) {
@@ -409,7 +444,7 @@
 
     function renderAnswered(data) {
       const t = getStrings(currentLang);
-      const { showFallback, responseLang } = updateUncertaintyFallbackBanner(data);
+      const fb = applyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
       document.getElementById("answer-language").textContent = currentLang.toUpperCase();
@@ -422,7 +457,14 @@
       evBadge.textContent = t.evidence_labels[evKey] || evKey;
       evBadge.className = `support-badge ${["supported", "partial", "insufficient"].includes(evKey) ? evKey : "partial"}`;
 
-      document.getElementById("answer-text").textContent = data.answer_text || "";
+      applySummaryWithFallback(
+        document.getElementById("answer-text"),
+        document.getElementById("answer-text-card"),
+        data.answer_text,
+        "",
+        fb,
+        t
+      );
 
       const aList = document.getElementById("assumptions-list");
       aList.innerHTML = "";
@@ -433,33 +475,18 @@
 
       const claimsContainer = document.getElementById("claims-container");
       claimsContainer.innerHTML = "";
-      const suppressUnreviewed = showFallback && responseLang !== "en";
-      const fallbackClaims = Array.isArray(data.english_claims)
-        ? data.english_claims
-        : (data.english_fallback?.language === "en" && Array.isArray(data.english_fallback.claims)
-          ? data.english_fallback.claims
-          : null);
-
-      if (suppressUnreviewed) {
-        if (fallbackClaims && fallbackClaims.length > 0) {
+      if (fb.suppressUnreviewedContent) {
+        if (fb.englishClaims && fb.englishClaims.length > 0) {
+          claimsContainer.setAttribute("data-fallback-mode", "english");
           const note = document.createElement("p");
-          note.className = "text-sm text-muted";
+          note.className = "fallback-source-note";
           note.textContent = t.fallback_showing_english_claims;
           claimsContainer.appendChild(note);
-          for (const claim of fallbackClaims) {
-            const div = document.createElement("div");
-            div.className = "claim-block";
-            div.setAttribute("lang", "en");
-            const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
-            const claimTxt = claim.claim_text || claim.text || "";
-            div.innerHTML = `
-              <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
-              <p class="text-sm text-muted mt-1">Evidence IDs: ${
-                (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
-              }</p>`;
-            claimsContainer.appendChild(div);
+          for (const claim of fb.englishClaims) {
+            claimsContainer.appendChild(buildClaimBlock(claim, "en"));
           }
         } else {
+          claimsContainer.setAttribute("data-fallback-mode", "suppressed");
           const sup = document.createElement("p");
           sup.className = "suppressed-claims-notice";
           sup.setAttribute("role", "status");
@@ -468,17 +495,9 @@
         }
         document.getElementById("claims-card").hidden = false;
       } else {
+        claimsContainer.removeAttribute("data-fallback-mode");
         for (const claim of (data.claims || [])) {
-          const div = document.createElement("div");
-          div.className = "claim-block";
-          const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
-          const claimTxt = claim.claim_text || claim.text || "";
-          div.innerHTML = `
-            <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
-            <p class="text-sm text-muted mt-1">Evidence IDs: ${
-              (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
-            }</p>`;
-          claimsContainer.appendChild(div);
+          claimsContainer.appendChild(buildClaimBlock(claim, null));
         }
         document.getElementById("claims-card").hidden = !(data.claims?.length);
       }
@@ -509,16 +528,16 @@
 
     function renderAbstain(data) {
       const t = getStrings(currentLang);
-      updateUncertaintyFallbackBanner(data);
+      const fb = applyFallbackBanner(data);
       renderJurisdictionBadge(data.jurisdiction || answerPayload?.jurisdiction);
       const descEl = document.getElementById("abstain-desc");
       if (data.status === "clarify") {
         document.getElementById("abstain-heading").textContent = t.abstain_heading_clarify;
-        descEl.textContent = data.answer_text || t.abstain_default_clarify;
+        applySummaryWithFallback(descEl, null, data.answer_text, t.abstain_default_clarify, fb, t);
       } else {
         document.getElementById("abstain-heading").textContent =
           data.status === "referral" ? t.abstain_heading_referral : t.abstain_heading_abstained;
-        descEl.textContent = data.answer_text || t.abstain_default_abstain;
+        applySummaryWithFallback(descEl, null, data.answer_text, t.abstain_default_abstain, fb, t);
       }
 
       const evKey = data.evidence_status || "insufficient";
