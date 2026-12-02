@@ -387,3 +387,37 @@ def test_fts5_adapter_cross_jurisdiction_constraint_and_multi_locator_abstain(db
     multi_res = adapter.generate_answer(multi_loc_req, require_approved_evidence=False)
     assert multi_res.status == AnswerStatusEnum.ABSTAINED
     assert len(multi_res.claims) == 0
+
+
+def test_fts5_adapter_hindi_fallback_and_non_latin_query_limits(db_conn: sqlite3.Connection):
+    """
+    Issue #34 Adapter Regressions:
+    - Hindi-only query abstains with supported query-language explanation instead of missing-evidence wording.
+    - Mixed-query abstention requested in Hindi still returns language='en' + fallback disclosure.
+    """
+    adapter = SQLiteFTS5QueryAdapter(db_conn)
+
+    hindi_only_en = AnswerRequest(
+        query="क्या पारंपरिक ज्ञान पेटेंट योग्य है?",
+        jurisdiction=JurisdictionEnum.INDIA,
+        language=LanguageEnum.EN,
+    )
+    res_en = adapter.generate_answer(hindi_only_en, require_approved_evidence=True)
+    assert res_en.status == AnswerStatusEnum.ABSTAINED
+    assert res_en.language == LanguageEnum.EN
+    assert res_en.requested_language == LanguageEnum.EN
+    assert res_en.language_fallback is False
+    assert "latin-script" in res_en.answer_text.lower()
+    assert "no reviewed, non-synthetic approved evidence is available" not in res_en.answer_text.lower()
+
+    mixed_hi = AnswerRequest(
+        query="Is drone navigation patentable under Section 3(p)?",
+        jurisdiction=JurisdictionEnum.INDIA,
+        language=LanguageEnum.HI,
+    )
+    res_hi = adapter.generate_answer(mixed_hi, require_approved_evidence=False)
+    assert res_hi.status == AnswerStatusEnum.ABSTAINED
+    assert res_hi.language == LanguageEnum.EN
+    assert res_hi.requested_language == LanguageEnum.HI
+    assert res_hi.language_fallback is True
+    assert any("fallback" in lim.lower() for lim in res_hi.limitations)

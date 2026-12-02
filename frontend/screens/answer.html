@@ -104,6 +104,7 @@
           It does not constitute legal advice, regulatory confirmation, or any representation
           about actual legal status.
         </div>
+        <div id="answer-lang-fallback-banner" class="disclaimer-box mt-2" role="alert" hidden></div>
       </div>
 
       <!-- Answer text -->
@@ -159,6 +160,7 @@
       <div class="card abstain-card">
         <div class="abstain-icon" aria-hidden="true">⚠️</div>
         <h2 id="abstain-heading" class="card-title">Safe abstention</h2>
+        <div id="abstain-lang-fallback-banner" class="disclaimer-box mt-1" role="alert" hidden></div>
         <p class="card-subtitle" id="abstain-desc">
           The system did not find sufficient approved evidence to answer this query.
         </p>
@@ -203,6 +205,12 @@
 
   <script type="module">
     import { answer, getPassageDetail, isMockMode } from "../js/api.js";
+    import {
+      isEnglishFallbackResponse,
+      getAnswerContentLang,
+      formatAnswerLanguageLabel,
+      buildAnswerFallbackBanner,
+    } from "../js/answer-fallback.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { createEvidenceCard } from "../js/multilingual.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
@@ -318,8 +326,21 @@
     function renderAnswered(data, resolvedEvidence = null) {
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
-      document.getElementById("answer-language").textContent = (data.language || "en").toUpperCase();
-      document.getElementById("language-label").textContent = (data.language || "en").toUpperCase();
+      const enFallback = isEnglishFallbackResponse(data, _activeLang);
+      const contentLang = enFallback ? "en" : getAnswerContentLang(data, _activeLang);
+      const langLabel = enFallback ? formatAnswerLanguageLabel(data, _activeLang) : contentLang.toUpperCase();
+      document.getElementById("answer-language").textContent = langLabel;
+      document.getElementById("language-label").textContent = langLabel;
+
+      const fbBanner = document.getElementById("answer-lang-fallback-banner");
+      if (fbBanner) {
+        if (enFallback) {
+          fbBanner.textContent = buildAnswerFallbackBanner(data, _activeLang);
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+        }
+      }
 
       // Class badge: prefer AnswerResult.provisional_class, else forwarded ClassificationResult.provisional_route
       const resolvedRoute = data.provisional_class || ctx?.classifyResult?.provisional_route || null;
@@ -332,11 +353,16 @@
       evBadge.textContent = evInfo.text;
       evBadge.className = `support-badge ${evInfo.cls}`;
 
-      // Answer text
-      document.getElementById("answer-text").textContent = data.answer_text || "";
+      // Answer text (tag fallback content explicitly as English rather than requested language)
+      const answerTextEl = document.getElementById("answer-text");
+      answerTextEl.textContent = data.answer_text || "";
+      answerTextEl.setAttribute("lang", contentLang);
+      document.getElementById("claims-container").setAttribute("lang", contentLang);
+      document.getElementById("limitations-list").setAttribute("lang", contentLang);
 
       // Assumptions
       const aList = document.getElementById("assumptions-list");
+      aList.setAttribute("lang", contentLang);
       aList.innerHTML = "";
       for (const a of (data.assumptions || [])) {
         const li = document.createElement("li"); li.textContent = a; aList.appendChild(li);
@@ -359,7 +385,7 @@
 
         const evRow = document.createElement("div");
         evRow.className = "text-sm text-muted mt-1";
-        const isHiLang = (data.language || "en") === "hi";
+        const isHiLang = contentLang === "hi";
         evRow.textContent = isHiLang ? "साक्ष्य ID: " : "Evidence IDs: ";
         for (const eid of (claim.evidence_ids || [])) {
           const btn = document.createElement("button");
@@ -379,12 +405,12 @@
               } catch (_) {}
             }
             if (matched) {
-              openSourceDrawer(matched, data.language || "en", trigger);
+              openSourceDrawer(matched, contentLang, trigger);
             } else {
               openUnavailableSourceDrawer(
                 eid,
                 `Citation '${eid}' is unavailable or does not belong to the active '${data.jurisdiction}' jurisdiction.`,
-                data.language || "en",
+                contentLang,
                 trigger
               );
             }
@@ -408,7 +434,7 @@
         const evWrap = document.createElement("div");
         evWrap.className = "evidence-wrap mt-2";
         for (const ep of evidenceList) {
-          evWrap.appendChild(createEvidenceCard(normalizeEvidenceForCard(ep, data.language || "en"), data.language || "en"));
+          evWrap.appendChild(createEvidenceCard(normalizeEvidenceForCard(ep, contentLang), contentLang));
         }
         citedList.parentElement.appendChild(evWrap);
       }
@@ -445,6 +471,21 @@
 
     function renderAbstain(data) {
       renderJurisdictionBadge(data.jurisdiction || answerPayload?.jurisdiction);
+      const enFallback = isEnglishFallbackResponse(data, _activeLang);
+      const contentLang = enFallback ? "en" : getAnswerContentLang(data, _activeLang);
+      const langLabel = enFallback ? formatAnswerLanguageLabel(data, _activeLang) : contentLang.toUpperCase();
+      document.getElementById("language-label").textContent = langLabel;
+
+      const fbBanner = document.getElementById("abstain-lang-fallback-banner");
+      if (fbBanner) {
+        if (enFallback) {
+          fbBanner.textContent = buildAnswerFallbackBanner(data, _activeLang);
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+        }
+      }
+
       const descEl = document.getElementById("abstain-desc");
       if (data.status === "clarify") {
         document.getElementById("abstain-heading").textContent = "Clarification Required";
@@ -457,6 +498,7 @@
           "The authoritative corpus does not contain sufficient approved evidence for this query. " +
           "To prevent misleading guidance, the assistant safely abstains.";
       }
+      descEl.setAttribute("lang", contentLang);
 
       const evInfo = EVIDENCE_LABELS[data.evidence_status] || { text: data.evidence_status || "Insufficient", cls: "insufficient" };
       const evBadge = document.getElementById("abstain-evidence-badge");
@@ -464,6 +506,7 @@
       evBadge.className = `support-badge ${evInfo.cls}`;
 
       const limList = document.getElementById("abstain-limitations");
+      limList.setAttribute("lang", contentLang);
       limList.innerHTML = "";
       const items = [
         ...(data.limitations || []),
