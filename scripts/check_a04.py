@@ -1,0 +1,185 @@
+"""
+scripts/check_a04.py — A-04 real API wiring & end-to-end interface check
+"""
+import re
+import subprocess
+import sys
+
+errors = []
+
+# 1. api.js defaults to live API (MOCK_MODE = false) with ?mock=1 opt-in & H-02 lookupProvision
+api_js = open("frontend/js/api.js", encoding="utf-8").read()
+if not re.search(r"^\s*const MOCK_MODE\s*=\s*false", api_js, re.MULTILINE):
+    errors.append("FAIL: api.js must default to MOCK_MODE = false for A-04")
+for token in ["lookupProvision", "/api/v1/provisions/lookup", "international_overview", 'params.get("mock")']:
+    if token not in api_js:
+        errors.append(f"FAIL: api.js missing {token}")
+
+# 2. All 5 screens sync mode banner dynamically
+for screen in ["home.html", "intake.html", "answer.html", "sources.html", "referral.html"]:
+    c = open(f"frontend/screens/{screen}", encoding="utf-8").read()
+    if "syncModeBanner(" not in c:
+        errors.append(f"FAIL: {screen} missing syncModeBanner() call")
+
+# 3. home.html probes healthCheck() before claiming Connected
+home_html = open("frontend/screens/home.html", encoding="utf-8").read()
+for token in ["healthCheck", "Checking backend", "Connected", "status-health", "status-db", "isMockMode"]:
+    if token not in home_html:
+        errors.append(f"FAIL: home.html missing {token}")
+
+# 4. sources.html wires lookupProvision + extractProvisionLookupPassage -> openSourceDrawer + race guard
+src_html = open("frontend/screens/sources.html", encoding="utf-8").read()
+for token in [
+    "lookupProvision",
+    "extractProvisionLookupPassage",
+    "openSourceDrawer(matched",
+    "btn-provision-lookup",
+    "_lookupSeq",
+    "currentJur !== targetJur",
+    "matchedJur !== targetJur",
+]:
+    if token not in src_html:
+        errors.append(f"FAIL: sources.html missing {token}")
+
+# 5. answer.html has English fallback labeling (answered + abstain/clarify/referral) & International referral guard
+ans_html = open("frontend/screens/answer.html", encoding="utf-8").read()
+for token in [
+    "isEnglishFallbackForHindi",
+    "answer-lang-fallback-banner",
+    "abstain-lang-fallback-banner",
+    "HI (English fallback)",
+    'setAttribute("lang", enFallback ? "en"',
+    "intlLiveGated",
+]:
+    if token not in ans_html:
+        errors.append(f"FAIL: answer.html missing {token}")
+
+# 5b. Check referral.html International practitioner scoping & Su-03 normalization
+ref_html = open("frontend/screens/referral.html", encoding="utf-8").read()
+for token in ["ref-practitioners-intl", "normalizePacket"]:
+    if token not in ref_html:
+        errors.append(f"FAIL: referral.html missing {token}")
+
+# 6. End-to-end live-API fetch, H-02 lookup extraction, & International referral guard check in Node
+node_script = """
+const calls = [];
+globalThis.fetch = async (url, opts = {}) => {
+  calls.push({ url, method: opts.method || 'GET', body: opts.body ? JSON.parse(opts.body) : null });
+  return {
+    ok: true,
+    json: async () => ({ status: 'ok', items: [], total: 0, claims: [], evidence: [], citations: [], limitations: ['x'] }),
+  };
+};
+const api = await import('./frontend/js/api.js');
+const { extractProvisionLookupPassage } = await import('./frontend/js/source-filter.js');
+const { isApprovedPublicEvidence } = await import('./frontend/js/source-drawer.js');
+
+if (api.isMockMode() !== false) throw new Error('Expected isMockMode() === false by default');
+
+await api.healthCheck();
+await api.classify({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'India', language: 'en' });
+await api.answer({ query: 'Test query for India', jurisdiction: 'India', language: 'en' });
+await api.getSources({ limit: 10 });
+await api.getSourceDetail('REAL-001');
+await api.getPassages({ source_id: 'REAL-001' });
+await api.getPassageDetail('PASS-002');
+await api.lookupProvision('International', 'WIPO');
+await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'India', language: 'en' });
+
+// Verify International referral is guarded in live mode (throws without calling fetch)
+let intlBlocked = false;
+const callsBeforeIntl = calls.length;
+try {
+  await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'International', language: 'en' });
+} catch (err) {
+  intlBlocked = /International referral export is gated/.test(err.message);
+}
+if (!intlBlocked || calls.length !== callsBeforeIntl) {
+  throw new Error('Expected International referral export to be gated without calling fetch');
+}
+
+// Verify H-02 provision lookup extraction returns evidence[0] so drawer opens
+const h02Response = {
+  status: 'answered',
+  evidence: [{
+    passage_id: 'PASS-002',
+    source_id: 'REAL-001',
+    jurisdiction: 'India',
+    source_title: 'The Patents Act, 1970',
+    source_url: 'https://ipindia.gov.in/example',
+    locator: 'Section 3(p)',
+    text: 'Approved paraphrase',
+    review_status: 'approved',
+    corpus_version: 'h02-abc',
+  }],
+};
+const extracted = extractProvisionLookupPassage(h02Response);
+if (!extracted || extracted.passage_id !== 'PASS-002') {
+  throw new Error('Expected PASS-002 from H-02 evidence[0], got ' + JSON.stringify(extracted));
+}
+if (extractProvisionLookupPassage({ status: 'abstained', evidence: [] }) !== null) {
+  throw new Error('Expected null for abstained H-02 lookup');
+}
+
+const expected = [
+  ['GET', 'http://127.0.0.1:8000/api/v1/health'],
+  ['POST', 'http://127.0.0.1:8000/api/v1/classify'],
+  ['POST', 'http://127.0.0.1:8000/api/v1/answer'],
+  ['GET', 'http://127.0.0.1:8000/api/v1/sources?limit=10'],
+  ['GET', 'http://127.0.0.1:8000/api/v1/sources/REAL-001'],
+  ['GET', 'http://127.0.0.1:8000/api/v1/passages?source_id=REAL-001'],
+  ['GET', 'http://127.0.0.1:8000/api/v1/passages/PASS-002'],
+  ['POST', 'http://127.0.0.1:8000/api/v1/provisions/lookup'],
+  ['POST', 'http://127.0.0.1:8000/api/v1/referral/export'],
+];
+if (calls.length !== expected.length) throw new Error('Call count mismatch: ' + calls.length);
+for (let i = 0; i < expected.length; i++) {
+  if (calls[i].method !== expected[i][0] || calls[i].url !== expected[i][1]) {
+    throw new Error('Mismatch at ' + i + ': ' + JSON.stringify(calls[i]) + ' vs ' + JSON.stringify(expected[i]));
+  }
+}
+if (calls[7].body.jurisdiction !== 'international_overview') {
+  throw new Error('Expected international_overview mapping, got ' + calls[7].body.jurisdiction);
+}
+
+// Verify SourceRecord vs synthetic fixture gating in isApprovedPublicEvidence
+if (isApprovedPublicEvidence({ source_id: 'REAL-001', verification_status: 'reviewed_t02_pending_activation', is_synthetic: false }) !== true) {
+  throw new Error('Expected activated SourceRecord REAL-001 to pass isApprovedPublicEvidence');
+}
+if (isApprovedPublicEvidence({ source_id: 'MOCK-SRC-001', verification_status: 'synthetic-fixture', is_synthetic: true }) !== false) {
+  throw new Error('Expected synthetic fixture MOCK-SRC-001 to fail isApprovedPublicEvidence');
+}
+
+// Regression: ?mock=1 and ?mock=0 must be honored even when sessionStorage is unavailable or throws
+globalThis.window = { location: { search: '?mock=1' } };
+delete globalThis.sessionStorage;
+if (api.isMockMode() !== true) {
+  throw new Error('Expected ?mock=1 to return true when sessionStorage is undefined');
+}
+globalThis.sessionStorage = {
+  getItem() { throw new Error('SecurityError'); },
+  setItem() { throw new Error('SecurityError'); },
+  removeItem() { throw new Error('SecurityError'); },
+};
+if (api.isMockMode() !== true) {
+  throw new Error('Expected ?mock=1 to return true when sessionStorage.setItem throws');
+}
+globalThis.window = { location: { search: '?mock=0' } };
+if (api.isMockMode() !== false) {
+  throw new Error('Expected ?mock=0 to return false when sessionStorage.removeItem throws');
+}
+delete globalThis.window;
+delete globalThis.sessionStorage;
+
+console.log('End-to-end live API + H-02 drawer extraction + Intl referral guard + SourceRecord gate + mock query storage fallback: PASS');
+"""
+res = subprocess.run(["node", "--input-type=module", "-e", node_script], capture_output=True, text=True)
+if res.returncode != 0:
+    errors.append(f"FAIL: Node live API check failed: {res.stderr.strip() or res.stdout.strip()}")
+else:
+    print(res.stdout.strip())
+
+print(f"A-04 checks run. Errors: {len(errors)}")
+for e in errors:
+    print(e)
+sys.exit(1 if errors else 0)

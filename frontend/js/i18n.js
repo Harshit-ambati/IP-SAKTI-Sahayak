@@ -124,6 +124,21 @@ export async function applyLanguageChange(lang, onChange = null) {
   return { lang: next, dict };
 }
 
+export function syncModeBanner(mockActive, lang = getSavedLanguage()) {
+  const banner = document.querySelector(".synthetic-banner");
+  if (!banner) return;
+  const isHi = lang === "hi";
+  if (mockActive) {
+    banner.textContent = isHi
+      ? "⚠ फ़िक्स्चर मोड (?mock=1) — सिंथेटिक नमूना डेटा — कोई वास्तविक खोज या कानूनी सामग्री नहीं।"
+      : "⚠ FIXTURE MODE (?mock=1) — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.";
+  } else {
+    banner.textContent = isHi
+      ? "ℹ लाइव API मोड — केवल सूचनात्मक मार्गदर्शन, कानूनी सलाह नहीं।"
+      : "ℹ LIVE API MODE — Informational guidance only, not legal advice.";
+  }
+}
+
 /**
  * Wire up a <select id="lang-select"> element to switch EN/HI dynamically.
  */

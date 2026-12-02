@@ -371,7 +371,9 @@
   <script type="module">
     import { classify, isMockMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
-    import { getSavedLanguage, loadStrings, applyI18n, applyLanguageChange, bindLanguageSelector } from "../js/i18n.js";
+    import { getSavedLanguage, loadStrings, applyI18n, applyLanguageChange, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
+
+    syncModeBanner(isMockMode());
 
     const initLang = getSavedLanguage();
     const initDict = await loadStrings(initLang);
@@ -379,6 +381,7 @@
     const langRadio = document.querySelector(`input[name="language"][value="${initLang}"]`);
     if (langRadio) langRadio.checked = true;
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
+      syncModeBanner(isMockMode(), nextLang);
       const r = document.querySelector(`input[name="language"][value="${nextLang}"]`);
       if (r) r.checked = true;
     });
@@ -386,6 +389,7 @@
       r.addEventListener("change", async function () {
         if (this.value === "en" || this.value === "hi") {
           await applyLanguageChange(this.value, (next) => {
+            syncModeBanner(isMockMode(), next);
             const sel = document.getElementById("lang-select");
             if (sel) sel.value = next;
           });
@@ -418,7 +422,12 @@
 
     function showApiError(heading, body) {
       document.getElementById("api-error-heading").textContent = heading;
-      document.getElementById("api-error-body").textContent = body;
+      const hint = !isMockMode()
+        ? (getSavedLanguage() === "hi"
+            ? " (सुनिश्चित करें कि uvicorn बैकएंड चल रहा है, या फ़िक्स्चर मोड के लिए ?mock=1 जोड़ें।)"
+            : " (Ensure the uvicorn backend is running, or append ?mock=1 for fixture mode.)")
+        : "";
+      document.getElementById("api-error-body").textContent = `${body}${hint}`;
       showSection("api-error-state");
     }
 
