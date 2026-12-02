@@ -126,6 +126,7 @@
     let _sources = [];
     let _passages = [];
     let _lang = getSavedLanguage();
+    let _lookupSeq = 0;
 
     function escHtml(str) {
       return String(str ?? "")
@@ -302,9 +303,17 @@
       }
     }
 
-    document.getElementById("jur-filter").addEventListener("change", renderAll);
+    document.getElementById("jur-filter").addEventListener("change", () => {
+      _lookupSeq++;
+      document.getElementById("provision-lookup-result").textContent = "";
+      renderAll();
+    });
     document.getElementById("topic-filter").addEventListener("change", renderAll);
-    document.getElementById("source-search").addEventListener("input", renderAll);
+    document.getElementById("source-search").addEventListener("input", () => {
+      _lookupSeq++;
+      document.getElementById("provision-lookup-result").textContent = "";
+      renderAll();
+    });
     document.getElementById("btn-provision-lookup").addEventListener("click", async (e) => {
       const trigger = e.currentTarget;
       const statusEl = document.getElementById("provision-lookup-result");
@@ -317,11 +326,19 @@
           : "Enter a passage ID or exact phrase in the Search box first.";
         return;
       }
+      const seq = ++_lookupSeq;
       statusEl.textContent = _lang === "hi" ? "खोजा जा रहा है…" : "Looking up approved provision…";
       try {
         const res = await lookupProvision(targetJur, phrase);
+        // Discard stale response if jurisdiction/search changed or a newer lookup started
+        const currentJur = document.getElementById("jur-filter").value === "International" ? "International" : "India";
+        const currentPhrase = (document.getElementById("source-search").value || "").trim();
+        if (seq !== _lookupSeq || currentJur !== targetJur || currentPhrase !== phrase) return;
+
         const matched = extractProvisionLookupPassage(res);
         if (matched) {
+          const matchedJur = /^india$/i.test(String(matched.jurisdiction || "")) ? "India" : "International";
+          if (matchedJur !== targetJur) return;
           statusEl.textContent = `${matched.passage_id}: ${matched.locator || ""}`;
           openSourceDrawer(matched, _lang, trigger);
         } else {
@@ -331,11 +348,14 @@
           statusEl.textContent = fallbackMsg;
         }
       } catch (err) {
+        if (seq !== _lookupSeq) return;
         statusEl.textContent = `Lookup error: ${err.message}`;
       }
     });
 
     document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      _lookupSeq++;
+      document.getElementById("provision-lookup-result").textContent = "";
       document.getElementById("jur-filter").value = "ALL";
       document.getElementById("topic-filter").value = "ALL";
       document.getElementById("source-search").value = "";

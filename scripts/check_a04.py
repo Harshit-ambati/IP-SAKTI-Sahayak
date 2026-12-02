@@ -27,15 +27,30 @@ for token in ["healthCheck", "Checking backend", "Connected", "status-health", "
     if token not in home_html:
         errors.append(f"FAIL: home.html missing {token}")
 
-# 4. sources.html wires lookupProvision + extractProvisionLookupPassage -> openSourceDrawer
+# 4. sources.html wires lookupProvision + extractProvisionLookupPassage -> openSourceDrawer + race guard
 src_html = open("frontend/screens/sources.html", encoding="utf-8").read()
-for token in ["lookupProvision", "extractProvisionLookupPassage", "openSourceDrawer(matched", "btn-provision-lookup"]:
+for token in [
+    "lookupProvision",
+    "extractProvisionLookupPassage",
+    "openSourceDrawer(matched",
+    "btn-provision-lookup",
+    "_lookupSeq",
+    "currentJur !== targetJur",
+    "matchedJur !== targetJur",
+]:
     if token not in src_html:
         errors.append(f"FAIL: sources.html missing {token}")
 
-# 5. answer.html has English fallback labeling for Hindi & International referral guard
+# 5. answer.html has English fallback labeling (answered + abstain/clarify/referral) & International referral guard
 ans_html = open("frontend/screens/answer.html", encoding="utf-8").read()
-for token in ["isEnglishFallbackForHindi", "answer-lang-fallback-banner", "HI (English fallback)", "intlLiveGated"]:
+for token in [
+    "isEnglishFallbackForHindi",
+    "answer-lang-fallback-banner",
+    "abstain-lang-fallback-banner",
+    "HI (English fallback)",
+    'setAttribute("lang", enFallback ? "en"',
+    "intlLiveGated",
+]:
     if token not in ans_html:
         errors.append(f"FAIL: answer.html missing {token}")
 
