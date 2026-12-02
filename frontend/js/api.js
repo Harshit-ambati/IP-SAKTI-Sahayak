@@ -138,7 +138,13 @@ export async function getSources(params = {}) {
  * @returns {Promise<SourceRecord>}
  */
 export async function getSourceDetail(sourceId) {
-  if (MOCK_MODE) return fetchMock("source-detail.json");
+  if (MOCK_MODE) {
+    const list = await fetchMock("source-list.json");
+    const matched = (list.items || []).find((s) => s.source_id === sourceId);
+    if (matched) return matched;
+    const fallback = await fetchMock("source-detail.json");
+    return fallback?.source_id === sourceId ? fallback : null;
+  }
   return fetchReal("GET", `/api/v1/sources/${encodeURIComponent(sourceId)}`, null);
 }
 
