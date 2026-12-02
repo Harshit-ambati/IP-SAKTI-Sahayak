@@ -4,7 +4,8 @@ Benchmark Scenario, User Guide Outline & Alpha Gate Validation Suite for Task Sa
 
 Verifies:
 1. Exact row and column schemas for canonical_scenarios.csv (15 cols, 60 rows)
-   and results_template.csv (16 cols, 0 rows - unpopulated template schema).
+   and results_template.csv (17 cols, 0 rows - unpopulated template schema separating
+   retrieved_passage_ids for Recall@k from cited_passage_ids for citation_validity).
 2. Unique case IDs ('SYN-CASE-001'..'SYN-CASE-060'), zero duplicate prompts,
    zero duplicate facts_present profiles, and complete field values.
 3. Exact split & category stratification:
@@ -113,9 +114,12 @@ def main():
     # 1. Schema and row count checks
     print("[1/7] Checking CSV schemas and unpopulated template contract...")
     _, scen_rows = check_csv(SCENARIOS_PATH, 15, 60)
-    _, _ = check_csv(RESULTS_TEMPLATE_PATH, 16, 0)
+    res_header, _ = check_csv(RESULTS_TEMPLATE_PATH, 17, 0)
+    assert "retrieved_passage_ids" in res_header and "cited_passage_ids" in res_header, (
+        "results_template.csv must separate retrieved_passage_ids and cited_passage_ids"
+    )
     print("      canonical_scenarios.csv: 15 cols, 60 rows (OK)")
-    print("      results_template.csv:    16 cols, 0 data rows (unpopulated template schema; OK)")
+    print("      results_template.csv:    17 cols (retrieved vs cited separated), 0 data rows (OK)")
 
     # 2. Case IDs, duplicates, completeness, enums, and stratification
     print("\n[2/7] Checking IDs, duplicates, label completeness, and stratification...")
@@ -201,6 +205,10 @@ def main():
                     assert cid == "SYN-CASE-044" and len(pids) > 1, (
                         f"{cid} cites omitted passage '{pid}' outside historical supersession check"
                     )
+        if cid == "SYN-CASE-043":
+            assert "historical" in norm_prompt and "2019" in norm_prompt and "pre-2025" in norm_prompt, (
+                "SYN-CASE-043 must remain explicitly framed as a historical 2019 pre-2025 ABS query"
+            )
 
     assert split_counts == {"development": 30, "holdout": 30}, f"Unexpected split counts: {split_counts}"
     assert category_split_counts == {

@@ -85,5 +85,5 @@
    - Standard Tab/Shift+Tab flow, `Escape` dismissal with focus restoration on citation modals, `aria-live="polite"` status updates vs. `aria-live="assertive"` validation/abstention alerts, and mobile touch target (`>= 44x44px`) / bottom-sheet usage.
 8.2. **Common Issues & Diagnostic Steps**
    - Validation error summary on Intake (`form-error-summary`): resolving missing required fields or contradictory answers.
-   - Backend unreachable / CORS errors when switching `MOCK_MODE = false`: verifying `127.0.0.1:8000/api/v1/health`, `python backend/app/db/init_db.py`, and allowed frontend origin ports (`3000` or `5173`).
+   - Backend unreachable / CORS errors when switching `MOCK_MODE = false` (planned in `A-04`; `A-02` runs in `MOCK_MODE = true` against fixture data): verifying `127.0.0.1:8000/api/v1/health`, `python backend/app/db/init_db.py`, and allowed frontend origin ports (`3000` or `5173`).
    - Empty or partial evidence banner: checking whether corpus passages are still unactivated or whether the query falls under `International` overview scope.
