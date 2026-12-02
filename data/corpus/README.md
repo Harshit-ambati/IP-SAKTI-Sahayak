@@ -31,3 +31,12 @@ These are **real-source data**, not synthetic questions. The CSV holds paraphras
    - Addressed peer review revisions on FSSAI locators (Reg 3(4) vitamins/minerals/amino acids ban, Reg 13(a) logo), WIPO Articles 5/6, checksum status (`pending_w8_file_ingestion`), and classical routing fallback to Route 7.
 
 *Activation Gate:* Submitted for Harshit's technical review and validation before activation into the production RAG index.
+
+For benchmark evaluation, see the [benchmark protocol](../benchmark/README.md).
+
+## H-02 source corrections
+
+On 1 December 2026, the India Code PDF timed out and the original FSSAI file returned HTTP 404 in the direct verification. The corpus now points to official PDFs that opened during the check. The source IDs and provision locators are unchanged. The T-01 and T-02 audit notes record the earlier review.
+
+- `REAL-001` uses IP India's consolidated Patents Act, incorporating amendments through 1 August 2024. Section 3(p) appears on PDF page 10. [Official PDF](https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf#page=10)
+- `REAL-003` uses the Gazette PDF linked from FSSAI's regulations register, notification `CG-DL-E-07052022-235642`. The provisions cited by `PASS-003` and `PASS-004` appear on PDF pages 15–17. The `PASS-004` paraphrase now says Regulation 13(a) requires the Schedule E logo on the front of the pack. [Official PDF](https://stg-old.fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf#page=15)

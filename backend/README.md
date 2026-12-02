@@ -213,6 +213,31 @@ Allows frontend cards and citation popups to resolve exact source documents and 
 ### 4.5 Referral Packet Export: `POST /api/v1/referral/export`
 Generates a user-controlled referral packet containing intake facts, statutory provisions, and unresolved issues for export to a professional attorney or Ayush practitioner. No automated third-party messages are transmitted.
 
+### 4.6 H-02 local provision lookup
+
+From the repository root, stage the corpus in a fresh temporary database and run:
+
+```powershell
+$env:IPSAKTI_DB_PATH = Join-Path ([IO.Path]::GetTempPath()) ("sahayak-h02-" + [guid]::NewGuid() + ".db")
+python -B -m backend.app.db.init_db
+python -B -m backend.app.provision_lookup --db $env:IPSAKTI_DB_PATH --jurisdiction India PASS-002
+```
+
+The lookup uses the backend's existing SQLite FTS5 index, with one indexed row per passage. It accepts a passage ID, a provision locator, or a literal phrase in an indexed title, locator or paraphrase. Choose `India` or `international_overview`. It opens the database read-only and returns an H-01 answer object. A single eligible match returns the reviewed paraphrase, passage ID, official URL and locator. Multiple matches ask for a passage ID. No matches return `abstained` with empty claims and evidence. Use a precise provision lookup rather than a product eligibility question.
+
+Both the source and passage must be active and real, and the passage must have explicit `approved` status. A fresh database abstains until the operator applies the H-02 batch. Use the same database for activation and the backend:
+
+```powershell
+python -B -m backend.app.db.activate_h02 --db $env:IPSAKTI_DB_PATH
+python -B -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Send `POST /api/v1/provisions/lookup` with JSON `{"jurisdiction":"India","phrase":"traditional knowledge"}`. The response cites `PASS-002`, which can be opened through `GET /api/v1/passages/PASS-002` and its parent `GET /api/v1/sources/REAL-001`. The API also accepts the exact passage ID and uses the same logic as the local command. The general answer endpoint is handled by Su-02.
+
+The activation command checks the exact reviewed content and locator for `PASS-002`, `PASS-003` and `PASS-004` before making the batch visible. It rolls back if a record differs and can be rerun on the same database. The [domain review](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15#pullrequestreview-6117893488) includes `PASS-015`, whose reviewed wording differs from the staged CSV. That passage stays inactive pending reconciliation. Reinitializing from the raw CSV restages the corpus and requires reapplying the batch.
+
+The integration tests verify resolution through the application source and passage endpoints. H-02 replaced the unreachable PDF URLs with official copies verified during the source check. See the [corpus record of the link and wording corrections](../data/corpus/README.md#h-02-source-corrections).
+
 ---
 
 ## 5. Security & Privacy Safeguards
