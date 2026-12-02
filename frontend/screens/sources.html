@@ -2,8 +2,8 @@
 <html lang="en">
 <!--
   IP-SAKTI Sahayak — Knowledge Sources & Passage Browser Screen
-  Task: A-02 (Source cards & accessible source-view drawer from D-02/D-03 specs)
-  SYNTHETIC SAMPLE DATA — MOCK_MODE=true in A-02.
+  Tasks: A-03 (topic/jurisdiction/search filters & exact source lookup) + D-04 (EN/HI/TE URL persistence)
+  SYNTHETIC SAMPLE DATA — MOCK_MODE=true.
 -->
 <head>
   <meta charset="UTF-8" />
@@ -15,8 +15,8 @@
 
   <a class="skip-link" href="#main" id="skip-link" data-i18n="accessibility.skip_to_content">Skip to main content</a>
 
-  <div class="synthetic-banner" role="status" aria-live="polite" data-i18n="disclaimer.banner">
-    ⚠ A-02/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
+  <div class="synthetic-banner" id="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-03/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
   </div>
 
   <header class="site-header" role="banner">
@@ -58,13 +58,25 @@
         Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.
       </p>
 
-      <div class="flex gap-2 flex-wrap mt-2" style="align-items:center;">
-        <label for="jur-filter" class="text-sm"><strong id="lbl-jur-filter">Jurisdiction:</strong></label>
-        <select id="jur-filter" class="form-control" style="width:auto;">
-          <option value="ALL">All</option>
-          <option value="India">India</option>
-          <option value="International">International</option>
-        </select>
+      <div class="flex gap-2 flex-wrap mt-2" style="align-items:flex-end;">
+        <div>
+          <label for="jur-filter" class="form-label text-sm" id="lbl-jur-filter">Jurisdiction</label>
+          <select id="jur-filter" class="form-control" style="width:auto;">
+            <option value="ALL">All</option>
+            <option value="India">India</option>
+            <option value="International">International</option>
+          </select>
+        </div>
+        <div>
+          <label for="topic-filter" class="form-label text-sm" id="lbl-topic-filter">Topic</label>
+          <select id="topic-filter" class="form-control" style="width:auto;">
+            <option value="ALL">All topics</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <label for="source-search" class="form-label text-sm" id="lbl-source-search">Search</label>
+          <input type="search" id="source-search" class="form-control" placeholder="Filter by ID, title, or locator…" />
+        </div>
       </div>
     </div>
 
@@ -84,6 +96,7 @@
     <!-- Empty state -->
     <div id="empty-state" class="card empty-state" hidden>
       <p id="empty-msg">No matching sources or passages found for this filter.</p>
+      <button type="button" class="btn btn-secondary btn-sm mt-2" id="btn-clear-filters">Clear filters</button>
     </div>
 
     <!-- Source cards -->
@@ -104,12 +117,13 @@
     <p data-i18n="disclaimer.footer_full">
       IP-SAKTI Sahayak provides information, not legal advice. Consult a qualified professional for specific decisions.
     </p>
-    <p class="mt-1">SIH26045 · A-02/D-04 · SYNTHETIC fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-03/D-04 · Informational only, not legal advice · SYNTHETIC fixture mode.</p>
   </footer>
 
   <script type="module">
-    import { getSources, getPassages, isMockMode } from "../js/api.js";
-    import { openSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
+    import { getSources, getSourceDetail, getPassages, isMockMode } from "../js/api.js";
+    import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
+    import { filterSourcesAndPassages } from "../js/source-filter.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     let _sources = [];
@@ -118,14 +132,20 @@
 
     const SOURCES_COPY = {
       en: {
+        syntheticBanner: "⚠ A-03/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.",
         heading: "Knowledge Sources & Passages",
         subtitle: "Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.",
-        jurLabel: "Jurisdiction:",
+        jurLabel: "Jurisdiction",
         allOption: "All",
+        topicLabel: "Topic",
+        allTopics: "All topics",
+        searchLabel: "Search",
+        searchPlaceholder: "Filter by ID, title, or locator…",
         loading: "Loading sources and passages…",
         errorHeading: "Could not load sources",
         retry: "Retry",
         empty: "No matching sources or passages found for this filter.",
+        clearFilters: "Clear filters",
         sourcesHeading: "Source Documents",
         passagesHeading: "Evidence Passages",
         authority: "Authority:",
@@ -134,34 +154,50 @@
         inspectSource: "Inspect Source",
         openDrawer: "Open Source Drawer",
         withheld: "Excerpt withheld until formal activation review.",
+        sourceMissing: (id) => `Source detail for '${id}' was missing or mismatched.`,
+        sourceLoadFailed: (id, msg) => `Failed to load source '${id}': ${msg}`,
       },
       hi: {
-        heading: "ज्ञान स्रोत एवं प्रमाण अंश (Knowledge Sources)",
-        subtitle: "स्रोत अभिलेख और पैराग्राफ़ अंश देखें। असक्रिय या सिंथेटिक अभिलेख स्पष्ट रूप से चिह्नित और सीमित हैं।",
-        jurLabel: "न्यायक्षेत्र (Jurisdiction):",
+        syntheticBanner: "⚠ A-03/D-04 फ़िक्स्चर मोड — सिंथेटिक नमूना डेटा (SYNTHETIC SAMPLE DATA) — सार्वजनिक UI उपलब्धता गेट सक्रिय है।",
+        heading: "ज्ञान स्रोत और प्रावधान अंश",
+        subtitle: "स्रोत रिकॉर्ड और प्रावधान अंश देखें। असक्रिय या सिंथेटिक रिकॉर्ड स्पष्ट रूप से चिह्नित और गेट किए गए हैं।",
+        jurLabel: "न्यायक्षेत्र",
         allOption: "सभी (All)",
-        loading: "स्रोत और प्रमाण अंश लोड हो रहे हैं…",
+        topicLabel: "विषय",
+        allTopics: "सभी विषय (All)",
+        searchLabel: "खोजें",
+        searchPlaceholder: "ID, शीर्षक या स्थान से खोजें…",
+        loading: "स्रोत और अंश लोड हो रहे हैं…",
         errorHeading: "स्रोत लोड नहीं हो सके",
         retry: "पुनः प्रयास करें",
-        empty: "इस फ़िल्टर के लिए कोई मिलान स्रोत या अंश नहीं मिला।",
+        empty: "इस फ़िल्टर के लिए कोई स्रोत या अंश नहीं मिला।",
+        clearFilters: "फ़िल्टर साफ़ करें",
         sourcesHeading: "स्रोत दस्तावेज़",
-        passagesHeading: "प्रमाण अंश",
+        passagesHeading: "साक्ष्य अंश",
         authority: "प्राधिकरण:",
         topic: "विषय:",
         status: "स्थिति:",
         inspectSource: "स्रोत विवरण देखें",
         openDrawer: "उद्धरण पैनल खोलें",
         withheld: "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।",
+        sourceMissing: (id) => `स्रोत '${id}' का विवरण मेल नहीं खाता या उपलब्ध नहीं है।`,
+        sourceLoadFailed: (id, msg) => `स्रोत '${id}' लोड नहीं हो सका: ${msg}`,
       },
       te: {
+        syntheticBanner: "⚠ A-03/D-04 ఫిక్స్చర్ మోడ్ — సింథటిక్ నమూనా డేటా (SYNTHETIC SAMPLE DATA) — పబ్లిక్ UI లభ్యత గేట్ సక్రియంగా ఉంది.",
         heading: "అధికారిక వనరులు & పాఠ్య భాగాలు (Knowledge Sources)",
         subtitle: "మూల పత్రాల వివరాలు మరియు పేరాగ్రాఫ్ సారాంశాలను పరిశీలించండి. యాక్టివేట్ కాని లేదా సింథటిక్ రికార్డులు స్పష్టంగా గుర్తించబడి పరిమితం చేయబడ్డాయి.",
-        jurLabel: "అధికార పరిధి (Jurisdiction):",
+        jurLabel: "అధికార పరిధి",
         allOption: "అన్నీ (All)",
+        topicLabel: "అంశం (Topic)",
+        allTopics: "అన్ని అంశాలు (All)",
+        searchLabel: "వెతకండి",
+        searchPlaceholder: "ID, శీర్షిక లేదా స్థానం ద్వారా వెతకండి…",
         loading: "వనరులు మరియు పాఠ్య భాగాలు లోడ్ అవుతున్నాయి…",
         errorHeading: "వనరులను లోడ్ చేయలేకపోయాము",
         retry: "మళ్లీ ప్రయత్నించండి",
         empty: "ఈ ఫిల్టర్‌కు సరిపోయే వనరులు లేదా పాఠ్య భాగాలు కనుగొనబడలేదు.",
+        clearFilters: "ఫిల్టర్లను తొలగించండి",
         sourcesHeading: "మూల పత్రాలు (Source Documents)",
         passagesHeading: "సాక్ష్యాధార పాఠ్య భాగాలు (Evidence Passages)",
         authority: "అధికార సంస్థ:",
@@ -170,6 +206,8 @@
         inspectSource: "మూల వివరాలు చూడండి",
         openDrawer: "సోర్స్ డ్రాయర్ తెరవండి",
         withheld: "కార్పస్ పాఠ్యం అధికారిక ఆమోద సమీక్ష వరకు నిలిపివేయబడింది.",
+        sourceMissing: (id) => `మూలం '${id}' వివరాలు లేవు లేదా సరిపోలలేదు.`,
+        sourceLoadFailed: (id, msg) => `మూలం '${id}' లోడ్ చేయడంలో విఫలమైంది: ${msg}`,
       },
     };
 
@@ -179,40 +217,65 @@
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function applySourcesChrome() {
+    function populateTopicFilter() {
       const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
+      const sel = document.getElementById("topic-filter");
+      const current = sel.value || "ALL";
+      const topics = [...new Set(_sources.map(s => s.topic).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">${escHtml(copy.allTopics)}</option>`;
+      for (const topic of topics) {
+        const opt = document.createElement("option");
+        opt.value = topic;
+        opt.textContent = topic;
+        sel.appendChild(opt);
+      }
+      if (topics.includes(current)) sel.value = current;
+    }
+
+    function applyStaticLabels() {
+      const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
+      document.getElementById("synthetic-banner").textContent = copy.syntheticBanner;
       document.getElementById("sources-heading").textContent = copy.heading;
       document.getElementById("sources-subtitle").textContent = copy.subtitle;
       document.getElementById("lbl-jur-filter").textContent = copy.jurLabel;
+      document.getElementById("lbl-topic-filter").textContent = copy.topicLabel;
+      document.getElementById("lbl-source-search").textContent = copy.searchLabel;
+      document.getElementById("source-search").placeholder = copy.searchPlaceholder;
       document.getElementById("loading-msg").textContent = copy.loading;
       document.getElementById("error-heading").textContent = copy.errorHeading;
       document.getElementById("retry-btn").textContent = copy.retry;
       document.getElementById("empty-msg").textContent = copy.empty;
+      document.getElementById("btn-clear-filters").textContent = copy.clearFilters;
       document.getElementById("sources-list-heading").textContent = copy.sourcesHeading;
       document.getElementById("passages-list-heading").textContent = copy.passagesHeading;
     }
 
     function renderAll() {
-      applySourcesChrome();
+      applyStaticLabels();
       const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
       const jurSelect = document.getElementById("jur-filter");
       const allOpt = jurSelect.querySelector('option[value="ALL"]');
       if (allOpt) allOpt.textContent = copy.allOption;
       const jur = jurSelect.value;
+      const topic = document.getElementById("topic-filter").value;
+      const query = (document.getElementById("source-search").value || "").trim().toLowerCase();
+
       const jurBadge = document.getElementById("jurisdiction-badge");
       jurBadge.textContent = jur === "ALL" ? copy.allOption : jur;
       jurBadge.classList.toggle("international", jur === "International");
 
-      const filteredPassages = jur === "ALL"
-        ? _passages
-        : _passages.filter(p => p.jurisdiction === jur);
+      const { filteredSources, filteredPassages } = filterSourcesAndPassages(_sources, _passages, {
+        jurisdiction: jur,
+        topic,
+        query,
+      });
 
       const sourcesContainer = document.getElementById("sources-list");
       const passagesContainer = document.getElementById("passages-list");
       sourcesContainer.innerHTML = "";
       passagesContainer.innerHTML = "";
 
-      if (_sources.length === 0 && filteredPassages.length === 0) {
+      if (filteredSources.length === 0 && filteredPassages.length === 0) {
         document.getElementById("empty-state").hidden = false;
         document.getElementById("sources-section").hidden = true;
         document.getElementById("passages-section").hidden = true;
@@ -221,7 +284,7 @@
 
       document.getElementById("empty-state").hidden = true;
 
-      for (const src of _sources) {
+      for (const src of filteredSources) {
         const card = document.createElement("div");
         card.className = "source-card";
         const synthBadge = src.is_synthetic
@@ -238,10 +301,32 @@
             ${copy.inspectSource}
           </button>
         `;
-        card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(src, _lang, e.currentTarget));
+        card.querySelector("button").addEventListener("click", async (e) => {
+          const trigger = e.currentTarget;
+          try {
+            const detail = await getSourceDetail(src.source_id);
+            if (detail && detail.source_id === src.source_id) {
+              openSourceDrawer(detail, _lang, trigger);
+            } else {
+              openUnavailableSourceDrawer(
+                src.source_id,
+                copy.sourceMissing(src.source_id),
+                _lang,
+                trigger
+              );
+            }
+          } catch (err) {
+            openUnavailableSourceDrawer(
+              src.source_id,
+              copy.sourceLoadFailed(src.source_id, err.message),
+              _lang,
+              trigger
+            );
+          }
+        });
         sourcesContainer.appendChild(card);
       }
-      document.getElementById("sources-section").hidden = _sources.length === 0;
+      document.getElementById("sources-section").hidden = filteredSources.length === 0;
 
       const mockActive = isMockMode();
       for (const pass of filteredPassages) {
@@ -286,6 +371,7 @@
         const [srcResp, passResp] = await Promise.all([getSources(), getPassages()]);
         _sources = srcResp.items || [];
         _passages = passResp.items || [];
+        populateTopicFilter();
         document.getElementById("loading-state").hidden = true;
         document.getElementById("loading-state").classList.remove("visible");
         renderAll();
@@ -299,12 +385,22 @@
     }
 
     document.getElementById("jur-filter").addEventListener("change", renderAll);
+    document.getElementById("topic-filter").addEventListener("change", renderAll);
+    document.getElementById("source-search").addEventListener("input", renderAll);
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      document.getElementById("jur-filter").value = "ALL";
+      document.getElementById("topic-filter").value = "ALL";
+      document.getElementById("source-search").value = "";
+      renderAll();
+    });
     document.getElementById("retry-btn").addEventListener("click", loadData);
 
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
+    applyStaticLabels();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      populateTopicFilter();
       renderAll();
     });
 

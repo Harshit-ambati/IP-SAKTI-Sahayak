@@ -88,4 +88,5 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 | Task ID | Status | Evidence / issue / PR | Reviewer | Blocker / next action |
 |---|---|---|---|---|
 | A-01 | Merged | PR #16 (`https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/16`), merge commit `3d0ef99d7f8ce17a3766a838b5d2144313329e14` | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Merged into `main` on 2026-12-01. |
-| A-02 | In progress (PR open — draft) | Branch `akshay-a02-phase2`; prior merged A-01 PR #16 (`3d0ef99d7f8ce17a3766a838b5d2144313329e14`) | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Six screen/component groups completed against fixture data; real API wiring deferred to A-04. |
+| A-02 | Merged | PR #20 (`https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/20`), merge commit `90e21b833cc6ae9729194c7defd1351a44fc3b33` | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Merged into `main` on 2026-12-02. |
+| A-03 | In progress (PR open — draft) | Branch `akshay-a03-phase3`; prior merged A-02 PR #20 (`90e21b833cc6ae9729194c7defd1351a44fc3b33`) | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Completed source/referral screens and core UI states (topic/search filters, empty-state clear, swipe-to-dismiss drawer, consultation notes, JSON/TXT/clipboard referral export, full EN/HI labels). |

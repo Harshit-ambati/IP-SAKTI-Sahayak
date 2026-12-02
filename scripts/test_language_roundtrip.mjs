@@ -365,6 +365,14 @@ for (const lang of ["hi", "te"]) {
   const srcHarness = await runScreen("sources.html", toSourcesHref, {});
   assert.equal(srcHarness.documentMock.documentElement.lang, lang, `sources.html must honor ?lang=${lang} in clean session`);
   assert.equal(srcHarness.elementsById["lang-select"].value, lang, `sources.html #lang-select must select ${lang}`);
+  assert.ok(
+    srcHarness.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"),
+    `sources.html #synthetic-banner must retain explicit synthetic-data warning in ${lang}`
+  );
+  assert.ok(
+    !srcHarness.elementsById["synthetic-banner"].textContent.includes("Informational guidance only"),
+    `sources.html #synthetic-banner must not be replaced by generic disclaimer in ${lang}`
+  );
   assert.equal(
     new URL(srcHarness.windowMock.location.href).searchParams.get("lang"),
     lang,
@@ -396,6 +404,14 @@ for (const lang of ["hi", "te"]) {
   const cleanRefHarness = await runScreen("referral.html", `/frontend/screens/referral.html?lang=${lang}`, {});
   assert.equal(cleanRefHarness.documentMock.documentElement.lang, lang, `referral.html must honor ?lang=${lang} in clean session`);
   assert.equal(cleanRefHarness.elementsById["lang-select"].value, lang, `referral.html #lang-select must select ${lang}`);
+  assert.ok(
+    cleanRefHarness.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"),
+    `referral.html #synthetic-banner must retain explicit synthetic-data warning in ${lang}`
+  );
+  assert.ok(
+    !cleanRefHarness.elementsById["synthetic-banner"].textContent.includes("Informational guidance only"),
+    `referral.html #synthetic-banner must not be replaced by generic disclaimer in ${lang}`
+  );
   assert.equal(
     cleanRefHarness.elementsById["regional-review-notice"].hidden,
     lang !== "te",
@@ -529,13 +545,15 @@ for (const lang of ["hi", "te"]) {
     }
   );
   assert.equal(srcInteractive.documentMock.documentElement.lang, "te");
+  assert.ok(srcInteractive.elementsById["synthetic-banner"].textContent.includes("సింథటిక్"));
+  assert.ok(srcInteractive.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"));
   assert.equal(new URL(srcInteractive.windowMock.location.href).searchParams.get("lang"), "te");
   assert.equal(
     srcInteractive.navLinks.find((a) => a.href.includes("answer.html"))?.href,
     "/frontend/screens/answer.html?lang=te"
   );
 
-  // Switch language on referral.html from hi -> te and verify URL, nav links, & preserveLinks update
+  // Switch language on referral.html from hi -> te and verify URL, nav links, synthetic banner, & preserveLinks update
   const refInteractive = await runScreen(
     "referral.html",
     "/frontend/screens/referral.html?lang=hi",
@@ -549,6 +567,8 @@ for (const lang of ["hi", "te"]) {
     }
   );
   assert.equal(refInteractive.documentMock.documentElement.lang, "te");
+  assert.ok(refInteractive.elementsById["synthetic-banner"].textContent.includes("సింథటిక్"));
+  assert.ok(refInteractive.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"));
   assert.equal(new URL(refInteractive.windowMock.location.href).searchParams.get("lang"), "te");
   assert.equal(
     refInteractive.navLinks.find((a) => a.href.includes("answer.html"))?.href,

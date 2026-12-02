@@ -148,6 +148,24 @@ function ensureDrawerDom() {
   });
   document.addEventListener("keydown", handleDrawerKeydown);
 
+  // Mobile bottom-sheet swipe-down-to-dismiss gesture (D-02 §1)
+  const panel = overlay.querySelector(".source-drawer-panel");
+  let touchStartY = null;
+  panel.addEventListener("touchstart", (e) => {
+    if (panel.scrollTop === 0 && e.touches.length === 1) {
+      touchStartY = e.touches[0].clientY;
+    } else {
+      touchStartY = null;
+    }
+  }, { passive: true });
+  panel.addEventListener("touchend", (e) => {
+    if (touchStartY !== null && e.changedTouches.length === 1) {
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+      if (deltaY > 80) close();
+    }
+    touchStartY = null;
+  }, { passive: true });
+
   overlay.querySelector("#drawer-copy-btn").addEventListener("click", async () => {
     const srcId = overlay.querySelector("#drawer-source-id").textContent;
     const passId = overlay.querySelector("#drawer-passage-id").textContent;
