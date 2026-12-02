@@ -1,6 +1,7 @@
 {
-  "corpus_version": "t04-baseline-v1",
+  "corpus_version": "t04-baseline-v1.1",
   "phase_task_id": "T-04",
+  "artifact_byte_normalization": "utf-8-lf",
   "prior_merged_phase": {
     "task_id": "T-03",
     "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/19",
@@ -12,9 +13,9 @@
     "deepshikapalepu20"
   ],
   "counts": {
-    "total_sources": 20,
-    "total_passages": 37,
-    "quarantined_or_bounded_records": 9,
+    "total_sources": 21,
+    "total_passages": 39,
+    "quarantined_or_bounded_records": 11,
     "h02_activated_passages": 3,
     "coverage_topics": 16,
     "sa01_labeled_cases": 20
@@ -25,13 +26,13 @@
     "PASS-004": "40fee08ef6b212d00be9500a56ca5e204da66ab3eac68357295f6c6823b5c1b1"
   },
   "artifact_sha256": {
-    "data/corpus/documents.csv": "54ea87a8c10a512ea9ce725e30fdfea143c288b660a0dd55f0feb978d9dcaebd",
-    "data/corpus/source_register.csv": "f7ba5dabbf07c584a28ba27a220dda6021658b11584153747b76d33bfa5aa475",
-    "data/corpus/passages.csv": "ad25f002be89ce205068f7ddab258f67324352eb7111fcdd7c3dba567cfa133e",
-    "data/corpus/topic_coverage_map.csv": "de9b9db2730ebf8375f5ef02b97e8b51d298367e647a0c1762110582f5f988a4",
-    "data/corpus/quarantine_registry.csv": "d66e30105bf510f00b799daaa1a0970e1c647958f5ed22c9f8527a0bc20e2b53",
-    "data/corpus/benchmark_evidence_labels.csv": "093c837b0dca9234bced58deb5b8b59d2b49ac01dbadc445305a51c297bab3d1",
-    "data/rules/decision_rules.json": "63a39dea5f4c4df40e1a133151ce724a21bef6888df0993e0219e806fa3add45"
+    "data/corpus/documents.csv": "11c1563e7da7ba1524cdd1402e927f3ea9f1100e965c7006710930646c041df2",
+    "data/corpus/source_register.csv": "19e83075671d1cce6efde9a70c08c1820efaed3329a904a6bef0b8b823586189",
+    "data/corpus/passages.csv": "40485db77c376b6a004798c70ddf51850941f7d2e6cc255a3ad373cea33e134f",
+    "data/corpus/topic_coverage_map.csv": "d0216dd0f1403b831a83d051b8a990f0bf6cddf371e12ba5708ea3032dee2a78",
+    "data/corpus/quarantine_registry.csv": "7a947a718bccc7ed248803386e09e5ff7265403d179bed9cdbcee45db9fd2522",
+    "data/corpus/benchmark_evidence_labels.csv": "18be9655ddf6d75ee65c1ab38824a4f28b5e83133a984026bbc0b58050626654",
+    "data/rules/decision_rules.json": "7ac9abfcf8bb92e90a9bbf5ed7489b7891a95ed3e43091d1f3bd0eff088edbb0"
   },
   "retrieval_instructions_path": "data/corpus/RETRIEVAL_INSTRUCTIONS.md",
   "changelog_path": "data/corpus/CHANGELOG.md",
@@ -42,15 +43,17 @@
       "version_status": "Operative",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678",
+      "source_file_sha256": "d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678"
     },
     {
       "source_id": "REAL-002",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t02_pending_activation",
-      "official_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
+      "checksum_status": "sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf",
+      "source_file_sha256": "62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf"
     },
     {
       "source_id": "REAL-003",
@@ -58,7 +61,8 @@
       "version_status": "Operative",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://stg-old.fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "sha256:1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699",
+      "source_file_sha256": "1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699"
     },
     {
       "source_id": "REAL-004",
@@ -66,7 +70,8 @@
       "version_status": "Operative",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-05/BD_Rules.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "sha256:33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1",
+      "source_file_sha256": "33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1"
     },
     {
       "source_id": "REAL-005",
@@ -74,7 +79,8 @@
       "version_status": "Operative",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-05/AmendmentBD_Rules.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "sha256:a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a",
+      "source_file_sha256": "a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a"
     },
     {
       "source_id": "REAL-006",
@@ -82,39 +88,44 @@
       "version_status": "Adopted treaty text",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "html_sha256:0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17",
+      "source_html_snapshot_sha256": "0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17"
     },
     {
       "source_id": "REAL-007",
       "jurisdiction": "India",
       "version_status": "Informational portal",
-      "activation_status": "reviewed_t02_pending_activation",
-      "official_url": "https://www.tkdl.res.in/tkdl/langdefault/common/Abouttkdl.asp",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://www.csir.res.in/en/documents/tkdl",
+      "checksum_status": "html_sha256:4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b",
+      "source_html_snapshot_sha256": "4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b"
     },
     {
       "source_id": "REAL-008",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t02_pending_activation",
-      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/21545/1/the_biological_diversity_act%2C_2002.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf",
+      "checksum_status": "sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826",
+      "source_file_sha256": "ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826"
     },
     {
       "source_id": "REAL-009",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t02_pending_activation",
-      "official_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
+      "checksum_status": "sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf",
+      "source_file_sha256": "62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf"
     },
     {
       "source_id": "REAL-010",
       "jurisdiction": "India",
       "version_status": "Operative administrative guidance",
-      "activation_status": "reviewed_t02_pending_activation",
-      "official_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://ipindia.gov.in/storage/uploads/docs-operator/220f0e1c-1301-4f0f-84a0-6709fa66c592.pdf",
+      "checksum_status": "sha256:6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c",
+      "source_file_sha256": "6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c"
     },
     {
       "source_id": "REAL-011",
@@ -122,79 +133,96 @@
       "version_status": "Operative administrative order",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://www.fssai.gov.in/upload/advisories/2025/07/68835f872eaf4Order%20dated%2025-07-2025%20enclosing%20Ayurveda%20Aahara.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "sha256:498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc",
+      "source_file_sha256": "498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc"
     },
     {
       "source_id": "REAL-012",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t02_pending_activation",
-      "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/GSR-918E.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf",
+      "checksum_status": "sha256:add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab",
+      "source_file_sha256": "add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab"
     },
     {
       "source_id": "REAL-013",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t03_pending_activation",
-      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf",
+      "checksum_status": "sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678",
+      "source_file_sha256": "d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678"
     },
     {
       "source_id": "REAL-014",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t03_pending_activation",
-      "official_url": "https://ipindia.gov.in/writereaddata/Portal/Images/pdf/Patents_Amendment_Rules_2024.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://www.ipindia.gov.in/storage/uploads/docs-operator/17e7b633-4b6f-4737-9408-8c8fe72c9cfc.pdf",
+      "checksum_status": "sha256:2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2",
+      "source_file_sha256": "2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2"
     },
     {
       "source_id": "REAL-015",
       "jurisdiction": "India",
-      "version_status": "Omitted (Superseded)",
+      "version_status": "Subjudice (GSR 360(E) omission stayed by SC 2024-08-27)",
       "activation_status": "omitted_superseded_gsr360e",
-      "official_url": "https://ayush.gov.in/resources/pdf/quality_standards/GazOfIndiaASUD.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "official_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148433&reg=48&lang=2",
+      "checksum_status": "html_sha256:3723df81d2d0ba25d51b62d1aea97f2171e9030bfa33574ded4924cab58f4200",
+      "source_html_snapshot_sha256": "3723df81d2d0ba25d51b62d1aea97f2171e9030bfa33574ded4924cab58f4200"
     },
     {
       "source_id": "REAL-016",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t03_pending_activation",
-      "official_url": "https://www.indiacode.nic.in/handle/123456789/1473",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://www.indiacode.nic.in/indiacode/bitstream/123456789/1412/1/A1954-21.pdf",
+      "checksum_status": "sha256:2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630",
+      "source_file_sha256": "2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630"
     },
     {
       "source_id": "REAL-017",
       "jurisdiction": "India",
-      "version_status": "Historical pre-2025 (quarantined pending 2025 ABS verification)",
-      "activation_status": "quarantined_pre2025_ambiguity",
+      "version_status": "Superseded (saving for prior acts or omissions)",
+      "activation_status": "superseded_quarantined_2014_abs",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-05/ABS_Regulations_2014.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "unavailable_official_url_404"
     },
     {
       "source_id": "REAL-018",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t03_pending_activation",
-      "official_url": "https://fssai.gov.in/upload/notifications/2019/07/5d1db96860c23Gazette_Notification_Advertising_Claims_03_07_2019.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://www.fssai.gov.in/upload/uploadfiles/files/Gazette_Notification_Advertising_Claims_27_11_2018.pdf",
+      "checksum_status": "sha256:58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4",
+      "source_file_sha256": "58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4"
     },
     {
       "source_id": "REAL-019",
       "jurisdiction": "India",
-      "version_status": "Operative administrative guidance",
-      "activation_status": "reviewed_t03_pending_activation",
+      "version_status": "Unverified (official URL HTTP 404)",
+      "activation_status": "unverified_source_url_404",
       "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/guidance_phytopharmaceutical.pdf",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "checksum_status": "unavailable_official_url_404"
     },
     {
       "source_id": "REAL-020",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t03_pending_activation",
-      "official_url": "https://www.indiacode.nic.in/handle/123456789/1908",
-      "pdf_binary_checksum_status": "pending_w8_file_ingestion"
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://plantauthority.gov.in/sites/default/files/ppvfract2001.pdf",
+      "checksum_status": "sha256:24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e",
+      "source_file_sha256": "24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e"
+    },
+    {
+      "source_id": "REAL-021",
+      "jurisdiction": "India",
+      "version_status": "Operative",
+      "activation_status": "reviewed_t04_pending_activation",
+      "official_url": "https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf",
+      "checksum_status": "sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0",
+      "source_file_sha256": "15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0"
     }
   ]
 }

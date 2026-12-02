@@ -1,16 +1,16 @@
 # Corpus Retrieval & Verification Instructions (Task T-04 Baseline v1)
 
-**Version:** `t04-baseline-v1`
+**Version:** `t04-baseline-v1.1`
 **Owner:** Thulasi (`@Nagathulasi01`) | **Activation Owner:** Harshit (`@Harshit-ambati`)
-**Purpose:** Deterministic instructions to fetch, hash, and verify all 20 official corpus instruments (`REAL-001`–`REAL-020`) outside git without redistributing third-party binaries or accessing restricted databases.
+**Purpose:** Deterministic instructions to fetch, hash, and verify all 21 official corpus instruments (`REAL-001`–`REAL-021`) outside git without redistributing third-party binaries or accessing restricted databases.
 
 ---
 
 ## 1. General Rules & Boundaries
-1. **No Raw Binaries in Git:** Official PDFs and HTML snapshots remain outside the repository (`backend/data/raw_sources/`) and are hashed locally during Week 8+ ingestion (`checksum_status` remains `pending_w8_file_ingestion` in git until local capture is recorded by Harshit).
-2. **Quarantined Sources:** Do **not** index `REAL-015` (`omitted_superseded_gsr360e`) or `REAL-017` (`quarantined_pre2025_ambiguity`) into the active answer index. Only fetch for audit reproducibility if explicitly needed.
-3. **TKDL Non-Scraping Boundary:** For `REAL-007` (`TKDL Public Overview`), capture only the public overview page. Never crawl, scrape, automate login, or ingest restricted TKDL dossier portals.
-4. **Timeout Fallback (`REAL-013`):** `REAL-013` currently records `https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf`, which timed out during H-02 link verification. Use the verified IP India consolidated Patents Act PDF (`REAL-001`) to verify Section 10(4)(d)(ii) until `REAL-013` URL reconciliation is merged.
+1. **No Raw Binaries in Git:** Official PDFs and HTML snapshots remain outside the repository (`backend/data/raw_sources/`) and are verified byte-for-byte against the SHA-256 digests recorded in `source_register.csv` and `corpus_manifest.json`.
+2. **Quarantined & Unverified Sources:** Do **not** index `REAL-015` (`omitted_superseded_gsr360e`, stayed subjudice), `REAL-017` (`superseded_quarantined_2014_abs`, superseded by `REAL-021` on 2025-04-30), or `REAL-019` (`unverified_source_url_404`) into the active answer index.
+3. **TKDL Non-Scraping Boundary:** For `REAL-007` (`TKDL Public Overview`, `https://www.csir.res.in/en/documents/tkdl`), capture only the public CSIR-TKDL overview page. Never crawl, scrape, automate login, or ingest restricted TKDL dossier portals.
+4. **Canonical Repository Artifact Hashing:** Versioned CSV and JSON corpus/rule artifacts (`data/corpus/*.csv`, `data/rules/*.json`) use canonical **UTF-8 LF (`\n`)** byte representation (enforced via `.gitattributes` and normalized in `scripts/validate_t04.py`) so manifest SHA-256 checks are identical across Windows, Linux CI, and `git archive` snapshots. Downloaded official source PDFs/HTMLs are hashed strictly **byte-for-byte**.
 
 ---
 
@@ -26,35 +26,36 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 
 ---
 
-## 3. Official Instrument Retrieval Table
+## 3. Official Instrument Retrieval & Checksum Table (Verified 2026-12-02)
 
-| Source ID | Status in Index | Official Portal URL | Retrieval & Provision Locator Verification |
+| Source ID | Status in Index | Verified Official Portal URL | Recorded Checksum (Byte-for-Byte) & Locator Notes |
 |---|---|---|---|
-| `REAL-001` | Partially active (`PASS-002` H-02) | `https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf` | Fetch PDF; check Section 3(p) (p. 10), s. 3(e), s. 3(d), and s. 10(4)(d)(ii); record SHA-256. |
-| `REAL-002` | Staged pending activation | `https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf` | Fetch PDF; check s. 3(a), First Schedule, s. 3(h), s. 3(aaa), Rule 2(eb). |
-| `REAL-003` | Partially active (`PASS-003`, `PASS-004` H-02) | `https://stg-old.fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf` | Fetch Gazette PDF (`CG-DL-E-07052022-235642`); check Reg 2(b), 3(4), 8, 13(a), 13(f), Schedule A (pp. 15–17). |
-| `REAL-004` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/BD_Rules.pdf` | Fetch PDF; check Rule 1(2), Form 7, Form 8. |
-| `REAL-005` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/AmendmentBD_Rules.pdf` | Fetch PDF; check 2025 commencement and amended Form 7/8 schedules. |
-| `REAL-006` | Bounded International only | `https://www.wipo.int/wipolex/en/treaties/textdetails/19849` | Fetch HTML; verify Articles 3, 5, 6 and ratification threshold status. |
-| `REAL-007` | Bounded public overview only | `https://www.tkdl.res.in/tkdl/langdefault/common/Abouttkdl.asp` | Fetch public overview HTML only; never access confidential dossiers. |
-| `REAL-008` | Staged pending activation | `https://www.indiacode.nic.in/bitstream/123456789/21545/1/the_biological_diversity_act%2C_2002.pdf` | Fetch PDF; verify Act 10 of 2023 amended s. 6(1), 6(1A), 6(1B), 7(1) proviso. |
-| `REAL-009` | Staged pending activation | `https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf` | Verify Rule 158-B(I) and Rule 158-B(II) in compiled Rules PDF. |
-| `REAL-010` | Staged pending activation | `https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf` | Fetch PDF; verify Guidelines 2012 Paragraph 4.1 and Paragraph 4.2. |
-| `REAL-011` | Staged pending activation | `https://www.fssai.gov.in/upload/advisories/2025/07/68835f872eaf4Order%20dated%2025-07-2025%20enclosing%20Ayurveda%20Aahara.pdf` | Fetch PDF; verify 25 July 2025 Category A list & FBO inclusion procedure. |
-| `REAL-012` | Staged pending activation | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/GSR-918E.pdf` | Fetch PDF; verify G.S.R. 918(E) Schedule Y Appendix I/IA. |
-| `REAL-013` | Flagged URL reconciliation | `https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf` | India Code URL timed out in H-02; cross-verify s. 10(4)(d)(ii) against `REAL-001` IP India PDF. |
-| `REAL-014` | Staged pending activation | `https://ipindia.gov.in/writereaddata/Portal/Images/pdf/Patents_Amendment_Rules_2024.pdf` | Fetch PDF; verify Rule 13 Form 1 and Rule 131 Form 27. |
-| `REAL-015` | **Quarantined (`omitted_superseded_gsr360e`)** | `https://ayush.gov.in/resources/pdf/quality_standards/GazOfIndiaASUD.pdf` | Historical record only; verify G.S.R. 360(E) omission dated 2024-07-01. Do not activate. |
-| `REAL-016` | Staged pending activation | `https://www.indiacode.nic.in/handle/123456789/1473` | Fetch portal/PDF; verify DMR Act 1954 Sections 3 and 4. |
-| `REAL-017` | **Quarantined (`quarantined_pre2025_ambiguity`)** | `https://nbaindia.nic.in/sites/default/files/2026-05/ABS_Regulations_2014.pdf` | Pre-2025 rates (`0.1%–0.5%`); verify against post-2025 NBA ABS rules before activation. |
-| `REAL-018` | Staged pending activation | `https://fssai.gov.in/upload/notifications/2019/07/5d1db96860c23Gazette_Notification_Advertising_Claims_03_07_2019.pdf` | Fetch Gazette PDF; verify Regulation 4 food claims restrictions. |
-| `REAL-019` | Staged pending activation | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/guidance_phytopharmaceutical.pdf` | Fetch PDF; verify Section 3 chemical profiling & marker guidance. |
-| `REAL-020` | Staged pending activation | `https://www.indiacode.nic.in/handle/123456789/1908` | Fetch portal/PDF; verify PPV&FR Act 2001 Section 39 farmers' rights. |
+| `REAL-001` | Partially active (`PASS-002` H-02) | `https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf` | `sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678` (665,996 bytes); s. 3(p) p. 10, s. 3(e), s. 3(d). |
+| `REAL-002` | Staged pending activation | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf` | `sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf` (8,643,659 bytes); s. 3(a) p. 6, s. 3(aaa) p. 7, s. 3(h) p. 8, First Sched pp. 35–36, r. 2(eb) p. 39. |
+| `REAL-003` | Partially active (`PASS-003`, `PASS-004` H-02) | `https://stg-old.fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf` | `sha256:1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699` (2,307,105 bytes); Reg 2(b), 3(4), 8, 13(a), 13(f), Sched A (pp. 15–17). |
+| `REAL-004` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/BD_Rules.pdf` | `sha256:33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1` (2,414,630 bytes); Rule 1(2), Form 7, Form 8. |
+| `REAL-005` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/AmendmentBD_Rules.pdf` | `sha256:a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a` (1,913,922 bytes); 2025 amendment schedules. |
+| `REAL-006` | Bounded International only | `https://www.wipo.int/wipolex/en/treaties/textdetails/19849` | `html_sha256:0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17` (30,882 bytes HTML); Articles 3, 5, 6. |
+| `REAL-007` | Bounded public overview only | `https://www.csir.res.in/en/documents/tkdl` | `html_sha256:4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b` (106,427 bytes HTML); public CSIR-TKDL overview only. |
+| `REAL-008` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf` | `sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826` (1,832,857 bytes); s. 6(1), 6(1A), 6(1B), 7(1) proviso (pp. 13–14). |
+| `REAL-009` | Staged pending activation | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf` | `sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf` (8,643,659 bytes); Rule 158(B)(I) & (II) (pp. 182–184). |
+| `REAL-010` | Staged pending activation | `https://ipindia.gov.in/storage/uploads/docs-operator/220f0e1c-1301-4f0f-84a0-6709fa66c592.pdf` | `sha256:6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c` (317,122 bytes); Para 13 (p. 4), Para 14 GPs 2, 3, 6 & Para 15 (pp. 4–8). |
+| `REAL-011` | Staged pending activation | `https://www.fssai.gov.in/upload/advisories/2025/07/68835f872eaf4Order%20dated%2025-07-2025%20enclosing%20Ayurveda%20Aahara.pdf` | `sha256:498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc` (9,881,569 bytes); 25 Jul 2025 Category A order. |
+| `REAL-012` | Staged pending activation | `https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf` | `sha256:add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab` (126,638 bytes); Rule 2(eb) & Schedule Y Appendix I B (pp. 6–10). |
+| `REAL-013` | Staged pending activation | `https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf` | `sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678` (665,996 bytes); s. 10(4)(d)(ii)(D) (p. 13). |
+| `REAL-014` | Staged pending activation | `https://www.ipindia.gov.in/storage/uploads/docs-operator/17e7b633-4b6f-4737-9408-8c8fe72c9cfc.pdf` | `sha256:2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2` (1,876,217 bytes); G.S.R. 211(E) Form 1 Para 12(iii) & r. 131(2) Form 27 (pp. 22–37). |
+| `REAL-015` | **Quarantined (`omitted_superseded_gsr360e`, subjudice)** | `https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148433&reg=48&lang=2` | `html_sha256:3723df81d2d0ba25d51b62d1aea97f2171e9030bfa33574ded4924cab58f4200` (91,283 bytes HTML); PIB release confirming G.S.R. 360(E) omission & 2024-08-27 SC stay (subjudice); quarantined pending legal verification. Do not activate. |
+| `REAL-016` | Staged pending activation | `https://www.indiacode.nic.in/indiacode/bitstream/123456789/1412/1/A1954-21.pdf` | `sha256:2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630` (314,359 bytes); DMR Act 1954 Sections 3 and 4 (pp. 4–5). |
+| `REAL-017` | **Quarantined (`superseded_quarantined_2014_abs`)** | `https://nbaindia.nic.in/sites/default/files/2026-05/ABS_Regulations_2014.pdf` | `unavailable_official_url_404`; expressly superseded on 2025-04-30 by `REAL-021` (saving prior acts/omissions). Do not activate. |
+| `REAL-018` | Staged pending activation | `https://www.fssai.gov.in/upload/uploadfiles/files/Gazette_Notification_Advertising_Claims_27_11_2018.pdf` | `sha256:58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4` (1,178,339 bytes); Reg 4(1), 4(13) & Reg 10(1) (pp. 22, 25). |
+| `REAL-019` | **Quarantined (`unverified_source_url_404`)** | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/guidance_phytopharmaceutical.pdf` | `unavailable_official_url_404`; exact 2018 CDSCO guidance remains unverified. Keep out of active answer index. |
+| `REAL-020` | Staged pending activation | `https://plantauthority.gov.in/sites/default/files/ppvfract2001.pdf` | `sha256:24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e` (178,955 bytes); PPV&FR Act s. 39(1)(iv) (p. 26). |
+| `REAL-021` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf` | `sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0` (1,512,354 bytes); 2025 ABS Regs (pp. 16–20), supersedes 2014 ABS Regs. |
 
 ---
 
 ## 4. Local Checksum Capture Command (PowerShell)
-When downloading official files locally during Week 8+ ingestion, record each SHA-256 hash cleanly without committing raw PDFs:
+When downloading official files locally during Week 8+ ingestion, verify each byte-for-byte SHA-256 hash cleanly without committing raw PDFs:
 ```powershell
 Get-ChildItem -Path .\raw_sources\ -File | ForEach-Object {
     $h = Get-FileHash -Path $_.FullName -Algorithm SHA256

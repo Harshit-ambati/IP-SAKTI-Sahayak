@@ -1,6 +1,20 @@
 # Corpus Version & Change Log
 
-All corpus versions retain strict separation between `India` and `International` sources and prevent unactivated or quarantined records from entering the live answer index.
+All corpus versions retain strict separation between `India` and `International` sources and prevent unactivated, superseded, or unverified records from entering the live answer index.
+
+---
+
+## `[t04-baseline-v1.1]` — 2026-12-02 (Task T-04 Review Follow-up, Branch `thulasi/t-04-phase-4`)
+**URL Audit Remediation, 2025 ABS Replacement (`REAL-021`), Source Checksums & Reproducible Manifest**
+- **2014 ABS Supersession & 2025 Replacement:**
+  - Quarantined `REAL-017` / `PASS-032` (`superseded_quarantined_2014_abs`) across `documents.csv`, `source_register.csv`, `passages.csv`, and `quarantine_registry.csv` because the 2014 ABS Regulations PDF URL returned HTTP 404 and was expressly superseded on 2025-04-30 by the 2025 Gazette (`CG-TN-E-30042025-262783`, except for prior acts or omissions).
+  - Added and reviewed `REAL-021` (*Biological Diversity (Access to Biological Resources and Knowledge Associated thereto and Fair and Equitable Sharing of Benefits) Regulations 2025*, `https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf`) and staged `PASS-038` (Regs 4(1)/5(7) commercial utilisation turnover slabs) and `PASS-039` (Regs 7(3)/8(1)/9 IPR commercialisation slabs) as `reviewed_t04_pending_activation`.
+  - Updated `RULE-ABS-01` in `data/rules/decision_rules.json` to cite `REAL-021` (`PASS-038`, `PASS-039`) instead of quarantined `REAL-017` / `PASS-032`.
+- **Verified Broken/Timed-Out URL Replacements, Edition/Locator Fixes & Source Checksums:**
+  - Replaced all 404/timed-out URLs with verified live official URLs (`HTTP 200`): `REAL-002`/`REAL-009` (CDSCO 2016 compilation PDF), `REAL-007` (CSIR-TKDL overview), `REAL-008` (NBA consolidated `cleanbdactA5.pdf`), `REAL-010` (IP India 2012 TK Guidelines PDF; locators updated to Para 13 & Para 14 GPs 2, 3, 6 / Para 15), `REAL-012` (CDSCO G.S.R. 918(E) Gazette PDF; locator `Schedule Y Appendix I B`), `REAL-013` (IP India Patents Act PDF; locator `Section 10(4)(d)(ii)(D)`), `REAL-014` (IP India Patents Amendment Rules 2024 PDF; corrected to `G.S.R. 211(E)` dated 2024-03-15, Form 1 Para 12(iii) & r. 131(2) Form 27), `REAL-015` (PIB release `PRID=2148433` documenting G.S.R. 360(E) omission & 2024-08-27 SC stay; kept quarantined out of active index pending further verification of its subjudice status), `REAL-016` (India Code DMR Act 1954 PDF), `REAL-018` (FSSAI 2018 Claims Gazette PDF; locator `Regulation 4(1), Regulation 4(13) & Regulation 10(1)`), and `REAL-020` (PPV&FRA Gazette PDF; `Section 39(1)(iv)`).
+  - Quarantined `REAL-019` / `PASS-034` (`unverified_source_url_404`) and removed them from `RULE-CLS-04` and `SYN-CASE-003` active/candidate citations because the 2018 CDSCO guidance URL returned HTTP 404 and remains unverified.
+  - Recorded byte-for-byte SHA-256 checksums for all 16 verified official PDFs and 3 verified official HTML snapshots in `source_register.csv`, `RETRIEVAL_INSTRUCTIONS.md`, and `corpus_manifest.json`.
+  - Standardized CSV/JSON artifacts to canonical UTF-8 LF (`\n`) via `.gitattributes` and normalized hashing in `scripts/validate_t04.py`; updated `Sa-01` validation in `scripts/validate_t04.py` to select `SYN-CASE-001`–`020` by ID for merge-order independence with `Sa-02`.
 
 ---
 

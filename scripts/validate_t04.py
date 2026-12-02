@@ -7,23 +7,30 @@ Verifies:
    - data/corpus/topic_coverage_map.csv (16 topics TOP-01..TOP-16)
    - data/corpus/quarantine_registry.csv
    - data/corpus/benchmark_evidence_labels.csv (20 Sa-01 cases SYN-CASE-001..020)
-   - data/corpus/corpus_manifest.json
+   - data/corpus/corpus_manifest.json (t04-baseline-v1.1)
    - data/corpus/RETRIEVAL_INSTRUCTIONS.md & data/corpus/CHANGELOG.md
    - docs/work-plan/modules/thulasi-t04-baseline-corpus.md
-2. Exact SHA-256 parity for all versioned corpus/rule files in corpus_manifest.json.
-3. Sa-01 expected source_id and provision_locator mapping integrity without legal outcome claims.
+2. Exact SHA-256 parity for all versioned CSV/JSON artifacts in corpus_manifest.json
+   using canonical UTF-8 LF (\n) byte normalization (cross-platform reproducible on
+   Windows working trees, Linux CI, and git archive snapshots), plus recorded
+   byte-for-byte SHA-256 format checks on verified official source documents.
+3. Sa-01 expected source_id and provision_locator mapping integrity selected by ID
+   (SYN-CASE-001..020) with exact coverage and uniqueness, allowing Sa-02 PR #22
+   to expand canonical_scenarios.csv in either merge order.
 4. Live SQLite sample extraction & answer-index gate checks confirming:
    - Preliminary/staged rows (activated=0) never appear in SQLiteFTS5QueryAdapter,
      provision_lookup.lookup, or /api/v1/sources & /api/v1/passages.
    - After activate_h02, only PASS-002, PASS-003, and PASS-004 enter the India answer index;
-     quarantined/excluded/unactivated rows (PASS-001, PASS-029, PASS-032, PASS-015) and
-     International records (PASS-007) remain isolated and blocked.
+     quarantined/superseded/unverified/unactivated rows (PASS-001, PASS-029, PASS-032,
+     PASS-034, PASS-015, PASS-038, PASS-039) and International records (PASS-007)
+     remain isolated and blocked.
 5. Zero trailing whitespace / EOF blank lines across T-04 documentation and JSON.
 """
 
 import csv
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 from contextlib import closing
@@ -50,9 +57,13 @@ PASS_PATH = CORPUS_DIR / "passages.csv"
 SA01_PATH = REPO_ROOT / "data" / "benchmark" / "canonical_scenarios.csv"
 SCHEMA_SQL = REPO_ROOT / "backend" / "app" / "db" / "schema.sql"
 
+EXPECTED_SA01_IDS = [f"SYN-CASE-{i:03d}" for i in range(1, 21)]
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def sha256_canonical_text(path: Path) -> str:
+    """Hash versioned CSV/JSON artifacts using canonical UTF-8 LF bytes."""
+    normalized = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(normalized).hexdigest()
 
 
 def load_csv(path: Path) -> list[dict[str, str]]:
@@ -76,10 +87,20 @@ def main() -> int:
     docs = {r["source_id"]: r for r in load_csv(DOCS_PATH)}
     reg = {r["source_id"]: r for r in load_csv(REG_PATH)}
     passages = {r["passage_id"]: r for r in load_csv(PASS_PATH)}
-    sa01 = {r["case_id"]: r for r in load_csv(SA01_PATH)}
+    assert set(docs) == set(reg) == {f"REAL-{i:03d}" for i in range(1, 22)}
+    assert set(passages) == {f"PASS-{i:03d}" for i in range(1, 40)}
 
-    # 1. Coverage Map & Quarantine Registry
-    print("[1/5] Checking topic coverage map & quarantine registry...")
+    # Load canonical scenarios by ID so Sa-02 expansion (60+ rows) stays compatible
+    scen_rows = load_csv(SA01_PATH)
+    scen_ids = [r["case_id"] for r in scen_rows]
+    assert len(scen_ids) == len(set(scen_ids)), "Duplicate case_id found in canonical_scenarios.csv"
+    sa_all = {r["case_id"]: r for r in scen_rows}
+    missing_sa01 = [cid for cid in EXPECTED_SA01_IDS if cid not in sa_all]
+    assert not missing_sa01, f"Missing expected Sa-01 IDs in canonical_scenarios.csv: {missing_sa01}"
+    sa01 = {cid: sa_all[cid] for cid in EXPECTED_SA01_IDS}
+
+    # 1. Coverage Map, Quarantine Registry & Checksum Format
+    print("[1/5] Checking topic coverage map, quarantine registry & source checksums...")
     coverage_rows = load_csv(COVERAGE_PATH)
     assert len(coverage_rows) == 16, f"Expected 16 topics, got {len(coverage_rows)}"
     for row in coverage_rows:
@@ -90,29 +111,53 @@ def main() -> int:
 
     quarantine_rows = load_csv(QUARANTINE_PATH)
     q_ids = {r["record_id"]: r for r in quarantine_rows}
-    for required in ("REAL-015", "PASS-029", "REAL-017", "PASS-032", "REAL-006", "REAL-007", "PASS-001", "REAL-013", "PASS-026"):
+    for required in (
+        "REAL-015", "PASS-029",
+        "REAL-017", "PASS-032",
+        "REAL-019", "PASS-034",
+        "REAL-006", "REAL-007", "PASS-001",
+        "REAL-013", "PASS-026",
+    ):
         assert required in q_ids, f"Missing quarantine/bounded record {required}"
     assert reg["REAL-015"]["activation_status"] == "omitted_superseded_gsr360e"
-    assert reg["REAL-017"]["activation_status"] == "quarantined_pre2025_ambiguity"
-    print(f"      16 topics and {len(quarantine_rows)} quarantine/bounded records verified (OK)")
+    assert reg["REAL-017"]["activation_status"] == "superseded_quarantined_2014_abs"
+    assert passages["PASS-032"]["review_status"] == "superseded_quarantined_2014_abs"
+    assert reg["REAL-019"]["activation_status"] == "unverified_source_url_404"
+    assert passages["PASS-034"]["review_status"] == "unverified_source_url_404"
+    assert reg["REAL-021"]["activation_status"] == "reviewed_t04_pending_activation"
+    assert passages["PASS-038"]["review_status"] == "reviewed_t04_pending_activation"
+    assert passages["PASS-039"]["review_status"] == "reviewed_t04_pending_activation"
 
-    # 2. Manifest & Artifact SHA-256 Verification
-    print("\n[2/5] Verifying corpus_manifest.json & artifact SHA-256 hashes...")
+    for sid, r in reg.items():
+        cs = r["checksum_status"]
+        if sid in ("REAL-017", "REAL-019"):
+            assert cs == "unavailable_official_url_404", f"{sid}: unexpected checksum_status {cs}"
+        else:
+            assert re.fullmatch(r"(?:html_)?sha256:[0-9a-f]{64}", cs), f"{sid}: invalid checksum_status {cs}"
+    print(f"      16 topics, {len(quarantine_rows)} quarantine/bounded records, and 21 source checksums verified (OK)")
+
+    # 2. Manifest & Artifact SHA-256 Verification (canonical UTF-8 LF)
+    print("\n[2/5] Verifying corpus_manifest.json & artifact SHA-256 hashes (UTF-8 LF)...")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    assert manifest["corpus_version"] == "t04-baseline-v1"
+    assert manifest["corpus_version"] == "t04-baseline-v1.1"
+    assert manifest["artifact_byte_normalization"] == "utf-8-lf"
     assert manifest["prior_merged_phase"]["merge_commit"] == "13a7673e47626ffe1f76fc9e187b9a39b5265e3f"
     for rel, expected_hash in manifest["artifact_sha256"].items():
-        actual_hash = sha256_file(REPO_ROOT / rel)
+        actual_hash = sha256_canonical_text(REPO_ROOT / rel)
         assert actual_hash == expected_hash, f"SHA-256 mismatch for {rel}: {actual_hash} != {expected_hash}"
-    print(f"      Verified {len(manifest['artifact_sha256'])} manifest file SHA-256 digests (OK)")
+    print(f"      Verified {len(manifest['artifact_sha256'])} manifest artifact SHA-256 digests (OK)")
 
-    # 3. Benchmark Evidence Labels (Sa-01)
-    print("\n[3/5] Checking Sa-01 benchmark evidence labels (no legal outcome claims)...")
+    # 3. Benchmark Evidence Labels (Sa-01 selected by ID)
+    print("\n[3/5] Checking Sa-01 benchmark evidence labels (SYN-CASE-001..020 by ID)...")
     label_rows = load_csv(LABELS_PATH)
-    assert len(label_rows) == len(sa01) == 20, f"Expected 20 Sa-01 rows, got {len(label_rows)}"
+    label_ids = [r["case_id"] for r in label_rows]
+    assert len(label_rows) == 20, f"Expected 20 Sa-01 label rows, got {len(label_rows)}"
+    assert len(label_ids) == len(set(label_ids)), "Duplicate case_id in benchmark_evidence_labels.csv"
+    assert set(label_ids) == set(EXPECTED_SA01_IDS), (
+        f"Exact Sa-01 label coverage mismatch: {set(label_ids) ^ set(EXPECTED_SA01_IDS)}"
+    )
     for row in label_rows:
         cid = row["case_id"]
-        assert cid in sa01, f"Unknown case_id {cid}"
         assert row["legal_outcome_claimed"] == "false", f"{cid}: legal_outcome_claimed must be false"
         scen = sa01[cid]
         assert row["jurisdiction_requested"] == scen["jurisdiction_requested"]
@@ -130,7 +175,7 @@ def main() -> int:
                 assert p["source_id"] in sids, f"{cid}: {pid} source {p['source_id']} missing from expected_source_ids"
                 assert p["locator"] in locs, f"{cid}: {pid} locator '{p['locator']}' missing from expected_provision_locators"
                 assert p["jurisdiction"] == scen["jurisdiction_requested"], f"{cid}: jurisdiction mismatch on {pid}"
-    print("      All 20 Sa-01 cases verified against documents.csv & passages.csv (OK)")
+    print("      All 20 Sa-01 cases (SYN-CASE-001..020) verified against documents.csv & passages.csv (OK)")
 
     # 4. Live SQLite Sample Extraction & Answer-Index Gate Confirmation
     print("\n[4/5] Running SQLite sample extraction & answer-index gate checks...")
@@ -148,6 +193,8 @@ def main() -> int:
         assert lookup(conn, "India", "PASS-002")["status"] == "abstained"
         assert lookup(conn, "India", "PASS-029")["status"] == "abstained"
         assert lookup(conn, "India", "PASS-032")["status"] == "abstained"
+        assert lookup(conn, "India", "PASS-034")["status"] == "abstained"
+        assert lookup(conn, "India", "PASS-038")["status"] == "abstained"
 
         activated_ids = activate_h02(conn)
         assert activated_ids == ("PASS-002", "PASS-003", "PASS-004")
@@ -165,8 +212,11 @@ def main() -> int:
         res_p4 = lookup(conn, "India", "Schedule E logo")
         assert res_p4["status"] == "answered" and res_p4["evidence"][0]["locator"] == "Regulation 8 & Regulation 13(a)"
 
-        # Negative / quarantine / jurisdiction isolation checks
-        for blocked_phrase in ("PASS-001", "PASS-015", "PASS-029", "PASS-032", "Rule 170", "benefit sharing"):
+        # Negative / quarantine / unverified / jurisdiction isolation checks
+        for blocked_phrase in (
+            "PASS-001", "PASS-015", "PASS-029", "PASS-032", "PASS-034",
+            "PASS-038", "PASS-039", "Rule 170", "benefit sharing", "chromatographic",
+        ):
             blocked = lookup(conn, "India", blocked_phrase)
             assert blocked["status"] == "abstained" and blocked["claims"] == [], f"{blocked_phrase} leaked: {blocked}"
         assert lookup(conn, "international_overview", "PASS-002")["status"] == "abstained"
