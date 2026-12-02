@@ -449,3 +449,36 @@ def test_referral_export_plain_text_endpoint(client: TestClient):
     assert "Synthetic Cooling Decoction" in response.text
     assert "Contract Version: 1.0.0" in response.text
     assert "Disclaimer:" in response.text
+
+
+def test_referral_export_json_and_text_id_parity_with_cors(client: TestClient):
+    """Client forwarding request_id as intake_id keeps JSON and .txt exports synchronized with CORS."""
+    payload = {
+        "formulation_title": "Synthetic Export Alignment Blend",
+        "ingredients": ["Withania somnifera", "Novel Isolate Q"],
+        "intended_use": "medicinal",
+        "has_novel_ingredient": True,
+        "jurisdiction": "International",
+        "language": "en",
+    }
+    json_resp = client.post(
+        "/api/v1/referral/export",
+        json=payload,
+        headers={"Origin": "http://127.0.0.1:3000"},
+    )
+    assert json_resp.status_code == 200
+    assert json_resp.headers.get("access-control-allow-origin") == "http://127.0.0.1:3000"
+    json_data = json_resp.json()
+    _assert_matches_exchange_contract(json_data)
+    assert json_data["jurisdiction"] == "international_overview"
+
+    txt_resp = client.post(
+        "/api/v1/referral/export/text",
+        json={**payload, "intake_id": json_data["request_id"]},
+        headers={"Origin": "http://127.0.0.1:3000"},
+    )
+    assert txt_resp.status_code == 200
+    assert txt_resp.headers.get("access-control-allow-origin") == "http://127.0.0.1:3000"
+    assert json_data["request_id"] in txt_resp.text
+    for forbidden in ("cdsco", "ayush", "fssai", "charaka", "india"):
+        assert forbidden not in txt_resp.text.lower()
