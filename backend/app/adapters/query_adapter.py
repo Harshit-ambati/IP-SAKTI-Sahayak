@@ -38,6 +38,7 @@ from ..models.schemas import (
     EvidencePassage,
     EvidenceStatusEnum,
     JurisdictionEnum,
+    LanguageEnum,
     Claim,
 )
 
@@ -197,6 +198,55 @@ def _tokenize_query(query: str) -> List[str]:
 def _extract_locators(query: str) -> List[str]:
     """Extracts explicit statutory locators like 3(p), 3(a), 2(b) from query."""
     return _LOCATOR_PATTERN.findall(query.lower())
+
+
+def _has_non_latin_letters(text: str) -> bool:
+    """Return True when query text includes non-ASCII alphabetic script characters."""
+    return any(ch.isalpha() and not ch.isascii() for ch in text)
+
+
+def _apply_english_fallback_metadata(
+    requested_language: LanguageEnum,
+    answer_text: str,
+    assumptions: List[str],
+    limitations: List[str],
+) -> tuple[LanguageEnum, LanguageEnum, bool, str, List[str], List[str]]:
+    """Return truthful output language metadata and explicit fallback disclosures."""
+    output_language = LanguageEnum.EN
+    fallback_applied = requested_language != output_language
+    if not fallback_applied:
+        return (
+            output_language,
+            requested_language,
+            False,
+            answer_text,
+            list(assumptions),
+            list(limitations),
+        )
+
+    req_code = requested_language.value
+    updated_answer = (
+        f"[ENGLISH FALLBACK NOTICE: Requested language '{req_code}' is unavailable for live "
+        f"answer synthesis; response content is provided in English ('en').]\n\n"
+        f"{answer_text}"
+    )
+    updated_assumptions = [
+        *assumptions,
+        f"Caller requested language '{req_code}'; live backend synthesis fell back to English ('en').",
+    ]
+    updated_limitations = [
+        f"Language fallback disclosure: Requested language '{req_code}' is not yet supported for "
+        "live legal guidance synthesis; this output is returned in English ('en').",
+        *limitations,
+    ]
+    return (
+        output_language,
+        requested_language,
+        True,
+        updated_answer,
+        updated_assumptions,
+        updated_limitations,
+    )
 
 
 def _extract_substantive_terms(
@@ -458,6 +508,61 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
             else None
         )
 
+        # 0. Unsupported query script check (e.g. Hindi-only query with no Latin/ASCII search tokens):
+        # explain supported query languages clearly instead of implying the corpus lacks evidence.
+        if not _tokenize_query(request.query) and _has_non_latin_letters(request.query):
+            unsupported_text = (
+                "Live backend retrieval did not execute because the current retrieval tokenizer supports "
+                "English queries and Latin-script statutory locators (such as 'Section 3(p)' or "
+                f"'Rule 2(eb)') only. Non-Latin script queries (such as Hindi-only text) under "
+                f"{request.jurisdiction.value} jurisdiction cannot yet be matched safely, so this "
+                "abstention reflects a query-language retrieval limitation rather than an absence of "
+                "evidence in the corpus. Please retry with English keywords or a Latin-script "
+                "statutory locator."
+            )
+            unsupported_assumptions = [
+                "Submitted query contains non-Latin script without searchable English/Latin tokens "
+                "or statutory locators; live corpus search did not run.",
+            ]
+            unsupported_limitations = [
+                "Supported query-language limit: Live FTS5 search currently accepts English queries "
+                "and ASCII Latin-script statutory locators only.",
+                "Hindi-script retrieval expansion is tracked separately; this abstention does not "
+                "indicate missing corpus coverage.",
+                "Informational guidance only; does not constitute formal legal counsel.",
+            ]
+            (
+                out_lang,
+                req_lang,
+                fallback_flag,
+                final_text,
+                final_assumptions,
+                final_limitations,
+            ) = _apply_english_fallback_metadata(
+                request.language,
+                unsupported_text,
+                unsupported_assumptions,
+                unsupported_limitations,
+            )
+            return AnswerResult(
+                status=AnswerStatusEnum.ABSTAINED,
+                jurisdiction=request.jurisdiction,
+                language=out_lang,
+                requested_language=req_lang,
+                language_fallback=fallback_flag,
+                provisional_class=provisional_class,
+                answer_text=final_text,
+                assumptions=final_assumptions,
+                claims=[],
+                cited_provisions=[],
+                evidence=[],
+                limitations=final_limitations,
+                evidence_status=EvidenceStatusEnum.INSUFFICIENT,
+                corpus_version="v0.2-fts5-adapter",
+                model_version="fts5-retrieval-adapter-v1",
+                is_synthetic_fixture=False,
+            )
+
         # 1. Retrieve candidate pool from index (larger than final output limit so
         # rare substantive terms are not crowded out by generic legal terms).
         raw_passages = self.search_passages(
@@ -488,23 +593,38 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
                     "verified source provisions."
                 )
             )
-            return AnswerResult(
-                status=AnswerStatusEnum.ABSTAINED,
-                jurisdiction=request.jurisdiction,
-                language=request.language,
-                provisional_class=provisional_class,
-                answer_text=reason,
-                assumptions=[
+            (
+                out_lang,
+                req_lang,
+                fallback_flag,
+                final_text,
+                final_assumptions,
+                final_limitations,
+            ) = _apply_english_fallback_metadata(
+                request.language,
+                reason,
+                [
                     "No matching passages with activated=1 status exist for this inquiry.",
                     "Strict safety gate prevents ungrounded legal assertions.",
                 ],
-                claims=[],
-                cited_provisions=[],
-                evidence=[],
-                limitations=[
+                [
                     "Abstained due to absence of verified statutory evidence.",
                     "Informational guidance only; does not constitute formal legal counsel.",
                 ],
+            )
+            return AnswerResult(
+                status=AnswerStatusEnum.ABSTAINED,
+                jurisdiction=request.jurisdiction,
+                language=out_lang,
+                requested_language=req_lang,
+                language_fallback=fallback_flag,
+                provisional_class=provisional_class,
+                answer_text=final_text,
+                assumptions=final_assumptions,
+                claims=[],
+                cited_provisions=[],
+                evidence=[],
+                limitations=final_limitations,
                 evidence_status=EvidenceStatusEnum.INSUFFICIENT,
                 corpus_version="v0.2-fts5-adapter",
                 model_version="fts5-retrieval-adapter-v1",
@@ -534,28 +654,43 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
                 if substantive_terms
                 else "unsupported statutory subject"
             )
-            return AnswerResult(
-                status=AnswerStatusEnum.ABSTAINED,
-                jurisdiction=request.jurisdiction,
-                language=request.language,
-                provisional_class=provisional_class,
-                answer_text=(
+            (
+                out_lang,
+                req_lang,
+                fallback_flag,
+                final_text,
+                final_assumptions,
+                final_limitations,
+            ) = _apply_english_fallback_metadata(
+                request.language,
+                (
                     f"The inquiry concerns subject matter ({unsupported_subjects}) for which no supporting "
                     f"statutory provisions or approved evidence exist in the indexed corpus under {request.jurisdiction.value} "
                     f"jurisdiction. While general or procedural patent provisions exist, they do not address this "
                     "specific subject. The system abstains from generating substantive claims to prevent ungrounded legal advice."
                 ),
-                assumptions=[
+                [
                     f"Query contains substantive subject constraints ({unsupported_subjects}) absent from retrieved provisions.",
                     "Answerability gate prevents lexical overlap on procedural words or section locators from creating false support.",
                 ],
-                claims=[],
-                cited_provisions=[],
-                evidence=[],
-                limitations=[
+                [
                     "Abstained: Retrieved passages do not address the query's material subject.",
                     "Procedural term overlap or locator presence alone does not establish legal answerability.",
                 ],
+            )
+            return AnswerResult(
+                status=AnswerStatusEnum.ABSTAINED,
+                jurisdiction=request.jurisdiction,
+                language=out_lang,
+                requested_language=req_lang,
+                language_fallback=fallback_flag,
+                provisional_class=provisional_class,
+                answer_text=final_text,
+                assumptions=final_assumptions,
+                claims=[],
+                cited_provisions=[],
+                evidence=[],
+                limitations=final_limitations,
                 evidence_status=EvidenceStatusEnum.INSUFFICIENT,
                 corpus_version="v0.2-fts5-adapter",
                 model_version="fts5-retrieval-adapter-v1",
@@ -624,17 +759,33 @@ class SQLiteFTS5QueryAdapter(QueryEngineAdapter):
             "Evidence is constrained strictly to the selected jurisdiction.",
         ]
 
+        (
+            out_lang,
+            req_lang,
+            fallback_flag,
+            final_text,
+            final_assumptions,
+            final_limitations,
+        ) = _apply_english_fallback_metadata(
+            request.language,
+            answer_text,
+            assumptions,
+            limitations,
+        )
+
         return AnswerResult(
             status=AnswerStatusEnum.ANSWERED,
             jurisdiction=request.jurisdiction,
-            language=request.language,
+            language=out_lang,
+            requested_language=req_lang,
+            language_fallback=fallback_flag,
             provisional_class=provisional_class,
-            answer_text=answer_text,
-            assumptions=assumptions,
+            answer_text=final_text,
+            assumptions=final_assumptions,
             claims=claims,
             cited_provisions=cited_provisions,
             evidence=supported_passages,
-            limitations=limitations,
+            limitations=final_limitations,
             evidence_status=evidence_status,
             corpus_version="v0.2-fts5-adapter",
             model_version="fts5-retrieval-adapter-v1",
