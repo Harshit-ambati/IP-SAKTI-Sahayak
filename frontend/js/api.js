@@ -34,13 +34,30 @@
  * Do NOT embed legal decision logic here. Render what the API returns.
  */
 
-const MOCK_MODE = true; // ← flip to false when connecting to Su-01 backend
+const MOCK_MODE = false; // A-04: real API default; use ?mock=1 for offline fixture mode
 const API_BASE_URL = "http://127.0.0.1:8000"; // matches backend/README.md uvicorn --host 127.0.0.1 --port 8000
 const MOCK_BASE_URL = "../mocks";
 const MOCK_DELAY_MS = 800; // simulate network latency in mock mode
 
 export function isMockMode() {
-  return MOCK_MODE;
+  if (MOCK_MODE) return true;
+  try {
+    if (typeof window !== "undefined" && window.location) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mock") === "1") {
+        sessionStorage.setItem("sakti_mock_mode", "1");
+        return true;
+      }
+      if (params.get("mock") === "0") {
+        sessionStorage.removeItem("sakti_mock_mode");
+        return false;
+      }
+    }
+    if (typeof sessionStorage !== "undefined") {
+      return sessionStorage.getItem("sakti_mock_mode") === "1";
+    }
+  } catch (_) {}
+  return false;
 }
 
 function delay(ms) {
@@ -85,7 +102,7 @@ async function fetchReal(method, path, body) {
  * @returns {Promise<ClassificationResult>}
  */
 export async function classify(intakePayload) {
-  if (MOCK_MODE) return fetchMock("classify.json");
+  if (isMockMode()) return fetchMock("classify.json");
   return fetchReal("POST", "/api/v1/classify", intakePayload);
 }
 
@@ -102,7 +119,7 @@ export async function classify(intakePayload) {
  * @returns {Promise<AnswerResult>}
  */
 export async function answer(answerPayload) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     // Keep India/International and EN/HI mock responses strictly separated
     const isIntl = answerPayload?.jurisdiction === "International";
     const isHi = answerPayload?.language === "hi";
@@ -123,7 +140,7 @@ export async function answer(answerPayload) {
  * @returns {Promise<{total: number, items: SourceRecord[]}>}
  */
 export async function getSources(params = {}) {
-  if (MOCK_MODE) return fetchMock("source-list.json");
+  if (isMockMode()) return fetchMock("source-list.json");
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   ).toString();
@@ -138,7 +155,7 @@ export async function getSources(params = {}) {
  * @returns {Promise<SourceRecord>}
  */
 export async function getSourceDetail(sourceId) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     const list = await fetchMock("source-list.json");
     const matched = (list.items || []).find((s) => s.source_id === sourceId);
     if (matched) return matched;
@@ -156,7 +173,7 @@ export async function getSourceDetail(sourceId) {
  * @returns {Promise<{total: number, items: EvidencePassage[]}>}
  */
 export async function getPassages(params = {}) {
-  if (MOCK_MODE) return fetchMock("passages.json");
+  if (isMockMode()) return fetchMock("passages.json");
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   ).toString();
@@ -171,11 +188,36 @@ export async function getPassages(params = {}) {
  * @returns {Promise<EvidencePassage|null>}
  */
 export async function getPassageDetail(passageId) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     const data = await fetchMock("passages.json");
     return (data.items || []).find((p) => p.passage_id === passageId) || null;
   }
   return fetchReal("GET", `/api/v1/passages/${encodeURIComponent(passageId)}`, null);
+}
+
+/**
+ * lookupProvision — POST /api/v1/provisions/lookup (H-02)
+ * Maps UI jurisdiction ("India" | "International") to H-02 Literal ("India" | "international_overview").
+ *
+ * @param {string} jurisdiction
+ * @param {string} phrase
+ * @returns {Promise<Object>}
+ */
+export async function lookupProvision(jurisdiction, phrase) {
+  const mappedJur = /^india$/i.test(String(jurisdiction)) ? "India" : "international_overview";
+  if (isMockMode()) {
+    await delay(200);
+    return {
+      status: "mock_unavailable",
+      jurisdiction: mappedJur,
+      phrase,
+      note: "Provision lookup requires live backend (H-02 /api/v1/provisions/lookup).",
+    };
+  }
+  return fetchReal("POST", "/api/v1/provisions/lookup", {
+    jurisdiction: mappedJur,
+    phrase: String(phrase || "").trim(),
+  });
 }
 
 /**
@@ -189,18 +231,18 @@ export async function getPassageDetail(passageId) {
  * @returns {Promise<ReferralPacket>}
  */
 export async function exportReferral(intakePayload) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     await delay(MOCK_DELAY_MS);
     const jur = intakePayload?.jurisdiction === "International" ? "International" : "India";
     return {
       _notice: "SYNTHETIC MOCK referral packet — not a real export.",
       packet_id: "MOCK-REF-001",
-      query_summary: "[SYNTHETIC] Mock referral summary for A-01 skeleton testing.",
+      query_summary: "[SYNTHETIC] Mock referral summary for A-04 fixture mode.",
       provisional_route: null,
       jurisdiction: jur,
       assumptions: ["[SYNTHETIC] No real intake data processed."],
       cited_provisions: ["MOCK-PROV-001 (Synthetic Placeholder — not a real provision)"],
-      unresolved_issues: ["[SYNTHETIC] This is a mock packet — connect to Su-01 for real export."],
+      unresolved_issues: ["[SYNTHETIC] This is a mock packet — connect to Su-02/Su-03 backend for real export."],
       export_timestamp: new Date().toISOString(),
       disclaimer:
         "This informational packet was generated by IP-SAKTI Sahayak for user consultation with a qualified expert. It does not constitute legal counsel.",
@@ -213,9 +255,9 @@ export async function exportReferral(intakePayload) {
  * healthCheck — GET /api/v1/health
  */
 export async function healthCheck() {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     await delay(200);
-    return { status: "mock", note: "MOCK_MODE — no real backend connection" };
+    return { status: "mock", note: "Fixture mode (?mock=1) — no real backend connection" };
   }
   return fetchReal("GET", "/api/v1/health", null);
 }

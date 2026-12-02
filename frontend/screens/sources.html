@@ -70,7 +70,11 @@
           <label for="source-search" class="form-label text-sm" id="lbl-source-search">Search</label>
           <input type="search" id="source-search" class="form-control" placeholder="Filter by ID, title, or locator…" />
         </div>
+        <div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-provision-lookup">Lookup provision (H-02)</button>
+        </div>
       </div>
+      <div id="provision-lookup-result" class="text-sm text-muted mt-2" role="status" aria-live="polite"></div>
     </div>
 
     <!-- Loading state -->
@@ -114,7 +118,7 @@
   </footer>
 
   <script type="module">
-    import { getSources, getSourceDetail, getPassages, isMockMode } from "../js/api.js";
+    import { getSources, getSourceDetail, getPassages, lookupProvision, isMockMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { filterSourcesAndPassages } from "../js/source-filter.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
@@ -301,6 +305,32 @@
     document.getElementById("jur-filter").addEventListener("change", renderAll);
     document.getElementById("topic-filter").addEventListener("change", renderAll);
     document.getElementById("source-search").addEventListener("input", renderAll);
+    document.getElementById("btn-provision-lookup").addEventListener("click", async (e) => {
+      const trigger = e.currentTarget;
+      const statusEl = document.getElementById("provision-lookup-result");
+      const phrase = (document.getElementById("source-search").value || "").trim();
+      const jur = document.getElementById("jur-filter").value;
+      const targetJur = jur === "International" ? "International" : "India";
+      if (!phrase) {
+        statusEl.textContent = _lang === "hi"
+          ? "कृपया खोज बॉक्स में प्रावधान ID या वाक्यांश दर्ज करें।"
+          : "Enter a passage ID or exact phrase in the Search box first.";
+        return;
+      }
+      statusEl.textContent = _lang === "hi" ? "खोजा जा रहा है…" : "Looking up approved provision…";
+      try {
+        const res = await lookupProvision(targetJur, phrase);
+        if (res && res.passage_id) {
+          statusEl.textContent = `${res.passage_id}: ${res.locator || ""}`;
+          openSourceDrawer(res, _lang, trigger);
+        } else {
+          statusEl.textContent = res.note || res.message || res.status || "No approved match found.";
+        }
+      } catch (err) {
+        statusEl.textContent = `Lookup error: ${err.message}`;
+      }
+    });
+
     document.getElementById("btn-clear-filters").addEventListener("click", () => {
       document.getElementById("jur-filter").value = "ALL";
       document.getElementById("topic-filter").value = "ALL";
