@@ -369,7 +369,7 @@
   </footer>
 
   <script type="module">
-    import { classify, isMockMode } from "../js/api.js";
+    import { classify, isMockMode, withPreservedMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
     import { getSavedLanguage, loadStrings, applyI18n, applyLanguageChange, bindLanguageSelector } from "../js/i18n.js";
 
@@ -540,7 +540,7 @@
       if (_pendingCtx) {
         sessionStorage.setItem("sakti_answer_ctx", JSON.stringify(_pendingCtx));
       }
-      window.location.href = "answer.html";
+      window.location.href = withPreservedMode("answer.html");
     }
 
     document.getElementById("btn-edit-intake").addEventListener("click", () => {

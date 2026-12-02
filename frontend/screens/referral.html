@@ -157,7 +157,7 @@
 
   <script type="module">
     import { exportReferral, exportReferralText, isMockMode } from "../js/api.js";
-    import { normalizeReferralPacket, formatReferralPlainText } from "../js/referral-format.js";
+    import { normalizeReferralPacket, formatReferralPlainText, toStrictReferralPacketJson } from "../js/referral-format.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     // Short-lived handoff: read once into memory and clear immediately from sessionStorage
@@ -201,8 +201,8 @@
       document.getElementById("lbl-assumptions").textContent = isHi ? "धारणाएं" : "Assumptions";
       document.getElementById("lbl-provisions").textContent = isHi ? "मिलान किए गए साक्ष्य ID" : "Matched Evidence IDs";
       document.getElementById("lbl-notes").textContent = isHi
-        ? "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में, सहेजा नहीं जाता)"
-        : "Optional consultation notes (in-memory only, not saved)";
+        ? "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में; .txt और कॉपी सारांश में शामिल)"
+        : "Optional consultation notes (in-memory only; included in .txt and Copy Summary)";
       document.getElementById("ref-notes").placeholder = isHi
         ? "डाउनलोड करने से पहले सलाहकार से पूछने के लिए प्रश्न जोड़ें…"
         : "Add any questions you want to ask a consultant before downloading…";
@@ -211,7 +211,12 @@
       document.getElementById("btn-new-query").textContent = isHi ? "नया प्रश्न शुरू करें" : "Start new query";
     }
 
-    function buildExportPayload() {
+    function buildJsonExportPayload() {
+      if (!_packet) return null;
+      return toStrictReferralPacketJson(_packet, { lang: _lang });
+    }
+
+    function buildTextExportPayload() {
       if (!_packet) return null;
       const notes = (document.getElementById("ref-notes").value || "").trim();
       return notes ? { ..._packet, user_notes: notes } : { ..._packet };
@@ -306,22 +311,29 @@
     }
 
     document.getElementById("btn-download-json").addEventListener("click", () => {
-      const payload = buildExportPayload();
+      const payload = buildJsonExportPayload();
       if (!payload) return;
-      const norm = normalizeReferralPacket(payload, { lang: _lang, exportedAt: _exportedAt });
+      const hasNotes = Boolean((document.getElementById("ref-notes").value || "").trim());
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${norm.requestId || "MOCK"}.json`;
+      a.download = `referral-${payload.request_id || "MOCK"}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      document.getElementById("ref-action-status").textContent =
-        _lang === "hi" ? "JSON पैकेट डाउनलोड किया गया।" : "Referral JSON downloaded.";
+      if (hasNotes) {
+        document.getElementById("ref-action-status").textContent =
+          _lang === "hi"
+            ? "JSON पैकेट डाउनलोड किया गया (v1 अनुबंध स्कीमा; परामर्श नोट्स .txt या कॉपी सारांश में शामिल हैं)।"
+            : "Referral JSON downloaded (strict v1 schema; consultation notes are included in .txt or Copy Summary).";
+      } else {
+        document.getElementById("ref-action-status").textContent =
+          _lang === "hi" ? "JSON पैकेट डाउनलोड किया गया।" : "Referral JSON downloaded.";
+      }
     });
 
     document.getElementById("btn-download-txt").addEventListener("click", async () => {
-      const payload = buildExportPayload();
+      const payload = buildTextExportPayload();
       if (!payload) return;
       const norm = normalizeReferralPacket(payload, { lang: _lang, exportedAt: _exportedAt });
       const text = await resolvePlainTextExport(payload);
@@ -337,7 +349,7 @@
     });
 
     document.getElementById("btn-copy-summary").addEventListener("click", async () => {
-      const payload = buildExportPayload();
+      const payload = buildTextExportPayload();
       if (!payload) return;
       const text = await resolvePlainTextExport(payload);
       const statusEl = document.getElementById("ref-action-status");

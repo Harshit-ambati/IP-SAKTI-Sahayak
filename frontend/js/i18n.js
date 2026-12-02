@@ -13,6 +13,8 @@ const LANG_KEY = "sakti_lang";
 const _cache = {};
 let _langChangeSeq = 0;
 
+import { syncModeLinks } from "./api.js";
+
 const FALLBACK_NAV = {
   en: {
     home: "Home",
@@ -105,6 +107,7 @@ export function applyI18n(dict, lang) {
     const val = t(dict, key);
     if (typeof val === "string") el.setAttribute("placeholder", val);
   });
+  syncModeLinks();
 }
 
 /**

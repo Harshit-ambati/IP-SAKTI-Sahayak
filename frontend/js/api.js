@@ -38,13 +38,71 @@ const MOCK_MODE = true; // ← flip to false when connecting to Su-01 backend
 const API_BASE_URL = "http://127.0.0.1:8000"; // matches backend/README.md uvicorn --host 127.0.0.1 --port 8000
 const MOCK_BASE_URL = "../mocks";
 const MOCK_DELAY_MS = 800; // simulate network latency in mock mode
+const MODE_KEY = "sakti_mock_mode";
 
-export function isMockMode() {
+function getExplicitUrlMockParam() {
   if (typeof window !== "undefined" && window.location && window.location.search) {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mock") === "0") return false;
+    const val = params.get("mock");
+    if (val === "0" || val === "1") return val;
   }
+  return null;
+}
+
+function getEffectiveModeOverride() {
+  const urlVal = getExplicitUrlMockParam();
+  if (urlVal !== null) return urlVal;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const saved = sessionStorage.getItem(MODE_KEY);
+      if (saved === "0" || saved === "1") return saved;
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function isMockMode() {
+  const urlVal = getExplicitUrlMockParam();
+  if (urlVal !== null) {
+    try {
+      if (typeof sessionStorage !== "undefined") sessionStorage.setItem(MODE_KEY, urlVal);
+    } catch (_) {}
+    return urlVal !== "0";
+  }
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const saved = sessionStorage.getItem(MODE_KEY);
+      if (saved === "0") return false;
+      if (saved === "1") return true;
+    }
+  } catch (_) {}
   return MOCK_MODE;
+}
+
+export function withPreservedMode(url) {
+  const modeVal = getEffectiveModeOverride();
+  if (!modeVal || typeof url !== "string" || !url) return url;
+  if (/^(https?:|mailto:|tel:|javascript:|#)/i.test(url)) return url;
+  const [withoutHash, hashPart] = url.split("#");
+  if (!/\.html(?:$|\?)/i.test(withoutHash)) return url;
+  const [basePath, queryStr = ""] = withoutHash.split("?");
+  const params = new URLSearchParams(queryStr);
+  if (!params.has("mock")) {
+    params.set("mock", modeVal);
+  }
+  const qs = params.toString();
+  return `${basePath}${qs ? `?${qs}` : ""}${hashPart !== undefined ? `#${hashPart}` : ""}`;
+}
+
+export function syncModeLinks(root = typeof document !== "undefined" ? document : null) {
+  const modeVal = getEffectiveModeOverride();
+  if (!modeVal || !root || typeof root.querySelectorAll !== "function") return;
+  try {
+    root.querySelectorAll("a[href]").forEach((anchor) => {
+      const href = anchor.getAttribute("href");
+      if (href) anchor.setAttribute("href", withPreservedMode(href));
+    });
+  } catch (_) {}
 }
 
 function delay(ms) {
@@ -89,7 +147,7 @@ async function fetchReal(method, path, body) {
  * @returns {Promise<ClassificationResult>}
  */
 export async function classify(intakePayload) {
-  if (MOCK_MODE) return fetchMock("classify.json");
+  if (isMockMode()) return fetchMock("classify.json");
   return fetchReal("POST", "/api/v1/classify", intakePayload);
 }
 
@@ -106,7 +164,7 @@ export async function classify(intakePayload) {
  * @returns {Promise<AnswerResult>}
  */
 export async function answer(answerPayload) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     // Keep India/International and EN/HI mock responses strictly separated
     const isIntl = answerPayload?.jurisdiction === "International";
     const isHi = answerPayload?.language === "hi";
@@ -127,7 +185,7 @@ export async function answer(answerPayload) {
  * @returns {Promise<{total: number, items: SourceRecord[]}>}
  */
 export async function getSources(params = {}) {
-  if (MOCK_MODE) return fetchMock("source-list.json");
+  if (isMockMode()) return fetchMock("source-list.json");
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   ).toString();
@@ -142,7 +200,7 @@ export async function getSources(params = {}) {
  * @returns {Promise<SourceRecord>}
  */
 export async function getSourceDetail(sourceId) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     const list = await fetchMock("source-list.json");
     const matched = (list.items || []).find((s) => s.source_id === sourceId);
     if (matched) return matched;
@@ -160,7 +218,7 @@ export async function getSourceDetail(sourceId) {
  * @returns {Promise<{total: number, items: EvidencePassage[]}>}
  */
 export async function getPassages(params = {}) {
-  if (MOCK_MODE) return fetchMock("passages.json");
+  if (isMockMode()) return fetchMock("passages.json");
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   ).toString();
@@ -175,7 +233,7 @@ export async function getPassages(params = {}) {
  * @returns {Promise<EvidencePassage|null>}
  */
 export async function getPassageDetail(passageId) {
-  if (MOCK_MODE) {
+  if (isMockMode()) {
     const data = await fetchMock("passages.json");
     return (data.items || []).find((p) => p.passage_id === passageId) || null;
   }

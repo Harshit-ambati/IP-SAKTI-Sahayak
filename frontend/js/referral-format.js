@@ -91,3 +91,59 @@ export function formatReferralPlainText(packet, { lang = "en", exportedAt = "" }
   lines.push("", "Disclaimer:", norm.disclaimer);
   return lines.join("\n") + "\n";
 }
+
+const VALID_V1_ROUTES = new Set([
+  "classical_generic",
+  "patent_proprietary",
+  "novel_non_classical",
+  "phytopharmaceutical",
+  "ayurveda_aahara",
+  "cosmetic",
+  "unknown",
+]);
+
+export function toStrictReferralPacketJson(packet = {}, { lang = "en" } = {}) {
+  const norm = normalizeReferralPacket(packet, { lang });
+  const mappedRoute = norm.route === "unknown_ambiguous" ? "unknown" : norm.route;
+  const route = VALID_V1_ROUTES.has(mappedRoute) ? mappedRoute : "unknown";
+
+  const evidenceIds = [];
+  const seenIds = new Set();
+  for (const id of norm.evidenceIds) {
+    const clean = String(id || "").trim();
+    if (clean && !seenIds.has(clean)) {
+      seenIds.add(clean);
+      evidenceIds.push(clean);
+    }
+  }
+
+  const assumptions = norm.assumptions
+    .map((item) => String(item ?? "").trim())
+    .filter(Boolean);
+
+  const unresolvedIssues = norm.unresolvedIssues
+    .map((item) => String(item ?? "").trim())
+    .filter(Boolean);
+  if (unresolvedIssues.length === 0) {
+    unresolvedIssues.push("Independent verification required prior to formal regulatory or IP filing.");
+  }
+
+  const rawLang = String(norm.language || lang || "en").trim().toLowerCase();
+  const safeLang = /^[a-z]{2,3}$/.test(rawLang) ? rawLang : "en";
+  const rawReqId = String(norm.requestId || "").trim();
+  const safeReqId = rawReqId && rawReqId !== "—" ? rawReqId : "MOCK-REF-001";
+  const rawQuestion = String(norm.question || "").trim();
+  const safeQuestion = rawQuestion && rawQuestion !== "—" ? rawQuestion : "Referral intake dossier.";
+
+  return {
+    contract_version: "1.0.0",
+    request_id: safeReqId,
+    jurisdiction: norm.isIntl ? "international_overview" : "India",
+    language: safeLang,
+    question: safeQuestion,
+    route,
+    assumptions,
+    evidence_ids: evidenceIds,
+    unresolved_issues: unresolvedIssues,
+  };
+}
