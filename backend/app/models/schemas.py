@@ -5,7 +5,7 @@ Intake, ClassificationResult, SourceRecord, EvidencePassage, AnswerResult, Refer
 """
 
 from enum import Enum
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 
@@ -126,6 +126,13 @@ class Intake(BaseModel):
         default=LanguageEnum.EN,
         description="Selected language."
     )
+
+    @field_validator("jurisdiction", mode="before")
+    @classmethod
+    def _normalize_jurisdiction_token(cls, value):
+        if isinstance(value, str) and value.strip() == "international_overview":
+            return JurisdictionEnum.INTERNATIONAL.value
+        return value
 
     @field_validator("formulation_title")
     @classmethod
@@ -384,22 +391,87 @@ class AnswerResult(BaseModel):
 
 # --- 5. Referral Packet ---
 
+ContractJurisdiction = Literal["India", "international_overview"]
+ContractRoute = Literal[
+    "classical_generic",
+    "patent_proprietary",
+    "novel_non_classical",
+    "phytopharmaceutical",
+    "ayurveda_aahara",
+    "cosmetic",
+    "unknown",
+]
+
+
 class ReferralPacket(BaseModel):
     """
-    User-controlled referral packet for export to a qualified IP attorney or Ayush expert.
+    User-controlled referral packet strictly aligned with contracts/v1/sahayak.schema.json#/$defs/ReferralPacket.
     """
-    packet_id: str = Field(..., description="Unique packet identifier.")
-    query_summary: str = Field(..., description="Summary of query and facts.")
-    provisional_route: Optional[ProvisionalRouteEnum] = Field(default=None)
-    jurisdiction: JurisdictionEnum = Field(default=JurisdictionEnum.INDIA)
-    assumptions: List[str] = Field(default_factory=list)
-    cited_provisions: List[str] = Field(default_factory=list)
-    unresolved_issues: List[str] = Field(default_factory=list)
-    export_timestamp: str = Field(..., description="ISO 8601 timestamp.")
-    disclaimer: str = Field(
-        default="This packet was prepared by IP-SAKTI Sahayak as an informational summary. It does not constitute formal legal counsel.",
-        description="Legal disclaimer."
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["1.0.0"] = Field(
+        default="1.0.0",
+        description="Exchange contract version.",
     )
+    request_id: str = Field(
+        ...,
+        min_length=1,
+        description="Unique referral request identifier.",
+    )
+    jurisdiction: ContractJurisdiction = Field(
+        default="India",
+        description="Contract jurisdiction ('India' or 'international_overview').",
+    )
+    language: str = Field(
+        default="en",
+        pattern=r"^[a-z]{2,3}$",
+        description="Selected two- or three-letter lowercase language code.",
+    )
+    question: str = Field(
+        ...,
+        min_length=1,
+        description="Summary of the referral inquiry and formulation facts.",
+    )
+    route: ContractRoute = Field(
+        default="unknown",
+        description="Normalized provisional route token from the v1 exchange contract.",
+    )
+    assumptions: List[str] = Field(
+        default_factory=list,
+        description="Explicit scope and factual assumptions.",
+    )
+    evidence_ids: List[str] = Field(
+        default_factory=list,
+        description="Unique approved passage IDs supporting the referral, or [] when unmatched.",
+    )
+    unresolved_issues: List[str] = Field(
+        ...,
+        min_length=1,
+        description="Unresolved factual, evidence, or regulatory points requiring counsel.",
+    )
+
+    @field_validator("evidence_ids")
+    @classmethod
+    def _validate_unique_evidence_ids(cls, values: List[str]) -> List[str]:
+        cleaned: List[str] = []
+        seen: set[str] = set()
+        for item in values:
+            part = item.strip()
+            if not part:
+                raise ValueError("evidence_ids entries must be non-empty strings.")
+            if part in seen:
+                raise ValueError(f"Duplicate passage ID in evidence_ids: {part}")
+            seen.add(part)
+            cleaned.append(part)
+        return cleaned
+
+    @field_validator("unresolved_issues")
+    @classmethod
+    def _validate_non_empty_unresolved_issues(cls, values: List[str]) -> List[str]:
+        cleaned = [item.strip() for item in values if item.strip()]
+        if not cleaned:
+            raise ValueError("unresolved_issues must contain at least one non-empty item.")
+        return cleaned
 
 
 # --- 6. Health & Auxiliary Responses ---

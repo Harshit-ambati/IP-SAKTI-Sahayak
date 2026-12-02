@@ -211,7 +211,7 @@ Validates legal query and jurisdiction. Returns structured answer with explicit 
 Allows frontend cards and citation popups to resolve exact source documents and statutory locators. Unknown IDs return HTTP 404 with clean descriptive errors.
 
 ### 4.5 Referral Packet Export: `POST /api/v1/referral/export`
-Generates a user-controlled referral packet containing intake facts, statutory provisions, and unresolved issues for export to a professional attorney or Ayush practitioner. No automated third-party messages are transmitted.
+Generates a user-controlled referral packet conforming to [`contracts/v1/sahayak.schema.json`](../contracts/v1/sahayak.schema.json) (`#/$defs/ReferralPacket`) for export to professional counsel, plus plain-text summaries via `POST /api/v1/referral/export/text`. No automated third-party messages are transmitted.
 
 ### 4.6 H-02 local provision lookup
 
@@ -241,7 +241,7 @@ The integration tests verify resolution through the application source and passa
 ### 4.8 Su-03 referral export, validation, and staff RBAC
 
 - **Jurisdiction-isolated referral export (`POST /api/v1/referral/export`, `POST /api/v1/referral/export/text`):**
-  Computes India provisional routes from `Intake` and resolves strictly route-matched, approved, non-synthetic `India` passages (returning zero `evidence_ids` and explicitly labeled provisional pointers when no passage matches). `International` dossiers bypass India domestic classification routes and statutory advisories across both JSON and `.txt` exports, scoping citations to approved `International` treaties or provisional multilateral pointers.
+  Emits a v1 exchange-contract `ReferralPacket` (`contract_version`, `request_id`, `jurisdiction: "India" | "international_overview"`, `language`, `question`, `route` with `"unknown"`, `assumptions`, `evidence_ids`, `unresolved_issues`) and accepts both `"International"` and `"international_overview"` on `Intake`. Resolves strictly route-matched, approved, non-synthetic passages (returning `evidence_ids: []` and explicitly labeled provisional pointers when no passage matches), and keeps Indian statutory classifications and advisories out of International `/classify`, JSON referral, and `.txt` referral outputs.
 - **Sanitized server-side validation (`schemas.py`, `main.py`):**
   Rejects whitespace-only formulation titles/queries/ingredients, unknown `intended_use` values, and oversized ingredient arrays with HTTP 422 while stripping raw `input` echoes from validation responses so secrets and formulations are never echoed or logged.
 - **Staff authentication & corpus RBAC (`POST /api/v1/auth/{login,logout}`, `GET /api/v1/auth/me`, `/api/v1/admin/*`):**

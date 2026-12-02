@@ -105,45 +105,50 @@ def _dedupe_preserve_order(items: list[str]) -> list[str]:
     return ordered
 
 
-def _build_referral_packet(intake: Intake, conn: sqlite3.Connection) -> tuple[ReferralPacket, list[str]]:
-    packet_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
+def _normalize_contract_route(route: ProvisionalRouteEnum) -> str:
+    if route == ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS:
+        return "unknown"
+    return route.value
+
+
+def _build_referral_packet(
+    intake: Intake,
+    conn: sqlite3.Connection,
+) -> tuple[ReferralPacket, str, list[str]]:
+    request_id = intake.intake_id or f"REF-{uuid.uuid4().hex[:8].upper()}"
     timestamp = datetime.now(timezone.utc).isoformat()
     jurisdiction = intake.jurisdiction or JurisdictionEnum.INDIA
     is_international = jurisdiction == JurisdictionEnum.INTERNATIONAL
+    contract_jurisdiction = "international_overview" if is_international else "India"
 
     if is_international:
-        route = ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS
+        raw_route = ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS
+        contract_route = "unknown"
         classification_provisions: list[str] = []
         unresolved_issues: list[str] = []
     else:
         classification = classify_formulation(intake)
-        route = classification.provisional_route
+        raw_route = classification.provisional_route
+        contract_route = _normalize_contract_route(raw_route)
         classification_provisions = list(classification.governing_provisions)
         unresolved_issues = list(classification.missing_facts)
 
-    cited_provisions, evidence_ids = _lookup_approved_referral_citations(conn, jurisdiction, route)
-
-    if not cited_provisions:
-        if is_international:
-            cited_provisions = [
-                "WIPO GRATK Treaty Overview [Provisional international pointer — not verified legal-answer evidence; country-specific export rules excluded]"
-            ]
-        else:
-            cited_provisions = [
-                f"{prov} [Provisional routing pointer — not verified legal-answer evidence; formal passage activation pending]"
-                for prov in classification_provisions
-            ] or [
-                "Provisional routing pointer — not verified legal-answer evidence; no matching approved provisions loaded"
-            ]
+    matched_provisions, raw_evidence_ids = _lookup_approved_referral_citations(conn, jurisdiction, raw_route)
+    evidence_ids = _dedupe_preserve_order(raw_evidence_ids)
 
     if is_international:
+        if not evidence_ids:
+            unresolved_issues.append(
+                "Provisional international pointer (not verified legal-answer evidence; country-specific rules excluded): "
+                "WIPO GRATK Treaty Overview — formal passage activation pending."
+            )
         if intake.has_novel_ingredient:
             unresolved_issues.append(
-                "Novel ingredients require target-jurisdiction safety, toxicology, and pre-market regulatory assessment in each destination country."
+                "Novel ingredients require target-jurisdiction safety, toxicology, and pre-market regulatory assessment in each destination market."
             )
         if intake.claims_disease_cure or intake.claims_disease_treatment:
             unresolved_issues.append(
-                "Therapeutic or curative claims require jurisdiction-specific clinical substantiation and health-claim review in target markets."
+                "Therapeutic or curative claims require destination-country clinical substantiation and health-claim review in target markets."
             )
         if intake.standardized_fraction:
             unresolved_issues.append(
@@ -154,25 +159,29 @@ def _build_referral_packet(intake: Intake, conn: sqlite3.Connection) -> tuple[Re
                 "Unspecified intended use requires clarification to determine applicable product regulatory category in target jurisdictions."
             )
         unresolved_issues.append(
-            "International scope covers multilateral disclosure overview only; target-country import/export and patent counsel is required separately."
+            "Multilateral treaty overview covers international genetic-resource and traditional-knowledge disclosure principles only; target-country import/export and patent counsel is required separately."
         )
-        if not evidence_ids:
-            unresolved_issues.append(
-                "No activated approved International corpus passages matched in this snapshot; verify multilateral treaty texts directly against official portals."
-            )
         assumptions = [
             "Formulation facts reflect user declarations from an anonymous, non-persistent intake session.",
-            "Legal scope is strictly isolated to International multilateral overview; India domestic statutory classifications and rules are excluded.",
-            "Multilateral WIPO treaty overview does not confer direct domestic compliance or country-specific export clearance.",
+            "Legal scope is strictly isolated to international multilateral overview; country-specific domestic regulatory rules are excluded.",
+            "Multilateral WIPO treaty overview does not confer direct domestic compliance or target-country export clearance.",
         ]
-        summary = (
-            f"Referral intake dossier for: {intake.formulation_title}. "
-            f"Jurisdiction: {jurisdiction.value}. "
+        question = (
+            f"International multilateral overview referral for: {intake.formulation_title}. "
+            f"Jurisdiction: {contract_jurisdiction}. "
             f"Intended use: {intake.intended_use}. "
-            f"Provisional route: {route.value} (multilateral international overview only; India domestic statutory routes excluded). "
+            f"Route: {contract_route}. "
             f"Ingredients listed: {', '.join(intake.ingredients)}."
         )
     else:
+        if not evidence_ids:
+            for prov in classification_provisions:
+                unresolved_issues.append(
+                    f"Provisional routing pointer (not verified legal-answer evidence; formal passage activation pending): {prov}"
+                )
+            unresolved_issues.append(
+                "No activated approved corpus passages matched this provisional route; verify provisions directly against official portals."
+            )
         if intake.has_novel_ingredient:
             unresolved_issues.append(
                 "Novel or non-classical ingredients require safety, toxicology, and CDSCO/Ayush regulatory validation."
@@ -193,55 +202,80 @@ def _build_referral_packet(intake: Intake, conn: sqlite3.Connection) -> tuple[Re
             unresolved_issues.append(
                 "Lack of classical authoritative text citation requires proprietary or non-classical regulatory verification."
             )
-        if not evidence_ids:
+        if not unresolved_issues:
             unresolved_issues.append(
-                "No activated approved corpus passages matched this provisional route; verify provisions directly against official portals."
+                "Independent verification by a qualified Ayurveda regulatory expert or patent attorney is required prior to formal regulatory or patent filing."
             )
         assumptions = [
             "Formulation facts reflect user declarations from an anonymous, non-persistent intake session.",
-            f"Legal citations are strictly isolated to {jurisdiction.value} scope.",
+            "Legal scope is strictly isolated to India jurisdiction.",
             "Independent verification of botanical species identity, plant parts, and First Schedule compliance is required.",
         ]
-        summary = (
+        question = (
             f"Referral intake dossier for: {intake.formulation_title}. "
-            f"Jurisdiction: {jurisdiction.value}. "
+            f"Jurisdiction: {contract_jurisdiction}. "
             f"Intended use: {intake.intended_use}. "
-            f"Provisional route: {route.value}. "
+            f"Route: {contract_route}. "
             f"Ingredients listed: {', '.join(intake.ingredients)}."
         )
 
+    for prov in matched_provisions:
+        assumptions.append(f"Matched approved corpus provision: {prov}")
+
     packet = ReferralPacket(
-        packet_id=packet_id,
-        query_summary=summary,
-        provisional_route=route,
-        jurisdiction=jurisdiction,
+        contract_version="1.0.0",
+        request_id=request_id,
+        jurisdiction=contract_jurisdiction,
+        language=intake.language.value,
+        question=question,
+        route=contract_route,
         assumptions=assumptions,
-        cited_provisions=cited_provisions,
+        evidence_ids=evidence_ids,
         unresolved_issues=_dedupe_preserve_order(unresolved_issues),
-        export_timestamp=timestamp,
-        disclaimer=(
+    )
+    return packet, timestamp, matched_provisions
+
+
+def _format_plain_text_dossier(
+    packet: ReferralPacket,
+    export_timestamp: str,
+    matched_provisions: list[str],
+) -> str:
+    assumptions = packet.assumptions or ["None recorded"]
+    provisions = matched_provisions or [
+        "None (no approved corpus passage matched; see provisional pointers under Unresolved Issues)"
+    ]
+    unresolved = packet.unresolved_issues or ["None recorded"]
+    if packet.jurisdiction == "international_overview":
+        disclaimer = (
+            "This informational packet was generated by IP-SAKTI Sahayak for user consultation "
+            "with a qualified patent attorney or international intellectual property counsel. It does not constitute legal counsel."
+        )
+    else:
+        disclaimer = (
             "This informational packet was generated by IP-SAKTI Sahayak for user consultation "
             "with a qualified Ayurveda regulatory expert or patent attorney. It does not constitute legal counsel."
-        ),
-    )
-    return packet, evidence_ids
-
-
-def _format_plain_text_dossier(packet: ReferralPacket) -> str:
-    assumptions = packet.assumptions or ["None recorded"]
-    provisions = packet.cited_provisions or ["None recorded"]
-    unresolved = packet.unresolved_issues or ["None recorded"]
+        )
     lines = [
-        f"IP-SAKTI Sahayak — Referral Dossier ({packet.packet_id})",
-        f"Exported At: {packet.export_timestamp}",
-        f"Jurisdiction: {packet.jurisdiction.value}",
-        f"Provisional Route: {packet.provisional_route.value if packet.provisional_route else 'unknown_ambiguous'}",
+        f"IP-SAKTI Sahayak — Referral Dossier ({packet.request_id})",
+        f"Contract Version: {packet.contract_version}",
+        f"Exported At: {export_timestamp}",
+        f"Jurisdiction: {packet.jurisdiction}",
+        f"Language: {packet.language}",
+        f"Provisional Route: {packet.route}",
         "",
         "Summary:",
-        packet.query_summary,
+        packet.question,
         "",
         "Assumptions:",
         *[f"- {item}" for item in assumptions],
+        "",
+        "Matched Evidence IDs:",
+        *(
+            [f"- {eid}" for eid in packet.evidence_ids]
+            if packet.evidence_ids
+            else ["- None (no verified legal-answer passage IDs cited)"]
+        ),
         "",
         "Cited Provisions:",
         *[f"- {item}" for item in provisions],
@@ -250,7 +284,7 @@ def _format_plain_text_dossier(packet: ReferralPacket) -> str:
         *[f"- {item}" for item in unresolved],
         "",
         "Disclaimer:",
-        packet.disclaimer,
+        disclaimer,
     ]
     return "\n".join(lines) + "\n"
 
@@ -260,8 +294,8 @@ def _format_plain_text_dossier(packet: ReferralPacket) -> str:
     response_model=ReferralPacket,
     summary="Export Referral Packet",
     description=(
-        "Generates a structured, user-downloadable referral packet containing intake facts, "
-        "provisional classification route, jurisdiction-scoped provisions, and unresolved issues. "
+        "Generates a structured, user-downloadable referral packet conforming to contracts/v1/sahayak.schema.json "
+        "with jurisdiction-scoped evidence IDs and unresolved issues. "
         "User initiates any contact; no automated dispatch or persistent case saving."
     ),
 )
@@ -269,15 +303,15 @@ def export_referral_packet(
     intake: Intake,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> ReferralPacket:
-    packet, evidence_ids = _build_referral_packet(intake, conn)
+    packet, timestamp, _ = _build_referral_packet(intake, conn)
     record_audit_event(
         conn,
-        request_id=packet.packet_id,
-        timestamp=packet.export_timestamp,
-        route=packet.provisional_route.value if packet.provisional_route else "unknown_ambiguous",
-        jurisdiction=packet.jurisdiction.value,
-        evidence_ids=evidence_ids,
-        versions={"referral": config.VERSION},
+        request_id=packet.request_id,
+        timestamp=timestamp,
+        route=packet.route,
+        jurisdiction=packet.jurisdiction,
+        evidence_ids=packet.evidence_ids,
+        versions={"referral": config.VERSION, "contract": packet.contract_version},
         status="referral_exported",
     )
     return packet
@@ -295,19 +329,19 @@ def export_referral_packet_text(
     intake: Intake,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> PlainTextResponse:
-    packet, evidence_ids = _build_referral_packet(intake, conn)
+    packet, timestamp, matched_provisions = _build_referral_packet(intake, conn)
     record_audit_event(
         conn,
-        request_id=packet.packet_id,
-        timestamp=packet.export_timestamp,
-        route=packet.provisional_route.value if packet.provisional_route else "unknown_ambiguous",
-        jurisdiction=packet.jurisdiction.value,
-        evidence_ids=evidence_ids,
-        versions={"referral": config.VERSION},
+        request_id=packet.request_id,
+        timestamp=timestamp,
+        route=packet.route,
+        jurisdiction=packet.jurisdiction,
+        evidence_ids=packet.evidence_ids,
+        versions={"referral": config.VERSION, "contract": packet.contract_version},
         status="referral_exported_text",
     )
     return PlainTextResponse(
-        content=_format_plain_text_dossier(packet),
+        content=_format_plain_text_dossier(packet, timestamp, matched_provisions),
         media_type="text/plain; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="referral-{packet.packet_id}.txt"'},
+        headers={"Content-Disposition": f'attachment; filename="referral-{packet.request_id}.txt"'},
     )
