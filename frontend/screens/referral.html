@@ -76,7 +76,7 @@
     <section id="screen-referral" aria-labelledby="referral-heading" hidden>
       <div class="card">
         <h2 id="referral-heading" class="card-title" data-i18n="referral.title">Professional Referral Dossier</h2>
-        <p class="card-subtitle" data-i18n="referral.subtitle">
+        <p class="card-subtitle" id="ref-subtitle" data-i18n="referral.subtitle">
           Structured dossier prepared for consultation with an AYUSH regulatory consultant, registered patent agent, or legal counsel.
         </p>
 
@@ -86,7 +86,7 @@
         </p>
 
         <div class="referral-grid text-sm">
-          <div><strong id="lbl-packet-id">Packet ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
+          <div><strong id="lbl-packet-id">Request ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
           <div><strong id="lbl-jurisdiction">Jurisdiction:</strong> <span id="ref-jurisdiction">—</span></div>
           <div><strong id="lbl-route">Provisional Route:</strong> <span id="ref-route">—</span></div>
           <div><strong id="lbl-exported-at">Exported At:</strong> <span class="font-mono" id="ref-timestamp">—</span></div>
@@ -98,19 +98,24 @@
         <h3 class="section-heading" id="lbl-assumptions">Assumptions</h3>
         <ul class="assumptions-list" id="ref-assumptions"></ul>
 
-        <h3 class="section-heading" id="lbl-provisions">Cited Provisions</h3>
+        <h3 class="section-heading" id="lbl-provisions">Matched Evidence IDs</h3>
         <ul class="limitations-list" id="ref-provisions"></ul>
 
         <h3 class="section-heading" data-i18n="referral.unresolved_issues_title">Unresolved Factual &amp; Regulatory Points</h3>
         <ul class="limitations-list" id="ref-unresolved"></ul>
 
-        <h3 class="section-heading" data-i18n="referral.suggested_practitioners_title">Official Facilitation &amp; Regulatory Contact Points</h3>
+        <h3 class="section-heading" id="lbl-practitioners" data-i18n="referral.suggested_practitioners_title">Official Facilitation &amp; Regulatory Contact Points</h3>
         <ul class="limitations-list" id="ref-practitioners">
           <li data-i18n="referral.practitioners_list.ip_facilitator">IP India Patent Facilitation Center &amp; TIFAC</li>
           <li data-i18n="referral.practitioners_list.ayush_licensing">State Licensing Authority (SLA) for AYUSH Drugs</li>
           <li data-i18n="referral.practitioners_list.nba_helpdesk">National Biodiversity Authority (NBA) Helpdesk for ABS Form 7/8</li>
           <li data-i18n="referral.practitioners_list.fssai_licensing">FSSAI Central / State Licensing Authority (Ayurveda Aahara Division)</li>
           <li data-i18n="referral.practitioners_list.tkdl_portal">CSIR-TKDL (Traditional Knowledge Digital Library) Public Information Portal</li>
+        </ul>
+        <ul class="limitations-list" id="ref-practitioners-intl" hidden>
+          <li>WIPO GRATK Treaty &amp; WIPO Lex Official Portal</li>
+          <li>Target-Country Patent Office or Registered International IP Counsel</li>
+          <li>National Regulatory Authority in Destination Market</li>
         </ul>
 
         <!-- Optional in-memory notes included only in the user's downloaded file -->
@@ -151,7 +156,8 @@
   </footer>
 
   <script type="module">
-    import { exportReferral, isMockMode } from "../js/api.js";
+    import { exportReferral, exportReferralText, isMockMode } from "../js/api.js";
+    import { normalizeReferralPacket, formatReferralPlainText, toStrictReferralPacketJson } from "../js/referral-format.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     // Short-lived handoff: read once into memory and clear immediately from sessionStorage
@@ -171,6 +177,8 @@
     });
 
     let _packet = null;
+    let _lastIntakePayload = null;
+    let _exportedAt = "";
     let _lang = getSavedLanguage();
 
     function applyReferralLabels() {
@@ -185,16 +193,16 @@
       document.getElementById("ref-user-control-note").textContent = isHi
         ? "उपयोगकर्ता-नियंत्रित निर्यात: विशेषज्ञ से संपर्क आप स्वयं करेंगे; कोई स्वचालित संदेश नहीं भेजा जाता।"
         : "User-controlled export: you initiate any contact with an expert. No automated messages are sent.";
-      document.getElementById("lbl-packet-id").textContent = isHi ? "पैकेट ID:" : "Packet ID:";
+      document.getElementById("lbl-packet-id").textContent = isHi ? "अनुरोध / पैकेट ID:" : "Request ID:";
       document.getElementById("lbl-jurisdiction").textContent = isHi ? "न्यायक्षेत्र:" : "Jurisdiction:";
       document.getElementById("lbl-route").textContent = isHi ? "अस्थायी श्रेणी:" : "Provisional Route:";
       document.getElementById("lbl-exported-at").textContent = isHi ? "निर्यात समय:" : "Exported At:";
       document.getElementById("lbl-summary").textContent = isHi ? "प्रश्न और फ़ॉर्मूलेशन सारांश" : "Query & Formulation Summary";
       document.getElementById("lbl-assumptions").textContent = isHi ? "धारणाएं" : "Assumptions";
-      document.getElementById("lbl-provisions").textContent = isHi ? "उद्धृत प्रावधान" : "Cited Provisions";
+      document.getElementById("lbl-provisions").textContent = isHi ? "मिलान किए गए साक्ष्य ID" : "Matched Evidence IDs";
       document.getElementById("lbl-notes").textContent = isHi
-        ? "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में, सहेजा नहीं जाता)"
-        : "Optional consultation notes (in-memory only, not saved)";
+        ? "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में; .txt और कॉपी सारांश में शामिल)"
+        : "Optional consultation notes (in-memory only; included in .txt and Copy Summary)";
       document.getElementById("ref-notes").placeholder = isHi
         ? "डाउनलोड करने से पहले सलाहकार से पूछने के लिए प्रश्न जोड़ें…"
         : "Add any questions you want to ask a consultant before downloading…";
@@ -203,53 +211,62 @@
       document.getElementById("btn-new-query").textContent = isHi ? "नया प्रश्न शुरू करें" : "Start new query";
     }
 
-    function buildExportPayload() {
+    function buildJsonExportPayload() {
+      if (!_packet) return null;
+      return toStrictReferralPacketJson(_packet, { lang: _lang });
+    }
+
+    function buildTextExportPayload() {
       if (!_packet) return null;
       const notes = (document.getElementById("ref-notes").value || "").trim();
       return notes ? { ..._packet, user_notes: notes } : { ..._packet };
     }
 
-    function formatPlainText(payload) {
-      const lines = [
-        `IP-SAKTI Sahayak — Referral Dossier (${payload.packet_id})`,
-        `Exported At: ${payload.export_timestamp}`,
-        `Jurisdiction: ${payload.jurisdiction}`,
-        `Provisional Route: ${payload.provisional_route || "unknown_ambiguous"}`,
-        "",
-        "Summary:",
-        payload.query_summary || "—",
-        "",
-        "Assumptions:",
-        ...(payload.assumptions || ["None"]).map(x => `- ${x}`),
-        "",
-        "Cited Provisions:",
-        ...(payload.cited_provisions || ["None"]).map(x => `- ${x}`),
-        "",
-        "Unresolved Issues:",
-        ...(payload.unresolved_issues || ["None"]).map(x => `- ${x}`),
-      ];
-      if (payload.user_notes) {
-        lines.push("", "User Consultation Notes:", payload.user_notes);
+    async function resolvePlainTextExport(payload) {
+      if (!isMockMode() && _lastIntakePayload) {
+        try {
+          const textIntake = payload.request_id && !_lastIntakePayload.intake_id
+            ? { ..._lastIntakePayload, intake_id: payload.request_id }
+            : _lastIntakePayload;
+          const serverText = await exportReferralText(textIntake);
+          if (payload.user_notes) {
+            return `${serverText.trimEnd()}\n\nUser Consultation Notes:\n${payload.user_notes}\n`;
+          }
+          return serverText;
+        } catch (_) {
+          /* fall back cleanly to formatted client summary */
+        }
       }
-      lines.push("", "Disclaimer:", payload.disclaimer || "");
-      return lines.join("\n");
+      return formatReferralPlainText(payload, { lang: _lang, exportedAt: _exportedAt });
     }
 
     function renderPacket(packet) {
       _packet = packet;
-      const jur = packet.jurisdiction || "Unknown";
+      const norm = normalizeReferralPacket(packet, { lang: _lang, exportedAt: _exportedAt });
       const badge = document.getElementById("jurisdiction-badge");
-      badge.textContent = jur;
-      badge.classList.toggle("international", jur === "International");
+      badge.textContent = norm.jurisdiction;
+      badge.classList.toggle("international", norm.isIntl);
 
-      document.getElementById("ref-disclaimer").textContent = packet.disclaimer || "";
-      document.getElementById("ref-packet-id").textContent = packet.packet_id || "—";
-      document.getElementById("ref-jurisdiction").textContent = jur;
-      document.getElementById("ref-route").textContent = packet.provisional_route || "unknown_ambiguous";
-      document.getElementById("ref-timestamp").textContent = packet.export_timestamp || "—";
-      document.getElementById("ref-summary").textContent = packet.query_summary || "—";
+      const isHi = _lang === "hi";
+      document.getElementById("ref-subtitle").textContent = norm.isIntl
+        ? (isHi
+            ? "योग्य पेटेंट वकील या अंतर्राष्ट्रीय बौद्धिक संपदा सलाहकार से परामर्श के लिए तैयार संरचित डोज़ियर।"
+            : "Structured dossier prepared for consultation with a qualified patent attorney or international intellectual property counsel.")
+        : (isHi
+            ? "आयुष नियामक सलाहकार, पंजीकृत पेटेंट एजेंट या कानूनी सलाहकार से परामर्श के लिए तैयार संरचित डोज़ियर।"
+            : "Structured dossier prepared for consultation with an AYUSH regulatory consultant, registered patent agent, or legal counsel.");
 
-      const noneText = _lang === "hi" ? "कोई दर्ज नहीं" : "None recorded";
+      document.getElementById("ref-disclaimer").textContent = norm.disclaimer;
+      document.getElementById("ref-packet-id").textContent = norm.requestId;
+      document.getElementById("ref-jurisdiction").textContent = norm.jurisdiction;
+      document.getElementById("ref-route").textContent = norm.route;
+      document.getElementById("ref-timestamp").textContent = norm.exportedAt;
+      document.getElementById("ref-summary").textContent = norm.question;
+
+      document.getElementById("ref-practitioners").hidden = norm.isIntl;
+      document.getElementById("ref-practitioners-intl").hidden = !norm.isIntl;
+
+      const noneText = isHi ? "कोई दर्ज नहीं" : "None recorded";
       const fillList = (id, items) => {
         const ul = document.getElementById(id);
         ul.innerHTML = "";
@@ -257,19 +274,30 @@
           const li = document.createElement("li"); li.textContent = item; ul.appendChild(li);
         }
       };
-      fillList("ref-assumptions", packet.assumptions);
-      fillList("ref-provisions", packet.cited_provisions);
-      fillList("ref-unresolved", packet.unresolved_issues);
+      fillList("ref-assumptions", norm.assumptions);
+      if (norm.legacyProvisions.length > 0) {
+        document.getElementById("lbl-provisions").textContent = isHi ? "उद्धृत प्रावधान" : "Cited Provisions";
+        fillList("ref-provisions", norm.legacyProvisions);
+      } else {
+        document.getElementById("lbl-provisions").textContent = isHi ? "मिलान किए गए साक्ष्य ID" : "Matched Evidence IDs";
+        const evidenceDisplay = norm.evidenceIds.length
+          ? norm.evidenceIds
+          : [isHi ? "कोई सत्यापित साक्ष्य ID उद्धृत नहीं (अनिर्णित बिंदुओं में अस्थायी संकेतक देखें)" : "None (no verified legal-answer passage IDs cited; see provisional pointers under Unresolved Issues)"];
+        fillList("ref-provisions", evidenceDisplay);
+      }
+      fillList("ref-unresolved", norm.unresolvedIssues);
 
       document.getElementById("empty-state").hidden = true;
       document.getElementById("screen-referral").hidden = false;
     }
 
     async function generateFromIntake(intakePayload) {
+      _lastIntakePayload = intakePayload;
       document.getElementById("loading-state").hidden = false;
       document.getElementById("loading-state").classList.add("visible");
       try {
         const packet = await exportReferral(intakePayload);
+        _exportedAt = packet.export_timestamp || new Date().toISOString();
         document.getElementById("loading-state").hidden = true;
         document.getElementById("loading-state").classList.remove("visible");
         renderPacket(packet);
@@ -283,27 +311,37 @@
     }
 
     document.getElementById("btn-download-json").addEventListener("click", () => {
-      const payload = buildExportPayload();
+      const payload = buildJsonExportPayload();
       if (!payload) return;
+      const hasNotes = Boolean((document.getElementById("ref-notes").value || "").trim());
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${payload.packet_id || "MOCK"}.json`;
+      a.download = `referral-${payload.request_id || "MOCK"}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      document.getElementById("ref-action-status").textContent =
-        _lang === "hi" ? "JSON पैकेट डाउनलोड किया गया।" : "Referral JSON downloaded.";
+      if (hasNotes) {
+        document.getElementById("ref-action-status").textContent =
+          _lang === "hi"
+            ? "JSON पैकेट डाउनलोड किया गया (v1 अनुबंध स्कीमा; परामर्श नोट्स .txt या कॉपी सारांश में शामिल हैं)।"
+            : "Referral JSON downloaded (strict v1 schema; consultation notes are included in .txt or Copy Summary).";
+      } else {
+        document.getElementById("ref-action-status").textContent =
+          _lang === "hi" ? "JSON पैकेट डाउनलोड किया गया।" : "Referral JSON downloaded.";
+      }
     });
 
-    document.getElementById("btn-download-txt").addEventListener("click", () => {
-      const payload = buildExportPayload();
+    document.getElementById("btn-download-txt").addEventListener("click", async () => {
+      const payload = buildTextExportPayload();
       if (!payload) return;
-      const blob = new Blob([formatPlainText(payload)], { type: "text/plain;charset=utf-8" });
+      const norm = normalizeReferralPacket(payload, { lang: _lang, exportedAt: _exportedAt });
+      const text = await resolvePlainTextExport(payload);
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${payload.packet_id || "MOCK"}.txt`;
+      a.download = `referral-${norm.requestId || "MOCK"}.txt`;
       a.click();
       URL.revokeObjectURL(url);
       document.getElementById("ref-action-status").textContent =
@@ -311,9 +349,9 @@
     });
 
     document.getElementById("btn-copy-summary").addEventListener("click", async () => {
-      const payload = buildExportPayload();
+      const payload = buildTextExportPayload();
       if (!payload) return;
-      const text = formatPlainText(payload);
+      const text = await resolvePlainTextExport(payload);
       const statusEl = document.getElementById("ref-action-status");
       try {
         await navigator.clipboard.writeText(text);

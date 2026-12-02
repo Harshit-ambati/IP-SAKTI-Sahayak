@@ -285,3 +285,29 @@ def test_classify_contradictory_food_external_use(client: TestClient):
     assert data["provisional_route"] == "unknown_ambiguous"
     assert data["referral_required"] is True
     assert any("external" in f.lower() or "contradiction" in f.lower() for f in data["missing_facts"])
+
+
+def test_classify_international_keeps_indian_law_out(client: TestClient):
+    """International intakes must never receive India statutory classifications or Act citations."""
+    for jur in ("International", "international_overview"):
+        payload = {
+            "formulation_title": "Synthetic Global Botanical Extract",
+            "ingredients": ["Curcuma longa", "Novel Excipient Z"],
+            "classical_text_reference": "Charaka Samhita",
+            "intended_use": "medicinal",
+            "has_novel_ingredient": True,
+            "claims_disease_cure": True,
+            "jurisdiction": jur,
+            "language": "en",
+        }
+        response = client.post("/api/v1/classify", json=payload)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["provisional_route"] == "unknown_ambiguous"
+        assert data["referral_required"] is True
+        blob = " ".join(
+            [data["confidence_label"], data["disclaimer"], *data["governing_provisions"], *data["missing_facts"]]
+        ).lower()
+        for india_term in ("drugs and cosmetics", "patents act", "first schedule", "fssai", "ayush", "cdsco", "ayurveda"):
+            assert india_term not in blob
+        assert "wipo" in blob

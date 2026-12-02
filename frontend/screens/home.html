@@ -176,6 +176,7 @@
   </footer>
 
   <script type="module">
+    import { withPreservedMode } from "../js/api.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     function hideAll() {
@@ -197,7 +198,7 @@
     };
 
     window.showIntake = function () {
-      window.location.href = "intake.html";
+      window.location.href = withPreservedMode("intake.html");
     };
 
     const lang = getSavedLanguage();

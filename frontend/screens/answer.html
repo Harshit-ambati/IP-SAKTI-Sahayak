@@ -202,7 +202,7 @@
   </footer>
 
   <script type="module">
-    import { answer, getPassageDetail, isMockMode } from "../js/api.js";
+    import { answer, getPassageDetail, isMockMode, withPreservedMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { createEvidenceCard } from "../js/multilingual.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
@@ -436,7 +436,7 @@
             "sakti_referral_ctx",
             JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: _activeLang } })
           );
-          window.location.href = "referral.html";
+          window.location.href = withPreservedMode("referral.html");
         };
       }
 
@@ -486,7 +486,7 @@
             "sakti_referral_ctx",
             JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: _activeLang } })
           );
-          window.location.href = "referral.html";
+          window.location.href = withPreservedMode("referral.html");
         };
       }
       show("screen-abstain");
