@@ -6,12 +6,14 @@
   SYNTHETIC SAMPLE DATA — no real API, no legal content.
   ALIGNED TO: D-01/D-02 (PR #2, #10), Su-01 (PR #3), H-01 (PR #5). Hindi integration deferred to A-02.
 -->
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IP-SAKTI Sahayak — Home</title>
   <link rel="stylesheet" href="../css/sakti.css" />
 </head>
+
 <body>
 
   <!-- Synthetic data notice -->
@@ -69,12 +71,7 @@
           Evidence coverage or AI confidence is not proof of legal correctness.
         </div>
 
-        <button
-          class="btn btn-primary"
-          id="btn-start"
-          aria-describedby="scope-note"
-          onclick="showScope()"
-        >
+        <button class="btn btn-primary" id="btn-start" aria-describedby="scope-note" onclick="showScope()">
           Start guided intake →
         </button>
         <p id="scope-note" class="text-sm text-muted mt-1">
@@ -103,14 +100,20 @@
 
       <!-- Status / corpus card (probed live via GET /api/v1/health in A-04) -->
       <div class="card" aria-label="System status">
-        <h3 class="card-title">System status</h3>
+        <h3 class="card-title" id="status-card-heading">System status</h3>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;" class="text-sm">
-          <div><strong>API mode:</strong></div><div id="status-mode">Checking…</div>
-          <div><strong>Backend health:</strong></div><div id="status-health">Checking…</div>
-          <div><strong>Backend version:</strong></div><div id="status-version">—</div>
-          <div><strong>Database / FTS5:</strong></div><div id="status-db">—</div>
-          <div><strong>UX strings (D-01/D-02/D-03):</strong></div><div>Merged — EN/HI switcher active</div>
-          <div><strong>Languages ready:</strong></div><div>English &amp; Hindi</div>
+          <div><strong id="lbl-status-mode">API mode:</strong></div>
+          <div id="status-mode">Checking…</div>
+          <div><strong id="lbl-status-health">Backend health:</strong></div>
+          <div id="status-health">Checking…</div>
+          <div><strong id="lbl-status-version">Backend version:</strong></div>
+          <div id="status-version">—</div>
+          <div><strong id="lbl-status-db">Database / FTS5:</strong></div>
+          <div id="status-db">—</div>
+          <div><strong id="lbl-status-ux">UX strings (D-01/D-02/D-03):</strong></div>
+          <div id="val-status-ux">Merged — EN/HI switcher active</div>
+          <div><strong id="lbl-status-langs">Languages ready:</strong></div>
+          <div id="val-status-langs">English &amp; Hindi</div>
         </div>
       </div>
 
@@ -132,7 +135,8 @@
 
         <h3 class="scope-can-heading">✓ Within scope</h3>
         <ul class="scope-list" aria-label="Within scope">
-          <li>Provisional formulation classification: classical/generic; patent-or-proprietary; novel/non-classical; phytopharmaceutical; Ayurveda Aahara; cosmetic; unknown/ambiguous</li>
+          <li>Provisional formulation classification: classical/generic; patent-or-proprietary; novel/non-classical;
+            phytopharmaceutical; Ayurveda Aahara; cosmetic; unknown/ambiguous</li>
           <li>India-focused patent, TK, ABS and product-category questions backed by official sources</li>
           <li>WIPO/treaty overview and official instrument links</li>
           <li>Cited answers with provision IDs, or safe abstention/referral when evidence is missing or conflicting</li>
@@ -201,40 +205,80 @@
       window.location.href = "intake.html";
     };
 
-    const lang = getSavedLanguage();
-    const dict = await loadStrings(lang);
-    applyI18n(dict, lang);
-    bindLanguageSelector(document.getElementById("lang-select"));
+    let _lang = getSavedLanguage();
+    const dict = await loadStrings(_lang);
+    applyI18n(dict, _lang);
 
-    // Probe live backend health (GET /api/v1/health) before reporting Connected
     const banner = document.querySelector(".synthetic-banner");
     const mock = isMockMode();
-    syncModeBanner(mock);
-    document.getElementById("status-mode").textContent = mock
-      ? "Fixture mode (?mock=1)"
-      : "Checking backend (http://127.0.0.1:8000)…";
-    try {
-      const h = await healthCheck();
-      document.getElementById("status-mode").textContent = mock
-        ? "Fixture mode (?mock=1)"
-        : "Connected (http://127.0.0.1:8000)";
-      if (!mock && banner) {
-        banner.textContent = "ℹ LIVE API MODE — Connected to backend service (informational guidance only, not legal advice).";
+    let _healthState = "checking"; // "checking" | "ok" | "error"
+    let _healthData = null;
+    let _healthErr = "";
+
+    function renderHomeStatus() {
+      const isHi = _lang === "hi";
+      syncModeBanner(mock, _lang);
+      document.getElementById("status-card-heading").textContent = isHi ? "सिस्टम स्थिति" : "System status";
+      document.getElementById("lbl-status-mode").textContent = isHi ? "API मोड:" : "API mode:";
+      document.getElementById("lbl-status-health").textContent = isHi ? "बैकएंड स्थिति:" : "Backend health:";
+      document.getElementById("lbl-status-version").textContent = isHi ? "बैकएंड संस्करण:" : "Backend version:";
+      document.getElementById("lbl-status-db").textContent = isHi ? "डेटाबेस / FTS5:" : "Database / FTS5:";
+      document.getElementById("lbl-status-ux").textContent = isHi ? "UX स्ट्रिंग्स (D-01/D-02/D-03):" : "UX strings (D-01/D-02/D-03):";
+      document.getElementById("val-status-ux").textContent = isHi ? "मर्ज — EN/HI स्विचर सक्रिय" : "Merged — EN/HI switcher active";
+      document.getElementById("lbl-status-langs").textContent = isHi ? "उपलब्ध भाषाएं:" : "Languages ready:";
+      document.getElementById("val-status-langs").textContent = isHi ? "अंग्रेज़ी और हिंदी" : "English & Hindi";
+
+      if (_healthState === "checking") {
+        document.getElementById("status-mode").textContent = mock
+          ? (isHi ? "फ़िक्स्चर मोड (?mock=1)" : "Fixture mode (?mock=1)")
+          : (isHi ? "बैकएंड जाँच हो रही है (http://127.0.0.1:8000)…" : "Checking backend (http://127.0.0.1:8000)…");
+        document.getElementById("status-health").textContent = isHi ? "जाँच हो रही है…" : "Checking…";
+      } else if (_healthState === "ok" && _healthData) {
+        document.getElementById("status-mode").textContent = mock
+          ? (isHi ? "फ़िक्स्चर मोड (?mock=1)" : "Fixture mode (?mock=1)")
+          : (isHi ? "कनेक्टेड (http://127.0.0.1:8000)" : "Connected (http://127.0.0.1:8000)");
+        if (!mock && banner) {
+          banner.textContent = isHi
+            ? "ℹ लाइव API मोड — बैकएंड सेवा से कनेक्टेड (केवल सूचनात्मक मार्गदर्शन, कानूनी सलाह नहीं)।"
+            : "ℹ LIVE API MODE — Connected to backend service (informational guidance only, not legal advice).";
+        }
+        document.getElementById("status-health").textContent = _healthData.status || "ok";
+        document.getElementById("status-version").textContent = _healthData.version || "—";
+        document.getElementById("status-db").textContent = _healthData.database
+          ? `${_healthData.database} (FTS5: ${_healthData.fts5_supported ? (isHi ? "हाँ" : "yes") : (isHi ? "नहीं" : "no")})`
+          : (_healthData.note || "mock");
+      } else {
+        document.getElementById("status-mode").textContent = isHi
+          ? "ऑफ़लाइन / अप्राप्य (http://127.0.0.1:8000)"
+          : "Offline / Unreachable (http://127.0.0.1:8000)";
+        if (!mock && banner) {
+          banner.textContent = isHi
+            ? "⚠ लाइव API मोड — बैकएंड अनुपलब्ध; uvicorn शुरू करें या फ़िक्स्चर मोड के लिए ?mock=1 जोड़ें।"
+            : "⚠ LIVE API MODE — Backend unreachable; start uvicorn or append ?mock=1 for fixture mode.";
+        }
+        document.getElementById("status-health").textContent = isHi
+          ? "अप्राप्य — uvicorn शुरू करें या ?mock=1 जोड़ें"
+          : "Unreachable — start uvicorn backend or append ?mock=1";
+        document.getElementById("status-db").textContent = _healthErr;
       }
-      document.getElementById("status-health").textContent = h.status || "ok";
-      document.getElementById("status-version").textContent = h.version || "—";
-      document.getElementById("status-db").textContent = h.database
-        ? `${h.database} (FTS5: ${h.fts5_supported ? "yes" : "no"})`
-        : (h.note || "mock");
-    } catch (err) {
-      document.getElementById("status-mode").textContent = "Offline / Unreachable (http://127.0.0.1:8000)";
-      if (!mock && banner) {
-        banner.textContent = "⚠ LIVE API MODE — Backend unreachable; start uvicorn or append ?mock=1 for fixture mode.";
-      }
-      document.getElementById("status-health").textContent = "Unreachable — start uvicorn backend or append ?mock=1";
-      document.getElementById("status-db").textContent = err.message;
     }
+
+    bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
+      _lang = nextLang;
+      renderHomeStatus();
+    });
+
+    renderHomeStatus();
+    try {
+      _healthData = await healthCheck();
+      _healthState = "ok";
+    } catch (err) {
+      _healthState = "error";
+      _healthErr = err.message;
+    }
+    renderHomeStatus();
   </script>
 
 </body>
+
 </html>

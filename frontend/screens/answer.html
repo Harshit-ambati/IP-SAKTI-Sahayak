@@ -599,10 +599,12 @@
       }
     }
 
+    syncModeBanner(isMockMode(), _activeLang);
     const initDict = await loadStrings(_activeLang);
     applyI18n(initDict, _activeLang);
     bindLanguageSelector(document.getElementById("lang-select"), async (nextLang) => {
       _activeLang = nextLang;
+      syncModeBanner(isMockMode(), nextLang);
       if (hasValidContext) await loadAndRenderAnswer(nextLang);
     });
 

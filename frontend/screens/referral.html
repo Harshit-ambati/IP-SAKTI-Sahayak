@@ -325,11 +325,13 @@
       }
     });
 
+    syncModeBanner(isMockMode(), _lang);
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
     applyReferralLabels();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      syncModeBanner(isMockMode(), _lang);
       applyReferralLabels();
       if (_packet) renderPacket(_packet);
     });
@@ -337,8 +339,9 @@
     if (referralCtx && referralCtx.intakePayload) {
       const isIntl = /^international/i.test(String(referralCtx.intakePayload.jurisdiction || ""));
       if (!isMockMode() && isIntl) {
-        document.getElementById("error-body").textContent =
-          "International referral export is gated in live mode until backend jurisdiction-scoped referral (Su-03 PR #29) is merged.";
+        document.getElementById("error-body").textContent = _lang === "hi"
+          ? "लाइव मोड में अंतर्राष्ट्रीय रेफरल निर्यात (Su-03 PR #29 मर्ज होने तक) प्रतिबंधित है।"
+          : "International referral export is gated in live mode until backend jurisdiction-scoped referral (Su-03 PR #29) is merged.";
         document.getElementById("error-state").hidden = false;
         document.getElementById("error-state").classList.add("visible");
       } else {
