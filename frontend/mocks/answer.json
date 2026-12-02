@@ -21,6 +21,19 @@
   "cited_provisions": [
     "MOCK-PROV-IN-01 (Synthetic Placeholder — not a real statute or section)"
   ],
+  "evidence": [
+    {
+      "passage_id": "MOCK-PASS-IN-01",
+      "source_id": "MOCK-SRC-001",
+      "jurisdiction": "India",
+      "source_title": "[SYNTHETIC] Sample Instrument A — Placeholder Record",
+      "source_url": "https://example.invalid/mock-source-1",
+      "locator": "MOCK-LOC-IN-01",
+      "text": "[SYNTHETIC PLACEHOLDER] Sample India-scoped passage excerpt for A-02 source drawer testing. Not approved legal evidence.",
+      "review_status": "pending",
+      "corpus_version": "v0.1-synthetic-a02"
+    }
+  ],
   "limitations": [
     "This is a synthetic mock response for A-01 skeleton testing. No real retrieval or generation was performed.",
     "The provisional class and placeholder citations are synthetic and must not be relied upon.",

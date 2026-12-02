@@ -1,0 +1,302 @@
+/**
+ * source-drawer.js — Accessible Source-View Drawer (Task A-02 / D-02 §3)
+ *
+ * Implements Deepshika's D-02 accessible source drawer specification:
+ * - role="dialog", aria-modal="true", aria-labelledby, aria-describedby
+ * - Tab / Shift+Tab focus trap inside .source-drawer-panel + Escape/backdrop close
+ * - Marks background landmarks inert while open; restores focus to trigger on close
+ * - Strict EvidencePassage / SourceRecord field display (no fabricated corpus_version)
+ * - Public UI Availability Gate:
+ *     * Live mode (!isMockMode()): withholds excerpt unless review_status === "approved" && !is_synthetic
+ *     * Mock mode (isMockMode()): preserves clearly marked synthetic preview with gate banner
+ */
+
+import { isMockMode } from "./api.js";
+
+let _lastTrigger = null;
+
+function setBackgroundInert(isInert) {
+  document
+    .querySelectorAll(".synthetic-banner, header.site-header, nav.site-nav, main#main, footer.site-footer")
+    .forEach((el) => {
+      el.inert = isInert;
+      if (isInert) {
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.removeAttribute("aria-hidden");
+      }
+    });
+}
+
+function getFocusableElements(container) {
+  const selector = [
+    'button:not([disabled]):not([hidden])',
+    'a[href]:not([aria-disabled="true"]):not([hidden])',
+    'input:not([disabled]):not([hidden])',
+    'select:not([disabled]):not([hidden])',
+    'textarea:not([disabled]):not([hidden])',
+    '[tabindex]:not([tabindex="-1"]):not([hidden])',
+  ].join(", ");
+  return Array.from(container.querySelectorAll(selector)).filter(
+    (el) => el.offsetParent !== null || el === document.activeElement
+  );
+}
+
+function handleDrawerKeydown(e) {
+  const overlay = document.getElementById("source-modal");
+  if (!overlay || overlay.hidden) return;
+
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeSourceDrawer();
+    return;
+  }
+
+  if (e.key === "Tab") {
+    const panel = overlay.querySelector(".source-drawer-panel");
+    const focusables = getFocusableElements(panel);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || document.activeElement === panel) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+}
+
+function ensureDrawerDom() {
+  let overlay = document.getElementById("source-modal");
+  if (overlay) return overlay;
+
+  overlay = document.createElement("div");
+  overlay.id = "source-modal";
+  overlay.className = "source-drawer-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "source-dialog-title");
+  overlay.setAttribute("aria-describedby", "source-dialog-desc");
+  overlay.hidden = true;
+
+  overlay.innerHTML = `
+    <div class="source-drawer-panel" tabindex="-1">
+      <header class="source-drawer-header">
+        <div class="source-header-titles">
+          <span class="source-id-badge font-mono" id="drawer-source-id">—</span>
+          <h2 id="source-dialog-title" class="source-title">—</h2>
+        </div>
+        <button type="button" class="source-close-btn" id="drawer-close-btn" aria-label="Close statutory source reference panel">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </header>
+
+      <div id="drawer-gate-notice" class="disclaimer-box mt-2" role="note" hidden></div>
+
+      <section class="source-meta-grid" id="source-dialog-desc">
+        <div class="meta-item">
+          <span class="meta-label" id="drawer-lbl-locator">Provision Locator</span>
+          <span class="meta-value font-mono" id="drawer-locator">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label" id="drawer-lbl-passage">Passage ID</span>
+          <span class="meta-value font-mono" id="drawer-passage-id">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label" id="drawer-lbl-jurisdiction">Jurisdiction</span>
+          <span class="meta-value" id="drawer-jurisdiction">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label" id="drawer-lbl-corpus">Corpus Version</span>
+          <span class="meta-value font-mono" id="drawer-corpus-version">—</span>
+        </div>
+        <div class="meta-item full-width">
+          <span class="meta-label" id="drawer-lbl-status">Review Status</span>
+          <span class="support-badge" id="drawer-review-status">—</span>
+        </div>
+      </section>
+
+      <section class="source-excerpt-container mt-2">
+        <h3 class="section-heading" id="drawer-lbl-excerpt">Passage Excerpt</h3>
+        <blockquote class="citation-excerpt" id="drawer-excerpt">—</blockquote>
+      </section>
+
+      <div class="mt-3 flex gap-2 flex-wrap" style="justify-content:space-between;">
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-copy-btn">Copy Citation Locator</button>
+        <a id="drawer-portal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          Open Official Portal ↗
+        </a>
+      </div>
+      <div id="drawer-copy-status" class="text-sm text-muted mt-1" role="status" aria-live="polite"></div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const close = () => closeSourceDrawer();
+  overlay.querySelector("#drawer-close-btn").addEventListener("click", close);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  document.addEventListener("keydown", handleDrawerKeydown);
+
+  overlay.querySelector("#drawer-copy-btn").addEventListener("click", async () => {
+    const srcId = overlay.querySelector("#drawer-source-id").textContent;
+    const passId = overlay.querySelector("#drawer-passage-id").textContent;
+    const locator = overlay.querySelector("#drawer-locator").textContent;
+    const text = `${srcId} | ${passId} | ${locator}`;
+    const statusEl = overlay.querySelector("#drawer-copy-status");
+    const isHi = document.documentElement.lang === "hi";
+    try {
+      await navigator.clipboard.writeText(text);
+      statusEl.textContent = isHi ? `कॉपी किया गया: ${text}` : `Copied: ${text}`;
+    } catch (_) {
+      statusEl.textContent = text;
+    }
+  });
+
+  return overlay;
+}
+
+export function isApprovedPublicEvidence(item) {
+  const status = item?.review_status || item?.verification_status || "pending";
+  return status === "approved" && item?.is_synthetic !== true;
+}
+
+export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode = isMockMode() } = {}) {
+  _lastTrigger = triggerEl || document.activeElement;
+  const overlay = ensureDrawerDom();
+  const isHi = lang === "hi";
+
+  const sourceId = item.source_id || "—";
+  const passageId = item.passage_id || "—";
+  const title = item.source_title || item.document_title || item.title || "—";
+  const locator = item.locator || "—";
+  const jurisdiction = item.jurisdiction || "—";
+  // Never fabricate a corpus_version when absent on SourceRecord / EvidencePassage
+  const corpusVersion = item.corpus_version || "—";
+  const reviewStatus = item.review_status || item.verification_status || "pending";
+  const rawExcerpt = item.text || item.paraphrased_content || item.review_note || "—";
+  const url = item.source_url || item.official_url || "#";
+
+  const approvedPublic = isApprovedPublicEvidence(item);
+  const withholdExcerpt = !mockMode && !approvedPublic;
+
+  overlay.querySelector("#drawer-source-id").textContent = sourceId;
+  overlay.querySelector("#drawer-passage-id").textContent = passageId;
+  overlay.querySelector("#source-dialog-title").textContent = title;
+  overlay.querySelector("#drawer-locator").textContent = locator;
+  overlay.querySelector("#drawer-jurisdiction").textContent = jurisdiction;
+  overlay.querySelector("#drawer-corpus-version").textContent = corpusVersion;
+  overlay.querySelector("#drawer-excerpt").textContent = withholdExcerpt
+    ? (isHi
+        ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक लंबित है; स्वीकृति तक पाठ प्रदर्शित नहीं किया जा सकता।"
+        : "Corpus passage pending formal activation review or synthetic; excerpt withheld until approved.")
+    : rawExcerpt;
+  overlay.querySelector("#drawer-copy-status").textContent = "";
+
+  // Labels EN / HI
+  overlay.querySelector("#drawer-lbl-locator").textContent = isHi ? "प्रावधान स्थान (Locator)" : "Provision Locator";
+  overlay.querySelector("#drawer-lbl-passage").textContent = isHi ? "पैराग्राफ़ ID" : "Passage ID";
+  overlay.querySelector("#drawer-lbl-jurisdiction").textContent = isHi ? "न्यायक्षेत्र (Jurisdiction)" : "Jurisdiction";
+  overlay.querySelector("#drawer-lbl-corpus").textContent = isHi ? "कॉर्पस संस्करण" : "Corpus Version";
+  overlay.querySelector("#drawer-lbl-status").textContent = isHi ? "समीक्षा स्थिति" : "Review Status";
+  overlay.querySelector("#drawer-lbl-excerpt").textContent = isHi ? "उद्धृत अंश" : "Passage Excerpt";
+  overlay.querySelector("#drawer-copy-btn").textContent = isHi ? "उद्धरण कॉपी करें" : "Copy Citation Locator";
+  overlay.querySelector("#drawer-portal-link").textContent = isHi ? "आधिकारिक पोर्टल खोलें ↗" : "Open Official Portal ↗";
+
+  const statusBadge = overlay.querySelector("#drawer-review-status");
+  const gateNotice = overlay.querySelector("#drawer-gate-notice");
+  if (approvedPublic) {
+    statusBadge.textContent = isHi ? "समीक्षित एवं स्वीकृत (Approved)" : "Reviewed & Approved";
+    statusBadge.className = "support-badge supported";
+    gateNotice.hidden = true;
+  } else {
+    statusBadge.textContent = isHi
+      ? `सक्रियण लंबित / सिंथेटिक (${reviewStatus})`
+      : `Pending Activation / Synthetic (${reviewStatus})`;
+    statusBadge.className = "support-badge partial";
+    gateNotice.hidden = false;
+    gateNotice.textContent = withholdExcerpt
+      ? (isHi
+          ? "सार्वजनिक UI उपलब्धता गेट: यह अंश स्वीकृत गैर-सिंथेटिक साक्ष्य नहीं है, इसलिए पाठ रोक दिया गया है।"
+          : "Public UI Availability Gate: non-approved or synthetic record; excerpt withheld in live mode.")
+      : (isHi
+          ? "कॉर्पस सक्रियण या सिंथेटिक स्थिति: यह अंश औपचारिक रूप से स्वीकृत उत्तर साक्ष्य नहीं है।"
+          : "Corpus passage pending formal activation or synthetic fixture: not approved legal-answer evidence.");
+  }
+
+  const portalLink = overlay.querySelector("#drawer-portal-link");
+  const statusEl = overlay.querySelector("#drawer-copy-status");
+  if (withholdExcerpt || !url || url === "#" || url.includes("example.invalid")) {
+    portalLink.setAttribute("aria-disabled", "true");
+    portalLink.href = "#";
+    portalLink.onclick = (e) => {
+      e.preventDefault();
+      statusEl.textContent = isHi
+        ? "इस रिकॉर्ड के लिए कोई सक्रिय आधिकारिक पोर्टल लिंक उपलब्ध नहीं है।"
+        : "No active official portal link available for this record.";
+    };
+  } else {
+    portalLink.removeAttribute("aria-disabled");
+    portalLink.href = url;
+    portalLink.onclick = null;
+  }
+
+  setBackgroundInert(true);
+  overlay.hidden = false;
+  overlay.querySelector("#drawer-close-btn").focus();
+}
+
+export function openUnavailableSourceDrawer(passageId, reason, lang = "en", triggerEl = null) {
+  _lastTrigger = triggerEl || document.activeElement;
+  const overlay = ensureDrawerDom();
+  const isHi = lang === "hi";
+
+  overlay.querySelector("#drawer-source-id").textContent = "UNAVAILABLE";
+  overlay.querySelector("#drawer-passage-id").textContent = passageId || "—";
+  overlay.querySelector("#source-dialog-title").textContent = isHi
+    ? "साक्ष्य उपलब्ध नहीं है"
+    : "Cited Passage Unavailable";
+  overlay.querySelector("#drawer-locator").textContent = "—";
+  overlay.querySelector("#drawer-jurisdiction").textContent = "—";
+  overlay.querySelector("#drawer-corpus-version").textContent = "—";
+  overlay.querySelector("#drawer-excerpt").textContent = reason || (isHi
+    ? "उद्धृत पैराग्राफ़ वर्तमान न्यायक्षेत्र में उपलब्ध या सक्रिय नहीं है।"
+    : "The cited passage could not be resolved within the active answer jurisdiction.");
+
+  const statusBadge = overlay.querySelector("#drawer-review-status");
+  statusBadge.textContent = isHi ? "अनुपलब्ध (Unavailable)" : "Unavailable";
+  statusBadge.className = "support-badge insufficient";
+
+  const gateNotice = overlay.querySelector("#drawer-gate-notice");
+  gateNotice.hidden = false;
+  gateNotice.textContent = reason;
+
+  const portalLink = overlay.querySelector("#drawer-portal-link");
+  portalLink.setAttribute("aria-disabled", "true");
+  portalLink.href = "#";
+  portalLink.onclick = (e) => e.preventDefault();
+
+  setBackgroundInert(true);
+  overlay.hidden = false;
+  overlay.querySelector("#drawer-close-btn").focus();
+}
+
+export function closeSourceDrawer() {
+  const overlay = document.getElementById("source-modal");
+  if (!overlay) return;
+  overlay.hidden = true;
+  setBackgroundInert(false);
+  if (_lastTrigger && typeof _lastTrigger.focus === "function") {
+    _lastTrigger.focus();
+  }
+}

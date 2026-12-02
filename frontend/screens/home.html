@@ -16,7 +16,7 @@
 
   <!-- Synthetic data notice -->
   <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-01 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
     <a href="../../docs/a-01-dependency-log.md" style="color:#7a4f00;margin-left:0.5rem;">Dependency log</a>
   </div>
 
@@ -31,13 +31,21 @@
       <div class="language-selector">
         <label for="lang-select" class="visually-hidden">Preferred language</label>
         <select id="lang-select" aria-label="Select language">
-          <option value="en" selected>English</option>
-          <option value="hi" disabled title="D-01/D-02 merged — Hindi integration scheduled for A-02">हिंदी (A-02)</option>
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
           <option value="regional" disabled title="Regional language to be confirmed at kickoff">Regional (TBD)</option>
         </select>
       </div>
     </div>
   </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" aria-current="page" data-i18n="nav.home">Home</a>
+    <a href="intake.html" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
 
   <main class="main-content" id="main" role="main">
 
@@ -101,8 +109,8 @@
           <div><strong>Model version:</strong></div><div>mock-stub-v1 (Su-01)</div>
           <div><strong>Backend (Su-01):</strong></div><div>Merged PR #3 — MOCK_MODE=true in frontend</div>
           <div><strong>Contracts (H-01):</strong></div><div>Merged PR #5 — contracts/v1/sahayak.schema.json</div>
-          <div><strong>UX strings (D-01/D-02):</strong></div><div>Merged PR #2, PR #10 — integration deferred to A-02</div>
-          <div><strong>Languages ready:</strong></div><div>English only (skeleton — Hindi integration A-02)</div>
+          <div><strong>UX strings (D-01/D-02/D-03):</strong></div><div>Merged — EN/HI switcher active in A-02</div>
+          <div><strong>Languages ready:</strong></div><div>English &amp; Hindi (fixture mode)</div>
         </div>
       </div>
 
@@ -168,8 +176,7 @@
   </footer>
 
   <script type="module">
-    // Simple screen-switching for A-01 (no framework).
-    // In A-02+, this will be replaced with proper router.
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     function hideAll() {
       document.getElementById("screen-home").hidden = true;
@@ -190,17 +197,13 @@
     };
 
     window.showIntake = function () {
-      // Navigate to intake.html
       window.location.href = "intake.html";
     };
 
-    // Language selector: Hindi/regional are disabled in A-01
-    document.getElementById("lang-select").addEventListener("change", function () {
-      if (this.value !== "en") {
-        alert("Hindi (D-01/D-02 merged) and regional language UI integration are scheduled for A-02. Only English is enabled in this A-01 skeleton.");
-        this.value = "en";
-      }
-    });
+    const lang = getSavedLanguage();
+    const dict = await loadStrings(lang);
+    applyI18n(dict, lang);
+    bindLanguageSelector(document.getElementById("lang-select"));
   </script>
 
 </body>

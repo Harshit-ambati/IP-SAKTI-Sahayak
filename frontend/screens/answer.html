@@ -27,20 +27,35 @@
 <body>
 
   <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-01 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
   </div>
 
   <header class="site-header" role="banner">
     <div>
       <h1>IP-SAKTI Sahayak</h1>
-      <div class="tagline">Cited guidance</div>
+      <div class="tagline" data-i18n="nav.answer">Cited guidance</div>
     </div>
     <div class="flex gap-2 flex-wrap" style="align-items:center;">
-      <!-- FIX-JUR: badge set after response is loaded; initial placeholder only -->
       <span class="jurisdiction-badge" id="jurisdiction-badge">—</span>
       <span class="text-sm" style="color:#c7d2fe;" id="language-label">—</span>
+      <div class="language-selector">
+        <label for="lang-select" class="visually-hidden" data-i18n="nav.language_selector_label">Language</label>
+        <select id="lang-select" aria-label="Select interface language">
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="regional" disabled>Regional (TBD)</option>
+        </select>
+      </div>
     </div>
   </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" data-i18n="nav.home">Home</a>
+    <a href="intake.html" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" aria-current="page" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
 
   <main class="main-content" id="main" role="main">
 
@@ -182,12 +197,15 @@
   <footer class="site-footer" role="contentinfo">
     <p>
       IP-SAKTI Sahayak — information only, not legal advice.
-      SIH26045 · A-01 skeleton rev1 · Synthetic data only.
+      SIH26045 · A-02 · Synthetic fixture mode.
     </p>
   </footer>
 
   <script type="module">
-    import { answer, exportReferral } from "../js/api.js";
+    import { answer, getPassageDetail, isMockMode } from "../js/api.js";
+    import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
+    import { createEvidenceCard } from "../js/multilingual.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     // Short-lived navigation handoff: read sakti_answer_ctx once into memory and clear
     // sessionStorage immediately so formulation details do not persist in browser storage.
@@ -272,7 +290,32 @@
       return "Unknown";
     }
 
-    function renderAnswered(data) {
+    // Request sequence guard: prevents stale/slower responses from overwriting a newer language selection
+    let _answerRequestSeq = 0;
+    let _activeLang = getSavedLanguage();
+
+    function normalizeEvidenceForCard(ep, lang) {
+      const approved = isApprovedPublicEvidence(ep);
+      const withhold = !isMockMode() && !approved;
+      const rawText = ep.text || ep.paraphrased_content || "";
+      return {
+        ...ep,
+        source_title: ep.source_title || ep.document_title || ep.title || "—",
+        text: withhold
+          ? (lang === "hi"
+              ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।"
+              : "Corpus passage pending formal activation review or synthetic; excerpt withheld.")
+          : rawText,
+      };
+    }
+
+    function matchesAnswerJurisdiction(ep, answerJur) {
+      if (!ep || !ep.jurisdiction || !answerJur) return false;
+      const norm = (j) => (/^india$/i.test(String(j)) ? "India" : "International");
+      return norm(ep.jurisdiction) === norm(answerJur);
+    }
+
+    function renderAnswered(data, resolvedEvidence = null) {
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
       document.getElementById("answer-language").textContent = (data.language || "en").toUpperCase();
@@ -300,28 +343,76 @@
       }
       if (!data.assumptions?.length) document.getElementById("assumptions-card").hidden = true;
 
-      // Claims (FIX-SCHEMA: use claim_id, claim_text, evidence_ids per Su-01 Claim schema)
+      // Claims (clickable citation pills resolve within answer jurisdiction & open Source Drawer)
       const claimsContainer = document.getElementById("claims-container");
       claimsContainer.innerHTML = "";
+      const evidenceList = (resolvedEvidence || data.evidence || []).filter(
+        (ep) => matchesAnswerJurisdiction(ep, data.jurisdiction)
+      );
       for (const claim of (data.claims || [])) {
         const div = document.createElement("div");
         div.className = "claim-block";
-        div.innerHTML = `
-          <p class="claim-text"><strong>[${escHtml(claim.claim_id)}]</strong> ${escHtml(claim.claim_text)}</p>
-          <p class="text-sm text-muted mt-1">Evidence IDs: ${
-            (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
-          }</p>`;
+        const p = document.createElement("p");
+        p.className = "claim-text";
+        p.innerHTML = `<strong>[${escHtml(claim.claim_id)}]</strong> ${escHtml(claim.claim_text)}`;
+        div.appendChild(p);
+
+        const evRow = document.createElement("div");
+        evRow.className = "text-sm text-muted mt-1";
+        const isHiLang = (data.language || "en") === "hi";
+        evRow.textContent = isHiLang ? "साक्ष्य ID: " : "Evidence IDs: ";
+        for (const eid of (claim.evidence_ids || [])) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "citation-pill";
+          btn.textContent = eid;
+          btn.setAttribute("aria-label", isHiLang ? `साक्ष्य उद्धरण देखें ${eid}` : `View citation ${eid}`);
+          btn.addEventListener("click", async (e) => {
+            const trigger = e.currentTarget;
+            let matched = evidenceList.find(ep => ep.passage_id === eid);
+            if (!matched) {
+              try {
+                const fetched = await getPassageDetail(eid);
+                if (fetched && matchesAnswerJurisdiction(fetched, data.jurisdiction)) {
+                  matched = fetched;
+                }
+              } catch (_) {}
+            }
+            if (matched) {
+              openSourceDrawer(matched, data.language || "en", trigger);
+            } else {
+              openUnavailableSourceDrawer(
+                eid,
+                `Citation '${eid}' is unavailable or does not belong to the active '${data.jurisdiction}' jurisdiction.`,
+                data.language || "en",
+                trigger
+              );
+            }
+          });
+          evRow.appendChild(btn);
+        }
+        div.appendChild(evRow);
         claimsContainer.appendChild(div);
       }
       if (!data.claims?.length) document.getElementById("claims-card").hidden = true;
 
-      // Cited provisions
+      // Cited provisions + interactive evidence cards (via D-03 multilingual.js)
       const citedList = document.getElementById("cited-list");
       citedList.innerHTML = "";
       for (const prov of (data.cited_provisions || [])) {
         const li = document.createElement("li"); li.textContent = prov; citedList.appendChild(li);
       }
-      if (!data.cited_provisions?.length) document.getElementById("cited-card").hidden = true;
+      const prevWrap = citedList.parentElement.querySelector(".evidence-wrap");
+      if (prevWrap) prevWrap.remove();
+      if (evidenceList.length > 0) {
+        const evWrap = document.createElement("div");
+        evWrap.className = "evidence-wrap mt-2";
+        for (const ep of evidenceList) {
+          evWrap.appendChild(createEvidenceCard(normalizeEvidenceForCard(ep, data.language || "en"), data.language || "en"));
+        }
+        citedList.parentElement.appendChild(evWrap);
+      }
+      if (!data.cited_provisions?.length && !evidenceList.length) document.getElementById("cited-card").hidden = true;
 
       // Limitations
       const limList = document.getElementById("limitations-list");
@@ -334,24 +425,19 @@
       document.getElementById("corpus-version").textContent = data.corpus_version || "MOCK";
       document.getElementById("model-version").textContent = data.model_version || "MOCK";
 
-      // Referral button — POST /api/v1/referral/export with valid Intake payload only
+      // Referral button — navigate to referral.html with short-lived handoff
       const referralBtn = document.getElementById("referral-btn");
       if (!ctx?.intakePayload) {
         referralBtn.disabled = true;
         referralBtn.title = "Complete intake first to export a referral packet";
       } else {
-        referralBtn.addEventListener("click", async () => {
-          try {
-            const packet = await exportReferral(ctx.intakePayload);
-            const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-            a.click(); URL.revokeObjectURL(url);
-          } catch (err) {
-            alert("Referral export failed: " + err.message);
-          }
-        });
+        referralBtn.onclick = () => {
+          sessionStorage.setItem(
+            "sakti_referral_ctx",
+            JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: _activeLang } })
+          );
+          window.location.href = "referral.html";
+        };
       }
 
       show("screen-answer");
@@ -395,41 +481,70 @@
         abstainRefBtn.disabled = true;
         abstainRefBtn.title = "Complete intake first to export a referral packet";
       } else {
-        abstainRefBtn.addEventListener("click", async () => {
-          try {
-            const packet = await exportReferral(ctx.intakePayload);
-            const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-            a.click(); URL.revokeObjectURL(url);
-          } catch (err) { alert("Referral export failed: " + err.message); }
-        });
+        abstainRefBtn.onclick = () => {
+          sessionStorage.setItem(
+            "sakti_referral_ctx",
+            JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: _activeLang } })
+          );
+          window.location.href = "referral.html";
+        };
       }
       show("screen-abstain");
     }
 
-    // Load answer — guard against missing intake context so we never POST empty/fallback payloads
-    if (!hasValidContext) {
-      renderJurisdictionBadge(null);
-      document.getElementById("error-body").textContent =
-        "No intake session found. Please complete the guided intake form first.";
-      show("error-state");
-    } else {
+    async function loadAndRenderAnswer(langOverride = null) {
+      const seq = ++_answerRequestSeq;
+      const targetLang = langOverride || _activeLang || answerPayload?.language || "en";
+      _activeLang = targetLang;
+
+      if (!hasValidContext) {
+        renderJurisdictionBadge(null);
+        document.getElementById("error-body").textContent =
+          "No intake session found. Please complete the guided intake form first.";
+        show("error-state");
+        return;
+      }
       show("loading-state");
       try {
-        const data = await answer(answerPayload);
+        const req = { ...answerPayload, language: targetLang };
+        const data = await answer(req);
+        // Discard stale response if user switched language again while request was in flight
+        if (seq !== _answerRequestSeq) return;
+
+        // If Su-01 AnswerResult omits data.evidence[], resolve claim evidence_ids via exact passage lookup
+        let resolvedEvidence = Array.isArray(data.evidence) ? data.evidence : [];
+        if (resolvedEvidence.length === 0 && Array.isArray(data.claims) && data.claims.length > 0) {
+          const ids = [...new Set(data.claims.flatMap((c) => c.evidence_ids || []))];
+          const fetched = await Promise.all(
+            ids.map((id) => getPassageDetail(id).catch(() => null))
+          );
+          if (seq !== _answerRequestSeq) return;
+          resolvedEvidence = fetched.filter(
+            (ep) => ep && matchesAnswerJurisdiction(ep, data.jurisdiction)
+          );
+        }
+
         if (data.status === "answered") {
-          renderAnswered(data);
+          renderAnswered(data, resolvedEvidence);
         } else {
           renderAbstain(data);
         }
       } catch (err) {
+        if (seq !== _answerRequestSeq) return;
         console.error("answer load error:", err);
         document.getElementById("error-body").textContent = err.message;
         show("error-state");
       }
     }
+
+    const initDict = await loadStrings(_activeLang);
+    applyI18n(initDict, _activeLang);
+    bindLanguageSelector(document.getElementById("lang-select"), async (nextLang) => {
+      _activeLang = nextLang;
+      if (hasValidContext) await loadAndRenderAnswer(nextLang);
+    });
+
+    await loadAndRenderAnswer(_activeLang);
   </script>
 
 </body>

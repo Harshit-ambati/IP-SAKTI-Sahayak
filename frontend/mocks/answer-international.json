@@ -21,6 +21,19 @@
   "cited_provisions": [
     "MOCK-PROV-INT-01 (Synthetic Placeholder — not a real treaty or article)"
   ],
+  "evidence": [
+    {
+      "passage_id": "MOCK-PASS-INT-01",
+      "source_id": "MOCK-SRC-002",
+      "jurisdiction": "International",
+      "source_title": "[SYNTHETIC] Sample Instrument B — Placeholder Record",
+      "source_url": "https://example.invalid/mock-source-2",
+      "locator": "MOCK-LOC-INT-01",
+      "text": "[SYNTHETIC PLACEHOLDER] Sample International-scoped passage excerpt for A-02 source drawer testing. Not approved legal evidence.",
+      "review_status": "pending",
+      "corpus_version": "v0.1-synthetic-a02"
+    }
+  ],
   "limitations": [
     "This is a synthetic mock response for A-01 skeleton testing. No real retrieval or generation was performed.",
     "International overview is strictly separated from India domestic guidance.",
