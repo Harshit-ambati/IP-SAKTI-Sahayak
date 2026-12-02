@@ -44,7 +44,8 @@
 4. **Trilingual Paired Prompts, Answer Fixtures & Referral Packets ([`data/translations/paired_answer_fixtures.json`](../../../data/translations/paired_answer_fixtures.json)):**
    - Extended `PAIR-001` through `PAIR-006` with `paired_intake_prompts` (`en`/`hi`/`te`), full `te` `AnswerResult` objects, `te` semantic audit rules (`negations`, `duties`, `exceptions`, `jurisdiction_label`), and `ReferralPacket` on `PAIR-006` (`international_overview`).
    - Added **`PAIR-007` (`unknown` / `clarify` / `India`)** with paired intake prompts, `AnswerResult` (`en`/`hi`/`te`), and `ReferralPacket` (`en`/`hi`/`te`), covering all 4 `AnswerResult.status` values (`answered`, `abstained`, `referral`, `clarify`).
-   - `PAIR-004` verifies explicit dynamic translation fallback alert (`UNREVIEWED_FALLBACK_BANNER_TE`) when an unreviewed dynamic translation is present.
+   - `PAIR-003` aligns strictly with `Rule 2(eb)` (`PASS-012`), specifying qualitative and quantitative assessment of a defined minimum of four bioactive or phytochemical compounds (removing the wider `"analytical marker"` phrasing across `en`, `hi`, and `te`).
+   - `PAIR-004` removes the unsupported Section 3(p) synergy-exception wording across `en`, `hi`, and `te`, clarifying that `Section 3(p)` provides no express synergy exception and citing the Traditional Knowledge Examination Guidelines (`Paragraph 4.1`, `PASS-019` / `REAL-010`) separately as an examination factor rather than a statutory exception, while preserving `UNREVIEWED_FALLBACK_BANNER_TE` when unreviewed dynamic translation applies.
    - All fixtures explicitly preserve `review_status: "pending"` (`reviewed_t02_pending_activation`) without asserting corpus activation or legal certification.
 5. **Upgraded Automated Verification Suites:**
    - [`scripts/verify_strings.py`](../../../scripts/verify_strings.py): Enforces 100% key parity, non-empty leaves, and 98 per-key statutory token checks across `en`, `hi`, and `te`.

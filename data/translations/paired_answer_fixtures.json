@@ -546,23 +546,26 @@
           "must establish clinical safety"
         ],
         "hi": [
-          "वैज्ञानिक लक्षण वर्णन आवश्यक है",
+          "वैज्ञानिक लक्षण वर्णन",
           "अनिवार्य रूप से स्थापित करनी होगी"
         ],
         "te": [
-          "శాస్త్రీయ లక్షణ నిర్ధారణ అవసరం",
+          "శాస్త్రీయ లక్షణ నిర్ధారణ",
           "తప్పనిసరిగా నిరూపించాలి"
         ]
       },
       "exceptions": {
         "en": [
-          "minimum of four bioactive or analytical marker compounds"
+          "minimum of four bioactive or phytochemical compounds",
+          "qualitatively and quantitatively"
         ],
         "hi": [
-          "न्यूनतम चार बायोएक्टिव या विश्लेषणात्मक मार्कर"
+          "न्यूनतम चार परिभाषित बायोएक्टिव या फाइटोकेमिकल",
+          "गुणात्मक और मात्रात्मक"
         ],
         "te": [
-          "కనీసం నాలుగు బయోయాక్టివ్ లేదా విశ్లేషణాత్మక మార్కర్"
+          "కనీసం నాలుగు నిర్దిష్ట బయోయాక్టివ్ లేదా ఫైటోకెమికల్",
+          "గుణాత్మక మరియు పరిమాణాత్మక"
         ]
       },
       "jurisdiction_label": {
@@ -591,12 +594,12 @@
       "route": "phytopharmaceutical",
       "assumptions": [
         "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
-        "The product consists of a purified, standardized fraction of an aqueous or alcoholic extract of a medicinal plant.",
-        "Analytical fingerprints and at least four marker compounds have been quantitatively evaluated."
+        "The product consists of a purified, standardized fraction of an extract of a medicinal plant or its part.",
+        "The fraction has been assessed qualitatively and quantitatively with respect to a defined minimum of four bioactive or phytochemical compounds."
       ],
       "claims": [
         {
-          "text": "A purified and standardized fraction of medicinal plant extract is defined as a Phytopharmaceutical Drug under Rule 2(eb) of the Drugs and Cosmetics Rules, 1945, requiring scientific characterization with a minimum of four bioactive or analytical marker compounds.",
+          "text": "A purified and standardized fraction of an extract of a medicinal plant or its part is defined as a Phytopharmaceutical Drug under Rule 2(eb) of the Drugs and Cosmetics Rules, 1945, requiring scientific characterization and qualitative and quantitative assessment with respect to a defined minimum of four bioactive or phytochemical compounds.",
           "evidence_ids": [
             "PASS-012"
           ]
@@ -649,12 +652,12 @@
       "route": "phytopharmaceutical",
       "assumptions": [
         "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
-        "उत्पाद में एक औषधीय पौधे के जलीय या मादक अर्क का शुद्ध, मानकीकृत अंश शामिल है।",
-        "विश्लेषणात्मक फिंगरप्रिंट और कम से कम चार मार्कर यौगिकों का मात्रात्मक मूल्यांकन किया गया है।"
+        "उत्पाद में एक औषधीय पौधे या उसके भाग के अर्क का शुद्ध, मानकीकृत अंश शामिल है।",
+        "न्यूनतम चार परिभाषित बायोएक्टिव या फाइटोकेमिकल यौगिकों के संदर्भ में अंश का गुणात्मक और मात्रात्मक मूल्यांकन किया गया है।"
       ],
       "claims": [
         {
-          "text": "औषधीय पौधे के अर्क का एक शुद्ध और मानकीकृत अंश औषधि एवं प्रसाधन सामग्री नियम, 1945 के Rule 2(eb) के तहत फाइटोफार्मास्युटिकल औषधि (Phytopharmaceutical Drug) के रूप में परिभाषित है, जिसके लिए न्यूनतम चार बायोएक्टिव या विश्लेषणात्मक मार्कर यौगिकों के साथ वैज्ञानिक लक्षण वर्णन आवश्यक है।",
+          "text": "औषधीय पौधे या उसके भाग के अर्क का एक शुद्ध और मानकीकृत अंश औषधि एवं प्रसाधन सामग्री नियम, 1945 के Rule 2(eb) के तहत फाइटोफार्मास्युटिकल औषधि (Phytopharmaceutical Drug) के रूप में परिभाषित है, जिसके लिए न्यूनतम चार परिभाषित बायोएक्टिव या फाइटोकेमिकल यौगिकों के संदर्भ में वैज्ञानिक लक्षण वर्णन और गुणात्मक और मात्रात्मक मूल्यांकन आवश्यक है।",
           "evidence_ids": [
             "PASS-012"
           ]
@@ -699,9 +702,9 @@
       "model_version": "1.0.0"
     },
     "paired_intake_prompts": {
-      "en": "We extracted a purified, standardized plant fraction with four bioactive markers. Is this licensed as classical ASU or a Phytopharmaceutical Drug?",
-      "hi": "हमने चार बायोएक्टिव मार्करों के साथ एक शुद्ध, मानकीकृत पादप अंश निकाला है। क्या यह शास्त्रीय एएसयू के रूप में लाइसेंस प्राप्त होगा या Phytopharmaceutical Drug के रूप में?",
-      "te": "మేము నాలుగు బయోయాక్టివ్ మార్కర్లతో కూడిన శుద్ధి చేయబడిన, ప్రామాణిక మొక్కల భాగాన్ని తయారు చేశాము. దీనికి శాస్త్రీయ ASU గా లైసెన్స్ వస్తుందా లేక Phytopharmaceutical Drug గా వస్తుందా?"
+      "en": "We extracted a purified, standardized plant fraction assessed for four bioactive or phytochemical compounds. Is this licensed as classical ASU or a Phytopharmaceutical Drug?",
+      "hi": "हमने चार बायोएक्टिव या फाइटोकेमिकल यौगिकों के लिए मूल्यांकित एक शुद्ध, मानकीकृत पादप अंश निकाला है। क्या यह शास्त्रीय एएसयू के रूप में लाइसेंस प्राप्त होगा या Phytopharmaceutical Drug के रूप में?",
+      "te": "మేము నాలుగు బయోయాక్టివ్ లేదా ఫైటోకెమికల్ సమ్మేళనాల కోసం మూల్యాంకనం చేయబడిన శుద్ధి చేసిన, ప్రామాణిక మొక్కల భాగాన్ని తయారు చేశాము. దీనికి శాస్త్రీయ ASU గా లైసెన్స్ వస్తుందా లేక Phytopharmaceutical Drug గా వస్తుందా?"
     },
     "te": {
       "contract_version": "1.0.0",
@@ -712,12 +715,12 @@
       "route": "phytopharmaceutical",
       "assumptions": [
         "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
-        "ఉత్పత్తిలో ఒక ఔషధ మొక్క యొక్క శుద్ధి చేయబడిన, ప్రామాణిక జల లేదా ఆల్కహాల్ సారం భాగం ఉంది.",
-        "విశ్లేషణాత్మక ఫింగర్‌ప్రింట్‌లు మరియు కనీసం నాలుగు మార్కర్ సమ్మేళనాలు పరిమాణాత్మకంగా మూల్యాంకనం చేయబడ్డాయి."
+        "ఉత్పత్తిలో ఒక ఔషధ మొక్క లేదా దాని భాగపు సారం యొక్క శుద్ధి చేయబడిన, ప్రామాణిక భాగం ఉంది.",
+        "కనీసం నాలుగు నిర్దిష్ట బయోయాక్టివ్ లేదా ఫైటోకెమికల్ సమ్మేళనాల పరంగా ఈ భాగం గుణాత్మకంగా మరియు పరిమాణాత్మకంగా మూల్యాంకనం చేయబడింది."
       ],
       "claims": [
         {
-          "text": "ఔషధ మొక్కల సారం యొక్క శుద్ధి చేయబడిన మరియు ప్రామాణిక భాగం Drugs and Cosmetics Rules, 1945 లోని Rule 2(eb) కింద Phytopharmaceutical Drug గా నిర్వచించబడింది, దీనికి కనీసం నాలుగు బయోయాక్టివ్ లేదా విశ్లేషణాత్మక మార్కర్ సమ్మేళనాలతో శాస్త్రీయ లక్షణ నిర్ధారణ అవసరం.",
+          "text": "ఔషధ మొక్క లేదా దాని భాగపు సారం యొక్క శుద్ధి చేయబడిన మరియు ప్రామాణిక భాగం Drugs and Cosmetics Rules, 1945 లోని Rule 2(eb) కింద Phytopharmaceutical Drug గా నిర్వచించబడింది, దీనికి కనీసం నాలుగు నిర్దిష్ట బయోయాక్టివ్ లేదా ఫైటోకెమికల్ సమ్మేళనాల పరంగా శాస్త్రీయ లక్షణ నిర్ధారణ మరియు గుణాత్మక మరియు పరిమాణాత్మక అంచనా అవసరం.",
           "evidence_ids": [
             "PASS-012"
           ]
@@ -773,39 +776,45 @@
         "en": [
           "not an invention",
           "excluded from patentability",
-          "unless synergistic"
+          "no express synergy exception",
+          "not as an automatic statutory exception"
         ],
         "hi": [
           "कोई आविष्कार नहीं है",
           "पेटेंट योग्यता से बाहर है",
-          "जब तक कि"
+          "कोई स्पष्ट सिनर्जी (synergy) अपवाद प्रदान नहीं करती",
+          "स्वचालित वैधानिक अपवाद नहीं है"
         ],
         "te": [
           "ఒక ఆవిష్కరణ కాదు",
           "పేటెంట్ అర్హత నుండి మినహాయించబడింది",
-          "నిరూపించబడితే తప్ప"
+          "ఎటువంటి స్పష్టమైన సినర్జీ (synergy) మినహాయింపును అందించదు",
+          "స్వయంచాలక చట్టపరమైన మినహాయింపు కాదు"
         ]
       },
       "duties": {
         "en": [
-          "bars patent grant unless"
+          "examiners consider comparative experimental data"
         ],
         "hi": [
-          "प्रतिबंधित करती है"
+          "परीक्षक तुलनात्मक प्रयोगात्मक डेटा पर विचार करते हैं"
         ],
         "te": [
-          "నిరోధిస్తుంది"
+          "పరీక్షకులు తులనాత్మక ప్రయోగాత్మక డేటాను"
         ]
       },
       "exceptions": {
         "en": [
-          "unless synergistic non-obvious technical effect"
+          "no express synergy exception",
+          "examination factor"
         ],
         "hi": [
-          "जब तक कि सिनर्जिस्टिक गैर-स्पष्ट तकनीकी प्रभाव"
+          "कोई स्पष्ट सिनर्जी (synergy) अपवाद प्रदान नहीं करती",
+          "परीक्षा कारक"
         ],
         "te": [
-          "సినర్జిస్టిక్ సాంకేతిక ప్రభావం"
+          "ఎటువంటి స్పష్టమైన సినర్జీ (synergy) మినహాయింపును అందించదు",
+          "పరీక్షా అంశంగా"
         ]
       },
       "jurisdiction_label": {
@@ -816,9 +825,12 @@
       "immutable_tokens": [
         "Section 3(e)",
         "Section 3(p)",
+        "Paragraph 4.1",
         "PASS-002",
         "PASS-013",
-        "REAL-001"
+        "PASS-019",
+        "REAL-001",
+        "REAL-010"
       ],
       "unreviewed_fallback": true
     },
@@ -842,9 +854,15 @@
           ]
         },
         {
-          "text": "Where the components involve traditional medicinal knowledge, Section 3(p) further bars patent grant unless synergistic non-obvious technical effect is conclusively demonstrated.",
+          "text": "Where the components involve traditional medicinal knowledge, Section 3(p) of the Patents Act, 1970 excludes from patentability any invention which in effect is traditional knowledge or an aggregation or duplication of known properties of traditionally known components; Section 3(p) provides no express synergy exception.",
           "evidence_ids": [
             "PASS-002"
+          ]
+        },
+        {
+          "text": "Separately from the statute, under Paragraph 4.1 of the Guidelines for Examination of Patent Applications on Traditional Knowledge (2012), examiners consider comparative experimental data demonstrating synergistic effect as an examination factor when assessing aggregation under Section 3(p) and Section 3(e), not as an automatic statutory exception.",
+          "evidence_ids": [
+            "PASS-019"
           ]
         }
       ],
@@ -870,11 +888,22 @@
           "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-019",
+          "source_id": "REAL-010",
+          "jurisdiction": "India",
+          "source_title": "Guidelines for Examination of Patent Applications on Traditional Knowledge 2012",
+          "source_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
+          "locator": "Paragraph 4.1",
+          "text": "Patent examiners assess whether claimed herbal combinations represent mere aggregations of known traditional properties under Section 3(p) and 3(e); demonstrating synergistic effect is an examination consideration evaluated with comparative experimental data, not an automatic statutory exception.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
         }
       ],
       "limitations": [
         "Translation of this statutory provision is unreviewed; please refer to the original English text and official sources.",
-        "Mere combination of known traditional medicinal substances faces stringent statutory presumption of non-patentability under Section 3(e) and 3(p).",
+        "Mere combination of known traditional medicinal substances faces statutory exclusion under Section 3(e) and Section 3(p), and Patent Office guidelines treat comparative synergy data solely as an examination factor rather than a guaranteed patent grant.",
         "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
@@ -900,9 +929,15 @@
           ]
         },
         {
-          "text": "जहां घटकों में पारंपरिक औषधीय ज्ञान शामिल है, Section 3(p) पेटेंट अनुदान को प्रतिबंधित करती है जब तक कि सिनर्जिस्टिक गैर-स्पष्ट तकनीकी प्रभाव निर्णायक रूप से प्रदर्शित न किया जाए।",
+          "text": "जहां घटकों में पारंपरिक औषधीय ज्ञान शामिल है, पेटेंट अधिनियम, 1970 की Section 3(p) ऐसे आविष्कार को पेटेंट योग्यता से बाहर करती है जो वास्तव में पारंपरिक ज्ञान है या पारंपरिक रूप से ज्ञात घटकों के ज्ञात गुणों का संकलन या दोहराव है; Section 3(p) कोई स्पष्ट सिनर्जी (synergy) अपवाद प्रदान नहीं करती है।",
           "evidence_ids": [
             "PASS-002"
+          ]
+        },
+        {
+          "text": "कानून से अलग, पारंपरिक ज्ञान पेटेंट आवेदन परीक्षा दिशानिर्देश, 2012 के Paragraph 4.1 के तहत, Section 3(p) और Section 3(e) के अंतर्गत मात्र संकलन का आकलन करते समय परीक्षक तुलनात्मक प्रयोगात्मक डेटा पर विचार करते हैं जो सिनर्जिस्टिक प्रभाव दर्शाता है; यह एक परीक्षा कारक है और स्वचालित वैधानिक अपवाद नहीं है।",
+          "evidence_ids": [
+            "PASS-019"
           ]
         }
       ],
@@ -928,11 +963,22 @@
           "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-019",
+          "source_id": "REAL-010",
+          "jurisdiction": "India",
+          "source_title": "Guidelines for Examination of Patent Applications on Traditional Knowledge 2012",
+          "source_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
+          "locator": "Paragraph 4.1",
+          "text": "Patent examiners assess whether claimed herbal combinations represent mere aggregations of known traditional properties under Section 3(p) and 3(e); demonstrating synergistic effect is an examination consideration evaluated with comparative experimental data, not an automatic statutory exception.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
         }
       ],
       "limitations": [
         "इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।",
-        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और 3(p) के तहत गैर-पेटेंट योग्यता की कड़ी वैधानिक धारणा का सामना करता है।",
+        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और Section 3(p) के तहत वैधानिक अपवर्जन का सामना करता है, और पेटेंट कार्यालय दिशानिर्देश तुलनात्मक सिनर्जी डेटा को केवल एक परीक्षा कारक मानते हैं, गारंटीशुदा पेटेंट अनुदान नहीं।",
         "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
@@ -963,15 +1009,21 @@
           ]
         },
         {
-          "text": "పదార్థాలలో సాంప్రదాయ ఔషధ విజ్ఞానం ఉన్నట్లయితే, ఊహించని సినర్జిస్టిక్ సాంకేతిక ప్రభావం నిస్సందేహంగా నిరూపించబడితే తప్ప Section 3(p) పేటెంట్ మంజూరును నిరోధిస్తుంది.",
+          "text": "పదార్థాలలో సాంప్రదాయ ఔషధ విజ్ఞానం ఉన్నట్లయితే, Patents Act, 1970 లోని Section 3(p) ప్రకారం వాస్తవంగా సాంప్రదాయ విజ్ఞానం అయిన లేదా సాంప్రదాయకంగా తెలిసిన పదార్థాల తెలిసిన లక్షణాల సమూహం లేదా పునరుక్తి అయిన ఆవిష్కరణ పేటెంట్ అర్హత నుండి మినహాయించబడింది; Section 3(p) ఎటువంటి స్పష్టమైన సినర్జీ (synergy) మినహాయింపును అందించదు.",
           "evidence_ids": [
             "PASS-002"
+          ]
+        },
+        {
+          "text": "చట్టానికి భిన్నంగా, సాంప్రదాయ విజ్ఞాన పేటెంట్ దరఖాస్తుల పరీక్షా మార్గదర్శకాలు (2012) లోని Paragraph 4.1 కింద, Section 3(p) మరియు Section 3(e) మినహాయింపులను అంచనా వేసేటప్పుడు పరీక్షకులు తులనాత్మక ప్రయోగాత్మక డేటాను సినర్జిస్టిక్ ప్రభావాన్ని చూపే ఒక పరీక్షా అంశంగా పరిశీలిస్తారు; ఇది స్వయంచాలక చట్టపరమైన మినహాయింపు కాదు.",
+          "evidence_ids": [
+            "PASS-019"
           ]
         }
       ],
       "limitations": [
         "ఈ చట్టపరమైన నిబంధన యొక్క అనువాదం సమీక్షలో ఉంది; దయచేసి మూల ఆంగ్ల పాఠ్యాన్ని మరియు అధికారిక వనరులను చూడండి.",
-        "తెలిసిన సాంప్రదాయ ఔషధ పదార్థాల కేవల కలయిక Section 3(e) మరియు 3(p) కింద పేటెంట్ అనర్హత యొక్క కఠినమైన చట్టపరమైన అంచనాను ఎదుర్కొంటుంది.",
+        "తెలిసిన సాంప్రదాయ ఔషధ పదార్థాల కేవల కలయిక Section 3(e) మరియు Section 3(p) కింద చట్టపరమైన మినహాయింపును ఎదుర్కొంటుంది, మరియు పేటెంట్ కార్యాలయ మార్గదర్శకాలు తులనాత్మక సినర్జీ డేటాను హామీ ఇచ్చే మినహాయింపుగా కాకుండా ఒక పరీక్షా అంశంగా మాత్రమే పరిగణిస్తాయి.",
         "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
       ],
       "corpus_version": "1.0.0",
@@ -996,6 +1048,17 @@
           "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
           "locator": "Section 3(e)",
           "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-019",
+          "source_id": "REAL-010",
+          "jurisdiction": "India",
+          "source_title": "Guidelines for Examination of Patent Applications on Traditional Knowledge 2012",
+          "source_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
+          "locator": "Paragraph 4.1",
+          "text": "Patent examiners assess whether claimed herbal combinations represent mere aggregations of known traditional properties under Section 3(p) and 3(e); demonstrating synergistic effect is an examination consideration evaluated with comparative experimental data, not an automatic statutory exception.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
         }
