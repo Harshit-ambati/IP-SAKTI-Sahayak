@@ -115,10 +115,23 @@ export function bindLanguageSelector(selectEl, onChange) {
   selectEl.value = current;
   selectEl.addEventListener("change", async function () {
     if (this.value === "regional") {
-      alert("Regional language will be enabled once confirmed at kickoff.");
+      let notice = selectEl.parentElement?.querySelector(".lang-inline-notice");
+      if (!notice && selectEl.parentElement) {
+        notice = document.createElement("span");
+        notice.className = "lang-inline-notice text-sm";
+        notice.setAttribute("role", "status");
+        notice.setAttribute("aria-live", "polite");
+        notice.style.marginLeft = "0.5rem";
+        selectEl.parentElement.appendChild(notice);
+      }
+      if (notice) {
+        notice.textContent = "Regional language will be enabled once confirmed at kickoff.";
+      }
       this.value = getSavedLanguage();
       return;
     }
+    const existingNotice = selectEl.parentElement?.querySelector(".lang-inline-notice");
+    if (existingNotice) existingNotice.textContent = "";
     const next = saveLanguage(this.value);
     const dict = await loadStrings(next);
     applyI18n(dict, next);

@@ -51,6 +51,12 @@ for token in [
         errors.append(f"FAIL: source-drawer.js missing {token}")
 if 'corpus_version || "v0.1' in sd:
     errors.append("FAIL: source-drawer.js fabricates fallback corpus_version")
+if "alert(" in sd:
+    errors.append("FAIL: source-drawer.js uses blocking alert() instead of inline status")
+
+i18n_js = open("frontend/js/i18n.js", encoding="utf-8").read()
+if "alert(" in i18n_js:
+    errors.append("FAIL: i18n.js uses blocking alert() instead of inline status")
 
 # 3b. api.js getPassageDetail & repo-root server command
 api_js = open("frontend/js/api.js", encoding="utf-8").read()

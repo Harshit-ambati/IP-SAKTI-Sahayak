@@ -116,9 +116,13 @@
     }
 
     function renderAll() {
-      const jur = document.getElementById("jur-filter").value;
+      const isHi = _lang === "hi";
+      const jurSelect = document.getElementById("jur-filter");
+      const allOpt = jurSelect.querySelector('option[value="ALL"]');
+      if (allOpt) allOpt.textContent = isHi ? "सभी (All)" : "All";
+      const jur = jurSelect.value;
       const jurBadge = document.getElementById("jurisdiction-badge");
-      jurBadge.textContent = jur === "ALL" ? "All" : jur;
+      jurBadge.textContent = jur === "ALL" ? (isHi ? "सभी" : "All") : jur;
       jurBadge.classList.toggle("international", jur === "International");
 
       const filteredPassages = jur === "ALL"
@@ -150,8 +154,8 @@
             <span class="source-id-badge font-mono">${escHtml(src.source_id)}</span>
             ${escHtml(src.title)} ${synthBadge}
           </div>
-          <div class="source-meta"><span>Authority:</span> ${escHtml(src.authority)} · <span>Topic:</span> ${escHtml(src.topic)}</div>
-          <div class="source-meta"><span>Status:</span> ${escHtml(src.verification_status)}</div>
+          <div class="source-meta"><span>${isHi ? "प्राधिकरण:" : "Authority:"}</span> ${escHtml(src.authority)} · <span>${isHi ? "विषय:" : "Topic:"}</span> ${escHtml(src.topic)}</div>
+          <div class="source-meta"><span>${isHi ? "स्थिति:" : "Status:"}</span> ${escHtml(src.verification_status)}</div>
           <button type="button" class="btn btn-outline btn-sm mt-1">
             ${_lang === "hi" ? "स्रोत विवरण देखें" : "Inspect Source"}
           </button>

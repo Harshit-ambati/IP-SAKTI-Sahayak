@@ -359,13 +359,14 @@
 
         const evRow = document.createElement("div");
         evRow.className = "text-sm text-muted mt-1";
-        evRow.textContent = "Evidence IDs: ";
+        const isHiLang = (data.language || "en") === "hi";
+        evRow.textContent = isHiLang ? "साक्ष्य ID: " : "Evidence IDs: ";
         for (const eid of (claim.evidence_ids || [])) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "citation-pill";
           btn.textContent = eid;
-          btn.setAttribute("aria-label", `View citation ${eid}`);
+          btn.setAttribute("aria-label", isHiLang ? `साक्ष्य उद्धरण देखें ${eid}` : `View citation ${eid}`);
           btn.addEventListener("click", async (e) => {
             const trigger = e.currentTarget;
             let matched = evidenceList.find(ep => ep.passage_id === eid);

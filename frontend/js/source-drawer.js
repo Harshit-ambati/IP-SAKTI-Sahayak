@@ -154,9 +154,10 @@ function ensureDrawerDom() {
     const locator = overlay.querySelector("#drawer-locator").textContent;
     const text = `${srcId} | ${passId} | ${locator}`;
     const statusEl = overlay.querySelector("#drawer-copy-status");
+    const isHi = document.documentElement.lang === "hi";
     try {
       await navigator.clipboard.writeText(text);
-      statusEl.textContent = `Copied: ${text}`;
+      statusEl.textContent = isHi ? `कॉपी किया गया: ${text}` : `Copied: ${text}`;
     } catch (_) {
       statusEl.textContent = text;
     }
@@ -234,12 +235,15 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode
   }
 
   const portalLink = overlay.querySelector("#drawer-portal-link");
+  const statusEl = overlay.querySelector("#drawer-copy-status");
   if (withholdExcerpt || !url || url === "#" || url.includes("example.invalid")) {
     portalLink.setAttribute("aria-disabled", "true");
     portalLink.href = "#";
     portalLink.onclick = (e) => {
       e.preventDefault();
-      alert(isHi ? "कोई सक्रिय आधिकारिक पोर्टल लिंक उपलब्ध नहीं है।" : "No active official portal link available for this record.");
+      statusEl.textContent = isHi
+        ? "इस रिकॉर्ड के लिए कोई सक्रिय आधिकारिक पोर्टल लिंक उपलब्ध नहीं है।"
+        : "No active official portal link available for this record.";
     };
   } else {
     portalLink.removeAttribute("aria-disabled");
