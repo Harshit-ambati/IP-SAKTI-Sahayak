@@ -521,3 +521,32 @@ textarea.form-control { resize: vertical; min-height: 90px; }
   .source-meta-grid,
   .referral-grid { grid-template-columns: 1fr; }
 }
+
+/* --- Evidence card & status badge classes (multilingual.js / D-03) ------- */
+.evidence-status-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+}
+.evidence-status-badge.status-approved { background: #dcfce7; color: #15803d; }
+.evidence-status-badge.status-pending { background: #fef9c3; color: #854d0e; }
+.evidence-status-badge.status-stale { background: #ffedd5; color: #9a3412; }
+.evidence-status-badge.status-rejected { background: #fee2e2; color: #991b1b; }
+
+.evidence-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.evidence-title a { color: #1e40af; text-decoration: none; }
+.evidence-title a:hover { text-decoration: underline; }
+
+.evidence-excerpt {
+  font-size: 0.86rem;
+  color: #334155;
+  border-left: 2px solid #93c5fd;
+  padding-left: 0.65rem;
+  margin-top: 0.35rem;
+}

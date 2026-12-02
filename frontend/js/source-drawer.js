@@ -3,20 +3,75 @@
  *
  * Implements Deepshika's D-02 accessible source drawer specification:
  * - role="dialog", aria-modal="true", aria-labelledby, aria-describedby
- * - Escape key to close + backdrop click to close + focus return to trigger element
- * - Strict EvidencePassage / SourceRecord field display (no invented metadata)
- * - Public UI Availability Gate: highlights non-approved / pending / synthetic status
- * - Copy citation locator button
+ * - Tab / Shift+Tab focus trap inside .source-drawer-panel + Escape/backdrop close
+ * - Marks background landmarks inert while open; restores focus to trigger on close
+ * - Strict EvidencePassage / SourceRecord field display (no fabricated corpus_version)
+ * - Public UI Availability Gate:
+ *     * Live mode (!isMockMode()): withholds excerpt unless review_status === "approved" && !is_synthetic
+ *     * Mock mode (isMockMode()): preserves clearly marked synthetic preview with gate banner
  */
+
+import { isMockMode } from "./api.js";
 
 let _lastTrigger = null;
 
-function escHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function setBackgroundInert(isInert) {
+  document
+    .querySelectorAll(".synthetic-banner, header.site-header, nav.site-nav, main#main, footer.site-footer")
+    .forEach((el) => {
+      el.inert = isInert;
+      if (isInert) {
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.removeAttribute("aria-hidden");
+      }
+    });
+}
+
+function getFocusableElements(container) {
+  const selector = [
+    'button:not([disabled]):not([hidden])',
+    'a[href]:not([aria-disabled="true"]):not([hidden])',
+    'input:not([disabled]):not([hidden])',
+    'select:not([disabled]):not([hidden])',
+    'textarea:not([disabled]):not([hidden])',
+    '[tabindex]:not([tabindex="-1"]):not([hidden])',
+  ].join(", ");
+  return Array.from(container.querySelectorAll(selector)).filter(
+    (el) => el.offsetParent !== null || el === document.activeElement
+  );
+}
+
+function handleDrawerKeydown(e) {
+  const overlay = document.getElementById("source-modal");
+  if (!overlay || overlay.hidden) return;
+
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeSourceDrawer();
+    return;
+  }
+
+  if (e.key === "Tab") {
+    const panel = overlay.querySelector(".source-drawer-panel");
+    const focusables = getFocusableElements(panel);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || document.activeElement === panel) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 }
 
 function ensureDrawerDom() {
@@ -91,9 +146,7 @@ function ensureDrawerDom() {
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) close();
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !overlay.hidden) close();
-  });
+  document.addEventListener("keydown", handleDrawerKeydown);
 
   overlay.querySelector("#drawer-copy-btn").addEventListener("click", async () => {
     const srcId = overlay.querySelector("#drawer-source-id").textContent;
@@ -112,7 +165,12 @@ function ensureDrawerDom() {
   return overlay;
 }
 
-export function openSourceDrawer(item, lang = "en", triggerEl = null) {
+export function isApprovedPublicEvidence(item) {
+  const status = item?.review_status || item?.verification_status || "pending";
+  return status === "approved" && item?.is_synthetic !== true;
+}
+
+export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode = isMockMode() } = {}) {
   _lastTrigger = triggerEl || document.activeElement;
   const overlay = ensureDrawerDom();
   const isHi = lang === "hi";
@@ -122,10 +180,14 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null) {
   const title = item.source_title || item.document_title || item.title || "—";
   const locator = item.locator || "—";
   const jurisdiction = item.jurisdiction || "—";
-  const corpusVersion = item.corpus_version || "v0.1-synthetic-a02";
+  // Never fabricate a corpus_version when absent on SourceRecord / EvidencePassage
+  const corpusVersion = item.corpus_version || "—";
   const reviewStatus = item.review_status || item.verification_status || "pending";
-  const excerpt = item.text || item.paraphrased_content || item.review_note || "—";
+  const rawExcerpt = item.text || item.paraphrased_content || item.review_note || "—";
   const url = item.source_url || item.official_url || "#";
+
+  const approvedPublic = isApprovedPublicEvidence(item);
+  const withholdExcerpt = !mockMode && !approvedPublic;
 
   overlay.querySelector("#drawer-source-id").textContent = sourceId;
   overlay.querySelector("#drawer-passage-id").textContent = passageId;
@@ -133,7 +195,11 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null) {
   overlay.querySelector("#drawer-locator").textContent = locator;
   overlay.querySelector("#drawer-jurisdiction").textContent = jurisdiction;
   overlay.querySelector("#drawer-corpus-version").textContent = corpusVersion;
-  overlay.querySelector("#drawer-excerpt").textContent = excerpt;
+  overlay.querySelector("#drawer-excerpt").textContent = withholdExcerpt
+    ? (isHi
+        ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक लंबित है; स्वीकृति तक पाठ प्रदर्शित नहीं किया जा सकता।"
+        : "Corpus passage pending formal activation review or synthetic; excerpt withheld until approved.")
+    : rawExcerpt;
   overlay.querySelector("#drawer-copy-status").textContent = "";
 
   // Labels EN / HI
@@ -148,7 +214,7 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null) {
 
   const statusBadge = overlay.querySelector("#drawer-review-status");
   const gateNotice = overlay.querySelector("#drawer-gate-notice");
-  if (reviewStatus === "approved") {
+  if (approvedPublic) {
     statusBadge.textContent = isHi ? "समीक्षित एवं स्वीकृत (Approved)" : "Reviewed & Approved";
     statusBadge.className = "support-badge supported";
     gateNotice.hidden = true;
@@ -158,18 +224,22 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null) {
       : `Pending Activation / Synthetic (${reviewStatus})`;
     statusBadge.className = "support-badge partial";
     gateNotice.hidden = false;
-    gateNotice.textContent = isHi
-      ? "कॉर्पस सक्रियण या सिंथेटिक स्थिति: यह अंश औपचारिक रूप से स्वीकृत उत्तर साक्ष्य नहीं है।"
-      : "Corpus passage pending formal activation or synthetic fixture: not approved legal-answer evidence.";
+    gateNotice.textContent = withholdExcerpt
+      ? (isHi
+          ? "सार्वजनिक UI उपलब्धता गेट: यह अंश स्वीकृत गैर-सिंथेटिक साक्ष्य नहीं है, इसलिए पाठ रोक दिया गया है।"
+          : "Public UI Availability Gate: non-approved or synthetic record; excerpt withheld in live mode.")
+      : (isHi
+          ? "कॉर्पस सक्रियण या सिंथेटिक स्थिति: यह अंश औपचारिक रूप से स्वीकृत उत्तर साक्ष्य नहीं है।"
+          : "Corpus passage pending formal activation or synthetic fixture: not approved legal-answer evidence.");
   }
 
   const portalLink = overlay.querySelector("#drawer-portal-link");
-  if (!url || url === "#" || url.includes("example.invalid")) {
+  if (withholdExcerpt || !url || url === "#" || url.includes("example.invalid")) {
     portalLink.setAttribute("aria-disabled", "true");
     portalLink.href = "#";
     portalLink.onclick = (e) => {
       e.preventDefault();
-      alert(isHi ? "सिंथेटिक प्लेसहोल्डर — कोई वास्तविक बाहरी URL नहीं।" : "Synthetic placeholder — no external URL in mock mode.");
+      alert(isHi ? "कोई सक्रिय आधिकारिक पोर्टल लिंक उपलब्ध नहीं है।" : "No active official portal link available for this record.");
     };
   } else {
     portalLink.removeAttribute("aria-disabled");
@@ -177,14 +247,51 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null) {
     portalLink.onclick = null;
   }
 
+  setBackgroundInert(true);
   overlay.hidden = false;
-  overlay.querySelector(".source-drawer-panel").focus();
+  overlay.querySelector("#drawer-close-btn").focus();
+}
+
+export function openUnavailableSourceDrawer(passageId, reason, lang = "en", triggerEl = null) {
+  _lastTrigger = triggerEl || document.activeElement;
+  const overlay = ensureDrawerDom();
+  const isHi = lang === "hi";
+
+  overlay.querySelector("#drawer-source-id").textContent = "UNAVAILABLE";
+  overlay.querySelector("#drawer-passage-id").textContent = passageId || "—";
+  overlay.querySelector("#source-dialog-title").textContent = isHi
+    ? "साक्ष्य उपलब्ध नहीं है"
+    : "Cited Passage Unavailable";
+  overlay.querySelector("#drawer-locator").textContent = "—";
+  overlay.querySelector("#drawer-jurisdiction").textContent = "—";
+  overlay.querySelector("#drawer-corpus-version").textContent = "—";
+  overlay.querySelector("#drawer-excerpt").textContent = reason || (isHi
+    ? "उद्धृत पैराग्राफ़ वर्तमान न्यायक्षेत्र में उपलब्ध या सक्रिय नहीं है।"
+    : "The cited passage could not be resolved within the active answer jurisdiction.");
+
+  const statusBadge = overlay.querySelector("#drawer-review-status");
+  statusBadge.textContent = isHi ? "अनुपलब्ध (Unavailable)" : "Unavailable";
+  statusBadge.className = "support-badge insufficient";
+
+  const gateNotice = overlay.querySelector("#drawer-gate-notice");
+  gateNotice.hidden = false;
+  gateNotice.textContent = reason;
+
+  const portalLink = overlay.querySelector("#drawer-portal-link");
+  portalLink.setAttribute("aria-disabled", "true");
+  portalLink.href = "#";
+  portalLink.onclick = (e) => e.preventDefault();
+
+  setBackgroundInert(true);
+  overlay.hidden = false;
+  overlay.querySelector("#drawer-close-btn").focus();
 }
 
 export function closeSourceDrawer() {
   const overlay = document.getElementById("source-modal");
   if (!overlay) return;
   overlay.hidden = true;
+  setBackgroundInert(false);
   if (_lastTrigger && typeof _lastTrigger.focus === "function") {
     _lastTrigger.focus();
   }

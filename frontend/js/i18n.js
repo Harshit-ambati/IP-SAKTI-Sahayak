@@ -53,16 +53,21 @@ export async function loadStrings(lang = getSavedLanguage()) {
   const code = lang === "hi" ? "hi" : "en";
   if (_cache[code]) return _cache[code];
 
-  const path = `../../data/translations/ui_strings_${code}.json`;
-  try {
-    const resp = await fetch(path);
-    if (resp.ok) {
-      const data = await resp.json();
-      _cache[code] = data;
-      return data;
+  const candidates = [
+    `../../data/translations/ui_strings_${code}.json`,
+    `/data/translations/ui_strings_${code}.json`,
+  ];
+  for (const path of candidates) {
+    try {
+      const resp = await fetch(path);
+      if (resp.ok) {
+        const data = await resp.json();
+        _cache[code] = data;
+        return data;
+      }
+    } catch (_) {
+      /* try next candidate or fallback */
     }
-  } catch (_) {
-    /* file:// or offline fallback below */
   }
 
   return {
