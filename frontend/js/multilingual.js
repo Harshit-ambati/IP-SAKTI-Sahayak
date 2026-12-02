@@ -246,12 +246,21 @@ export function createEvidenceCard(passage, lang = 'en') {
 
   const titleEl = document.createElement('h4');
   titleEl.className = 'evidence-title';
-  const link = document.createElement('a');
-  link.href = passage.source_url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = passage.source_title;
-  titleEl.appendChild(link);
+  const rawUrl = String(passage.source_url || passage.official_url || '').trim();
+  const hasValidPortalUrl =
+    /^https?:\/\//i.test(rawUrl) && !rawUrl.includes('example.invalid');
+  if (hasValidPortalUrl) {
+    const link = document.createElement('a');
+    link.href = rawUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = passage.source_title;
+    titleEl.appendChild(link);
+  } else {
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = passage.source_title || '—';
+    titleEl.appendChild(titleSpan);
+  }
 
   const excerpt = document.createElement('blockquote');
   excerpt.className = 'evidence-excerpt';

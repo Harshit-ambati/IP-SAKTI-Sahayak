@@ -472,6 +472,12 @@
       document.getElementById("clarify-provisions-heading").textContent = t.clarify_provisions_heading;
       document.getElementById("btn-proceed-answer").textContent = t.clarify_continue_cta;
       document.getElementById("btn-edit-intake").textContent = t.clarify_edit_cta;
+      document.getElementById("api-error-heading").textContent = t.error_server_heading;
+      document.getElementById("retry-btn").textContent = t.retry_cta;
+      if (_classifyResult) {
+        const routeKey = _classifyResult.provisional_route || "unknown_ambiguous";
+        document.getElementById("classify-route-badge").textContent = t.route_labels[routeKey] || routeKey;
+      }
       document.getElementById("footer-disclaimer").textContent = t.footer_disclaimer;
 
       try {

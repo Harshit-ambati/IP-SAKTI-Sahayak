@@ -126,7 +126,41 @@ try {
   assert.ok(englishText.includes(enClaim), "Original English claim must be displayed when supplied");
   assert.ok(!englishText.includes(teClaim), "Unreviewed TE claim must not be displayed alongside English fallback");
   assert.equal(findByClass(englishNode, "answer-claims")[0]?.attributes["data-fallback-mode"], "english");
-  console.log("[PASS] Frontend renderAnswerResult suppresses unreviewed claims and displays verified English fallback when available");
+
+  // Verify createEvidenceCard does not emit broken links for example.invalid or missing source_url
+  function findByTag(node, tag) {
+    const out = [];
+    if (node.tagName === tag.toUpperCase()) out.push(node);
+    for (const ch of (node.children || [])) out.push(...findByTag(ch, tag));
+    return out;
+  }
+  const syntheticCard = multiMod.createEvidenceCard(
+    {
+      passage_id: "MOCK-PASS-01",
+      source_id: "MOCK-SRC-001",
+      locator: "MOCK-LOC-01",
+      source_title: "Synthetic Record",
+      source_url: "https://example.invalid/mock",
+      review_status: "pending",
+      text: "Placeholder",
+    },
+    "te"
+  );
+  assert.equal(findByTag(syntheticCard, "a").length, 0, "createEvidenceCard must not render clickable link for example.invalid");
+  const validCard = multiMod.createEvidenceCard(
+    {
+      passage_id: "PASS-002",
+      source_id: "REAL-001",
+      locator: "Section 3(p)",
+      source_title: "Patents Act 1970",
+      source_url: "https://ipindia.gov.in/example",
+      review_status: "pending",
+      text: "Summary",
+    },
+    "te"
+  );
+  assert.equal(findByTag(validCard, "a").length, 1, "createEvidenceCard must render clickable link for valid official https URL");
+  console.log("[PASS] Frontend renderAnswerResult fallback and safe evidence-card URL handling verified");
 } finally {
   globalThis.document = origDocument;
 }

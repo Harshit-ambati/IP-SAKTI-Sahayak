@@ -352,6 +352,9 @@
       absNewQ.textContent = t.answer_new_query_cta;
       absNewQ.href = withLanguageParam("intake.html", currentLang);
 
+      document.getElementById("empty-corpus-msg").textContent = t.abstain_empty_corpus_msg;
+      document.getElementById("empty-corpus-hint").textContent = t.abstain_empty_corpus_hint;
+
       document.getElementById("footer-disclaimer").textContent = t.footer_disclaimer;
 
       if (!hasValidContext) {
@@ -501,12 +504,14 @@
 
     function bindReferralButton(btn) {
       if (!btn) return;
+      const t = getStrings(currentLang);
       if (!ctx?.intakePayload) {
         btn.disabled = true;
-        btn.title = "Complete intake first to export a referral packet";
+        btn.title = t.answer_referral_disabled_title;
         btn.onclick = null;
       } else {
         btn.disabled = false;
+        btn.title = "";
         btn.onclick = () => {
           sessionStorage.setItem(
             "sakti_referral_ctx",

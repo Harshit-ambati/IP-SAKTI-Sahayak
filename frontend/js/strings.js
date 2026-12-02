@@ -78,6 +78,7 @@ const STRINGS = {
 
     // Scope screen
     scope_heading: "What this system can and cannot do",
+    scope_subtitle: "Please read before submitting your query.",
     scope_warning_strong: "Important limitation:",
     scope_warning_body:
       "This assistant helps you locate relevant regulatory topics and official sources. It does not grant legal advice, patent eligibility, or regulatory clearance.",
@@ -177,6 +178,7 @@ const STRINGS = {
     error_server_body: "Check your connection and try again. If this is a demo, the backend service may not be running.",
     error_back_intake: "← Back to intake",
     error_no_context: "No intake session found. Please complete the guided intake form first.",
+    retry_cta: "Retry",
 
     // Answer & Abstain / Referral screen
     answer_heading: "Provisional result",
@@ -193,6 +195,7 @@ const STRINGS = {
     answer_citations_heading: "Cited provisions",
     answer_limitations_heading: "Limitations",
     answer_referral_cta: "↓ Referral packet",
+    answer_referral_disabled_title: "Complete intake first to export a referral packet",
     answer_new_query_cta: "Start new query",
     answer_corpus_label: "Corpus:",
     answer_model_label: "Model:",
@@ -203,6 +206,8 @@ const STRINGS = {
     abstain_default_abstain:
       "The authoritative corpus does not contain sufficient approved evidence for this query. To prevent misleading guidance, the assistant safely abstains.",
     abstain_notes_heading: "Why the assistant abstained / notes",
+    abstain_empty_corpus_msg: "No approved source passages cover this topic in the current corpus baseline.",
+    abstain_empty_corpus_hint: "The corpus is growing. If your topic should be covered, please flag it via the team issue tracker.",
     abstain_suggested_steps_heading: "What you can do next",
     abstain_suggested_steps: [
       "Consult a qualified IP attorney or registered AYUSH regulatory consultant with the exported referral packet.",
@@ -282,6 +287,7 @@ const STRINGS = {
     home_status_lang_review_note: "अंग्रेज़ी और हिंदी समीक्षित हैं; तेलुगु स्ट्रिंग्स स्वतंत्र सहकर्मी समीक्षा के अधीन हैं।",
 
     scope_heading: "यह प्रणाली क्या कर सकती है और क्या नहीं कर सकती",
+    scope_subtitle: "अपना प्रश्न जमा करने से पहले कृपया इसे पढ़ें।",
     scope_warning_strong: "महत्वपूर्ण सीमा:",
     scope_warning_body:
       "यह सहायक प्रासंगिक विनियामक विषयों और आधिकारिक स्रोतों को खोजने में मदद करता है। यह कानूनी सलाह, पेटेंट पात्रता या विनियामक स्वीकृति प्रदान नहीं करता।",
@@ -376,6 +382,7 @@ const STRINGS = {
     error_server_body: "अपना कनेक्शन जांचें और पुनः प्रयास करें। यदि यह डेमो है, तो बैकएंड सेवा चालू नहीं हो सकती।",
     error_back_intake: "← प्रविष्टि पर वापस जाएं",
     error_no_context: "कोई प्रविष्टि सत्र नहीं मिला। कृपया पहले निर्देशित प्रविष्टि फ़ॉर्म भरें।",
+    retry_cta: "पुनः प्रयास करें",
 
     answer_heading: "अनंतिम परिणाम",
     answer_class_label: "अनंतिम श्रेणी:",
@@ -391,6 +398,7 @@ const STRINGS = {
     answer_citations_heading: "उद्धृत प्रावधान",
     answer_limitations_heading: "सीमाएं",
     answer_referral_cta: "↓ रेफ़रल पैकेट",
+    answer_referral_disabled_title: "रेफ़रल पैकेट निर्यात करने के लिए पहले प्रविष्टि पूरी करें",
     answer_new_query_cta: "नया प्रश्न शुरू करें",
     answer_corpus_label: "कॉर्पस:",
     answer_model_label: "मॉडल:",
@@ -401,6 +409,8 @@ const STRINGS = {
     abstain_default_abstain:
       "इस प्रश्न के लिए प्रामाणिक कॉर्पस में पर्याप्त स्वीकृत साक्ष्य नहीं हैं। भ्रामक मार्गदर्शन से बचने के लिए सहायक सुरक्षित रूप से उत्तर नहीं देता।",
     abstain_notes_heading: "असमर्थता के कारण / टिप्पणियाँ",
+    abstain_empty_corpus_msg: "वर्तमान कॉर्पस आधारभूत संग्रह में इस विषय के लिए कोई स्वीकृत स्रोत अनुच्छेद उपलब्ध नहीं है।",
+    abstain_empty_corpus_hint: "कॉर्पस विकसित किया जा रहा है। यदि यह विषय शामिल होना चाहिए, तो कृपया टीम इश्यू ट्रैकर के माध्यम से सूचित करें।",
     abstain_suggested_steps_heading: "आप आगे क्या कर सकते हैं",
     abstain_suggested_steps: [
       "निर्यात किए गए रेफ़रल पैकेट के साथ किसी योग्य आईपी वकील या पंजीकृत AYUSH विनियामक सलाहकार से परामर्श करें।",
@@ -481,6 +491,7 @@ const STRINGS = {
     home_status_lang_review_note: "ఆంగ్లం & హిందీ సమీక్షించబడ్డాయి; తెలుగు పాఠ్యాలు D-04 స్వతంత్ర సమీక్షలో ఉన్నాయి.",
 
     scope_heading: "ఈ వ్యవస్థ ఏమి చేయగలదు మరియు ఏమి చేయలేదు",
+    scope_subtitle: "మీ ప్రశ్నను సమర్పించే ముందు దయచేసి దీన్ని చదవండి.",
     scope_warning_strong: "ముఖ్యమైన పరిమితి:",
     scope_warning_body:
       "ఈ సహాయకుడు సంబంధిత నియంత్రణ అంశాలను మరియు అధికారిక మూలాలను గుర్తించడంలో మీకు సహాయపడుతుంది. ఇది చట్టపరమైన సలహా, పేటెంట్ అర్హత లేదా నియంత్రణ ఆమోదాన్ని ఇవ్వదు.",
@@ -575,6 +586,7 @@ const STRINGS = {
     error_server_body: "మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి. ఇది డెమో అయితే, బ్యాక్‌ఎండ్ సేవ నడవకపోవచ్చు.",
     error_back_intake: "← నమోదుకు తిరిగి వెళ్ళండి",
     error_no_context: "నమోదు సెషన్ కనుగొనబడలేదు. దయచేసి ముందుగా మార్గదర్శిత నమోదు ఫారంను పూర్తి చేయండి.",
+    retry_cta: "మళ్లీ ప్రయత్నించండి",
 
     answer_heading: "తాత్కాలిక ఫలితం",
     answer_class_label: "తాత్కాలిక వర్గం:",
@@ -590,6 +602,7 @@ const STRINGS = {
     answer_citations_heading: "ఉదహరించబడిన నిబంధనలు",
     answer_limitations_heading: "పరిమితులు",
     answer_referral_cta: "↓ రిఫెరల్ ప్యాకెట్",
+    answer_referral_disabled_title: "రిఫెరల్ ప్యాకెట్ ఎగుమతి చేయడానికి ముందుగా నమోదు పూర్తి చేయండి",
     answer_new_query_cta: "కొత్త ప్రశ్నను ప్రారంభించండి",
     answer_corpus_label: "కార్పస్:",
     answer_model_label: "మోడల్:",
@@ -600,6 +613,8 @@ const STRINGS = {
     abstain_default_abstain:
       "ఈ ప్రశ్నకు అధికారిక కార్పస్‌లో తగిన ఆమోదిత ఆధారం లేదు. తప్పుదారి పట్టించే మార్గదర్శనాన్ని నివారించడానికి, సహాయకుడు సురక్షితంగా సమాధానం ఇవ్వడం నుండి విరమించుకుంటుంది.",
     abstain_notes_heading: "విరమణకు కారణాలు / గమనికలు",
+    abstain_empty_corpus_msg: "ప్రస్తుత కార్పస్ బేస్‌లైన్‌లో ఈ అంశానికి ఆమోదించబడిన మూల పాఠ్య భాగాలు ఏవీ లేవు.",
+    abstain_empty_corpus_hint: "కార్పస్ విస్తరిస్తోంది. మీ అంశం ఇందులో ఉండాలని భావిస్తే, దయచేసి టీమ్ ఇష్యూ ట్రాకర్ ద్వారా తెలియజేయండి.",
     abstain_suggested_steps_heading: "మీరు తదుపరి ఏమి చేయవచ్చు",
     abstain_suggested_steps: [
       "డౌన్‌లోడ్ చేసిన రిఫెరల్ ప్యాకెట్‌తో అర్హత కలిగిన IP న్యాయవాది లేదా నమోదిత AYUSH నియంత్రణ సలహాదారుని సంప్రదించండి.",
