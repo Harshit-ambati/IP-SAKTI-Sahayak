@@ -54,6 +54,12 @@ for token in [
     if token not in ans_html:
         errors.append(f"FAIL: answer.html missing {token}")
 
+# 5b. Check referral.html International practitioner scoping & Su-03 normalization
+ref_html = open("frontend/screens/referral.html", encoding="utf-8").read()
+for token in ["ref-practitioners-intl", "normalizePacket"]:
+    if token not in ref_html:
+        errors.append(f"FAIL: referral.html missing {token}")
+
 # 6. End-to-end live-API fetch, H-02 lookup extraction, & International referral guard check in Node
 node_script = """
 const calls = [];
@@ -66,6 +72,7 @@ globalThis.fetch = async (url, opts = {}) => {
 };
 const api = await import('./frontend/js/api.js');
 const { extractProvisionLookupPassage } = await import('./frontend/js/source-filter.js');
+const { isApprovedPublicEvidence } = await import('./frontend/js/source-drawer.js');
 
 if (api.isMockMode() !== false) throw new Error('Expected isMockMode() === false by default');
 
@@ -134,7 +141,15 @@ for (let i = 0; i < expected.length; i++) {
 if (calls[7].body.jurisdiction !== 'international_overview') {
   throw new Error('Expected international_overview mapping, got ' + calls[7].body.jurisdiction);
 }
-console.log('End-to-end live API + H-02 drawer extraction + Intl referral guard: PASS');
+
+// Verify SourceRecord vs synthetic fixture gating in isApprovedPublicEvidence
+if (isApprovedPublicEvidence({ source_id: 'REAL-001', verification_status: 'reviewed_t02_pending_activation', is_synthetic: false }) !== true) {
+  throw new Error('Expected activated SourceRecord REAL-001 to pass isApprovedPublicEvidence');
+}
+if (isApprovedPublicEvidence({ source_id: 'MOCK-SRC-001', verification_status: 'synthetic-fixture', is_synthetic: true }) !== false) {
+  throw new Error('Expected synthetic fixture MOCK-SRC-001 to fail isApprovedPublicEvidence');
+}
+console.log('End-to-end live API + H-02 drawer extraction + Intl referral guard + SourceRecord gate: PASS');
 """
 res = subprocess.run(["node", "--input-type=module", "-e", node_script], capture_output=True, text=True)
 if res.returncode != 0:

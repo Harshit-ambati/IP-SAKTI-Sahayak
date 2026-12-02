@@ -112,6 +112,11 @@
           <li data-i18n="referral.practitioners_list.fssai_licensing">FSSAI Central / State Licensing Authority (Ayurveda Aahara Division)</li>
           <li data-i18n="referral.practitioners_list.tkdl_portal">CSIR-TKDL (Traditional Knowledge Digital Library) Public Information Portal</li>
         </ul>
+        <ul class="limitations-list" id="ref-practitioners-intl" hidden>
+          <li id="intl-ref-wipo">WIPO Genetic Resources &amp; Traditional Knowledge (GRATK) Treaty Portal</li>
+          <li id="intl-ref-cbd">Convention on Biological Diversity (CBD) ABS Clearing-House</li>
+          <li id="intl-ref-counsel">Qualified international IP / patent attorney for target-jurisdiction filings</li>
+        </ul>
 
         <!-- Optional in-memory notes included only in the user's downloaded file -->
         <div class="form-group mt-2">
@@ -211,47 +216,83 @@
       return notes ? { ..._packet, user_notes: notes } : { ..._packet };
     }
 
+    function normalizePacket(packet) {
+      const jurRaw = packet.jurisdiction || "Unknown";
+      const isIntl = /^international/i.test(String(jurRaw));
+      return {
+        id: packet.request_id || packet.packet_id || "—",
+        jurisdiction: isIntl ? "International" : (/^india$/i.test(String(jurRaw)) ? "India" : jurRaw),
+        isIntl,
+        route: packet.route || packet.provisional_route || "unknown",
+        exportedAt: packet.export_timestamp || new Date().toISOString().slice(0, 19) + "Z",
+        summary: packet.question || packet.query_summary || "—",
+        assumptions: packet.assumptions || [],
+        evidence: packet.evidence_ids || packet.cited_provisions || [],
+        unresolved: packet.unresolved_issues || [],
+        disclaimer: packet.disclaimer || (
+          _lang === "hi"
+            ? "यह पैकेट केवल सूचनात्मक सारांश है; यह कानूनी सलाह या आधिकारिक आवेदन नहीं है।"
+            : "This informational packet summarizes user declarations and system findings. It does not constitute legal counsel."
+        ),
+      };
+    }
+
     function formatPlainText(payload) {
+      const norm = normalizePacket(payload);
       const lines = [
-        `IP-SAKTI Sahayak — Referral Dossier (${payload.packet_id})`,
-        `Exported At: ${payload.export_timestamp}`,
-        `Jurisdiction: ${payload.jurisdiction}`,
-        `Provisional Route: ${payload.provisional_route || "unknown_ambiguous"}`,
+        `IP-SAKTI Sahayak — Referral Dossier (${norm.id})`,
+        `Exported At: ${norm.exportedAt}`,
+        `Jurisdiction: ${norm.jurisdiction}`,
+        `Provisional Route: ${norm.route}`,
         "",
         "Summary:",
-        payload.query_summary || "—",
+        norm.summary,
         "",
         "Assumptions:",
-        ...(payload.assumptions || ["None"]).map(x => `- ${x}`),
+        ...(norm.assumptions.length ? norm.assumptions : ["None"]).map(x => `- ${x}`),
         "",
-        "Cited Provisions:",
-        ...(payload.cited_provisions || ["None"]).map(x => `- ${x}`),
+        "Evidence IDs / Cited Provisions:",
+        ...(norm.evidence.length ? norm.evidence : ["None"]).map(x => `- ${x}`),
         "",
         "Unresolved Issues:",
-        ...(payload.unresolved_issues || ["None"]).map(x => `- ${x}`),
+        ...(norm.unresolved.length ? norm.unresolved : ["None"]).map(x => `- ${x}`),
       ];
       if (payload.user_notes) {
         lines.push("", "User Consultation Notes:", payload.user_notes);
       }
-      lines.push("", "Disclaimer:", payload.disclaimer || "");
+      lines.push("", "Disclaimer:", norm.disclaimer);
       return lines.join("\n");
     }
 
     function renderPacket(packet) {
       _packet = packet;
-      const jur = packet.jurisdiction || "Unknown";
+      const norm = normalizePacket(packet);
       const badge = document.getElementById("jurisdiction-badge");
-      badge.textContent = jur;
-      badge.classList.toggle("international", jur === "International");
+      badge.textContent = norm.jurisdiction;
+      badge.classList.toggle("international", norm.isIntl);
 
-      document.getElementById("ref-disclaimer").textContent = packet.disclaimer || "";
-      document.getElementById("ref-packet-id").textContent = packet.packet_id || "—";
-      document.getElementById("ref-jurisdiction").textContent = jur;
-      document.getElementById("ref-route").textContent = packet.provisional_route || "unknown_ambiguous";
-      document.getElementById("ref-timestamp").textContent = packet.export_timestamp || "—";
-      document.getElementById("ref-summary").textContent = packet.query_summary || "—";
+      document.getElementById("ref-disclaimer").textContent = norm.disclaimer;
+      document.getElementById("ref-packet-id").textContent = norm.id;
+      document.getElementById("ref-jurisdiction").textContent = norm.jurisdiction;
+      document.getElementById("ref-route").textContent = norm.route;
+      document.getElementById("ref-timestamp").textContent = norm.exportedAt;
+      document.getElementById("ref-summary").textContent = norm.summary;
 
-      const noneText = _lang === "hi" ? "कोई दर्ज नहीं" : "None recorded";
+      // Scope India domestic bodies out of International / international_overview dossiers
+      document.getElementById("ref-practitioners").hidden = norm.isIntl;
+      document.getElementById("ref-practitioners-intl").hidden = !norm.isIntl;
+      const isHi = _lang === "hi";
+      document.getElementById("intl-ref-wipo").textContent = isHi
+        ? "WIPO आनुवंशिक संसाधन एवं पारंपरिक ज्ञान (GRATK) संधि पोर्टल"
+        : "WIPO Genetic Resources & Traditional Knowledge (GRATK) Treaty Portal";
+      document.getElementById("intl-ref-cbd").textContent = isHi
+        ? "जैव विविधता अभिसमय (CBD) ABS क्लियरिंग-हाउस"
+        : "Convention on Biological Diversity (CBD) ABS Clearing-House";
+      document.getElementById("intl-ref-counsel").textContent = isHi
+        ? "लक्षित देश में फाइलिंग हेतु योग्य अंतर्राष्ट्रीय IP / पेटेंट अधिवक्ता"
+        : "Qualified international IP / patent attorney for target-jurisdiction filings";
+
+      const noneText = isHi ? "कोई दर्ज नहीं" : "None recorded";
       const fillList = (id, items) => {
         const ul = document.getElementById(id);
         ul.innerHTML = "";
@@ -259,9 +300,9 @@
           const li = document.createElement("li"); li.textContent = item; ul.appendChild(li);
         }
       };
-      fillList("ref-assumptions", packet.assumptions);
-      fillList("ref-provisions", packet.cited_provisions);
-      fillList("ref-unresolved", packet.unresolved_issues);
+      fillList("ref-assumptions", norm.assumptions);
+      fillList("ref-provisions", norm.evidence);
+      fillList("ref-unresolved", norm.unresolved);
 
       document.getElementById("empty-state").hidden = true;
       document.getElementById("screen-referral").hidden = false;
@@ -291,7 +332,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${payload.packet_id || "MOCK"}.json`;
+      a.download = `referral-${payload.request_id || payload.packet_id || "MOCK"}.json`;
       a.click();
       URL.revokeObjectURL(url);
       document.getElementById("ref-action-status").textContent =
@@ -305,7 +346,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${payload.packet_id || "MOCK"}.txt`;
+      a.download = `referral-${payload.request_id || payload.packet_id || "MOCK"}.txt`;
       a.click();
       URL.revokeObjectURL(url);
       document.getElementById("ref-action-status").textContent =
