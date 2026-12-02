@@ -3,12 +3,15 @@ Staff authentication (bcrypt), revocable sessions, RBAC access checks,
 and protected corpus administration tests (Task Su-03).
 """
 
+import csv
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app.api.routes.admin import compute_passage_digest
 from app.auth import create_staff_user, hash_password, verify_password
+from app.db.activate_h02 import APPROVED_DIGESTS
 from app.db.database import get_db_connection
 from app.db.migrate import run_migrations
 
@@ -56,6 +59,8 @@ def test_anonymous_visitors_denied_on_all_staff_and_admin_endpoints(client: Test
         ("POST", "/api/v1/auth/logout", None),
         ("GET", "/api/v1/admin/sources", None),
         ("GET", "/api/v1/admin/passages", None),
+        ("GET", "/api/v1/admin/passages/SYNTH-PASS-001/reviews", None),
+        ("POST", "/api/v1/admin/passages/SYNTH-PASS-001/reviews", {"review_status": "approved"}),
         ("GET", "/api/v1/admin/audit-events", None),
         ("PATCH", "/api/v1/admin/sources/SYNTH-SRC-001/activation", {"verification_status": "verified", "activated": False}),
         ("PATCH", "/api/v1/admin/passages/SYNTH-PASS-001/review", {"review_status": "approved", "activated": False}),
@@ -172,7 +177,7 @@ def test_rbac_reviewer_read_allowed_mutations_forbidden_admin_enforces_gates(
             json={"review_status": "pending", "activated": True},
         ).status_code == 422
 
-        # Admin activates parent source then approves & activates passage cleanly
+        # Admin activates parent source, then single-request activation MUST fail without independent review
         src_act = client.patch(
             "/api/v1/admin/sources/REAL-RBAC-01/activation",
             headers=adm_headers,
@@ -181,13 +186,116 @@ def test_rbac_reviewer_read_allowed_mutations_forbidden_admin_enforces_gates(
         assert src_act.status_code == 200
         assert src_act.json()["activated"] is True
 
-        pas_act = client.patch(
+        no_review = client.patch(
             "/api/v1/admin/passages/PASS-RBAC-01/review",
             headers=adm_headers,
             json={"review_status": "approved", "activated": True},
         )
+        assert no_review.status_code == 422
+        assert client.get("/api/v1/passages/PASS-RBAC-01").status_code == 404
+
+        # Self-approval by the activating admin must still fail 422
+        self_rev = client.post(
+            "/api/v1/admin/passages/PASS-RBAC-01/reviews",
+            headers=adm_headers,
+            json={"review_status": "approved", "review_note": "Self review attempt"},
+        )
+        assert self_rev.status_code == 201
+        self_act = client.patch(
+            "/api/v1/admin/passages/PASS-RBAC-01/review",
+            headers=adm_headers,
+            json={"review_status": "approved", "activated": True},
+        )
+        assert self_act.status_code == 422
+
+        # Reviewer records independent approval pinned to current digest -> admin activation check still enforces digest & rejection guards
+        rev_post = client.post(
+            "/api/v1/admin/passages/PASS-RBAC-01/reviews",
+            headers=rev_headers,
+            json={"review_status": "approved", "review_note": "Verified against IP India statute PDF"},
+        )
+        assert rev_post.status_code == 201
+        rev_digest = rev_post.json()["content_digest"]
+
+        hist_resp = client.get("/api/v1/admin/passages/PASS-RBAC-01/reviews", headers=rev_headers)
+        assert hist_resp.status_code == 200
+        assert hist_resp.json()["current_digest"] == rev_digest
+        assert hist_resp.json()["total"] >= 2
+
+        # Mismatched expected_digest fails 422
+        bad_digest_act = client.patch(
+            "/api/v1/admin/passages/PASS-RBAC-01/review",
+            headers=adm_headers,
+            json={"review_status": "approved", "activated": True, "expected_digest": "0" * 64},
+        )
+        assert bad_digest_act.status_code == 422
+
+        # Modifying passage content invalidates the prior review digest
+        conn.execute(
+            "UPDATE passages SET paraphrased_content = ? WHERE passage_id = 'PASS-RBAC-01'",
+            ("Modified traditional knowledge exclusion under Section 3(p).",),
+        )
+        conn.commit()
+        stale_act = client.patch(
+            "/api/v1/admin/passages/PASS-RBAC-01/review",
+            headers=adm_headers,
+            json={"review_status": "approved", "activated": True},
+        )
+        assert stale_act.status_code == 422
+
+        # Independent reviewer approves the updated content digest; admin activates with matching digest
+        rev_post_2 = client.post(
+            "/api/v1/admin/passages/PASS-RBAC-01/reviews",
+            headers=rev_headers,
+            json={"review_status": "approved", "review_note": "Re-verified after wording edit"},
+        )
+        assert rev_post_2.status_code == 201
+        updated_digest = rev_post_2.json()["content_digest"]
+        assert updated_digest != rev_digest
+
+        pas_act = client.patch(
+            "/api/v1/admin/passages/PASS-RBAC-01/review",
+            headers=adm_headers,
+            json={"review_status": "approved", "activated": True, "expected_digest": updated_digest},
+        )
         assert pas_act.status_code == 200
         assert pas_act.json()["activated"] is True
+        assert client.get("/api/v1/passages/PASS-RBAC-01").status_code == 200
+
+        # Quarantine (rejected) hides passage immediately and blocks reactivation until re-reviewed
+        quarantine_resp = client.patch(
+            "/api/v1/admin/passages/PASS-RBAC-01/review",
+            headers=adm_headers,
+            json={"review_status": "rejected", "activated": False, "review_note": "Needs correction"},
+        )
+        assert quarantine_resp.status_code == 200
+        assert client.get("/api/v1/passages/PASS-RBAC-01").status_code == 404
+        assert (
+            client.patch(
+                "/api/v1/admin/passages/PASS-RBAC-01/review",
+                headers=adm_headers,
+                json={"review_status": "approved", "activated": True},
+            ).status_code
+            == 422
+        )
+
+        # Reviewer re-approves after quarantine -> admin reactivates cleanly; parent deactivation quarantines child
+        assert (
+            client.post(
+                "/api/v1/admin/passages/PASS-RBAC-01/reviews",
+                headers=rev_headers,
+                json={"review_status": "approved"},
+            ).status_code
+            == 201
+        )
+        assert (
+            client.patch(
+                "/api/v1/admin/passages/PASS-RBAC-01/review",
+                headers=adm_headers,
+                json={"review_status": "approved", "activated": True},
+            ).status_code
+            == 200
+        )
         assert client.get("/api/v1/passages/PASS-RBAC-01").status_code == 200
 
         # Deactivating parent source quarantines child passage immediately from public lookup
@@ -205,10 +313,29 @@ def test_rbac_reviewer_read_allowed_mutations_forbidden_admin_enforces_gates(
         assert audit_resp.status_code == 200
         assert audit_resp.json()["total"] >= 1
     finally:
+        conn.execute("DELETE FROM passage_reviews WHERE passage_id = 'PASS-RBAC-01'")
         conn.execute("DELETE FROM passages WHERE passage_id = 'PASS-RBAC-01'")
         conn.execute("DELETE FROM sources WHERE source_id = 'REAL-RBAC-01'")
         conn.commit()
         conn.close()
+
+
+def test_compute_passage_digest_matches_h02_approved_digests():
+    csv_path = Path(__file__).resolve().parents[2] / "data" / "corpus" / "passages.csv"
+    with csv_path.open("r", encoding="utf-8", newline="") as handle:
+        rows_by_id = {row["passage_id"]: row for row in csv.DictReader(handle)}
+
+    for passage_id, expected in APPROVED_DIGESTS.items():
+        row = rows_by_id[passage_id]
+        actual = compute_passage_digest(
+            row["source_id"],
+            row["jurisdiction"],
+            row["document_title"],
+            row["locator"],
+            row["paraphrased_content"],
+            row["source_url"],
+        )
+        assert actual == expected
 
 
 def test_migration_creates_staff_tables_on_legacy_db(tmp_path: Path):
@@ -225,3 +352,4 @@ def test_migration_creates_staff_tables_on_legacy_db(tmp_path: Path):
     conn.close()
     assert "staff_users" in tables
     assert "staff_sessions" in tables
+    assert "passage_reviews" in tables

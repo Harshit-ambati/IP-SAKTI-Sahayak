@@ -101,3 +101,15 @@ CREATE TABLE IF NOT EXISTS staff_sessions (
     expires_at TEXT NOT NULL,
     revoked_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS passage_reviews (
+    review_id TEXT PRIMARY KEY,
+    passage_id TEXT NOT NULL REFERENCES passages(passage_id) ON DELETE CASCADE,
+    reviewer_user_id TEXT NOT NULL REFERENCES staff_users(user_id),
+    reviewer_username TEXT NOT NULL,
+    reviewer_role TEXT NOT NULL CHECK (reviewer_role IN ('admin', 'reviewer')),
+    review_status TEXT NOT NULL,
+    content_digest TEXT NOT NULL,
+    review_note TEXT,
+    reviewed_at TEXT NOT NULL
+);

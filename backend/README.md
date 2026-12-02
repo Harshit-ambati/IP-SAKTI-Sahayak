@@ -241,11 +241,11 @@ The integration tests verify resolution through the application source and passa
 ### 4.8 Su-03 referral export, validation, and staff RBAC
 
 - **Jurisdiction-isolated referral export (`POST /api/v1/referral/export`, `POST /api/v1/referral/export/text`):**
-  Computes the provisional classification route from `Intake`, resolves matching approved non-synthetic citations scoped strictly to `India` or `International`, records a zero-knowledge audit event, and supports downloadable UTF-8 plain text summaries alongside JSON `ReferralPacket` responses.
+  Computes India provisional routes from `Intake` and resolves strictly route-matched, approved, non-synthetic `India` passages (returning zero `evidence_ids` and explicitly labeled provisional pointers when no passage matches). `International` dossiers bypass India domestic classification routes and statutory advisories across both JSON and `.txt` exports, scoping citations to approved `International` treaties or provisional multilateral pointers.
 - **Sanitized server-side validation (`schemas.py`, `main.py`):**
   Rejects whitespace-only formulation titles/queries/ingredients, unknown `intended_use` values, and oversized ingredient arrays with HTTP 422 while stripping raw `input` echoes from validation responses so secrets and formulations are never echoed or logged.
 - **Staff authentication & corpus RBAC (`POST /api/v1/auth/{login,logout}`, `GET /api/v1/auth/me`, `/api/v1/admin/*`):**
-  Uses `bcrypt` password hashes (`staff_users`) and revocable SHA-256 session tokens with server-side expiration (`staff_sessions`). Anonymous visitors receive `401 Unauthorized` on staff/admin endpoints; `reviewer` accounts can read staged (`activated = 0`) corpus rows and receive `403 Forbidden` on corpus mutations or audit inspection; `admin` accounts enforce approved, non-synthetic, HTTPS, active-parent invariants on activation transitions.
+  Uses `bcrypt` password hashes (`staff_users`) and revocable SHA-256 session tokens with server-side expiration (`staff_sessions`). Anonymous visitors receive `401 Unauthorized` on staff/admin endpoints; `reviewer` accounts can read staged (`activated = 0`) corpus rows and record/inspect content-digest-pinned passage reviews (`GET/POST /api/v1/admin/passages/{passage_id}/reviews`) while receiving `403 Forbidden` on activation mutations or audit inspection; `admin` activation transitions (`PATCH /api/v1/admin/passages/{passage_id}/review`) require an independent recorded review matching the exact current SHA-256 content digest alongside approved, non-synthetic, HTTPS, and active-parent invariants.
 
 Opt-in local staff account provisioning (credentials are never committed to source control):
 

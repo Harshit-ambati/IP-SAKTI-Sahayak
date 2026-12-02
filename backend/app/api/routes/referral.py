@@ -34,6 +34,14 @@ _ROUTE_LOCATOR_HINTS: dict[ProvisionalRouteEnum, tuple[str, ...]] = {
     ProvisionalRouteEnum.COSMETIC: ("Section 3(aaa)",),
     ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS: (),
 }
+_INTERNATIONAL_LOCATOR_HINTS: tuple[str, ...] = (
+    "article",
+    "treaty",
+    "wipo",
+    "gratk",
+    "nagoya",
+    "cbd",
+)
 
 
 def _lookup_approved_referral_citations(
@@ -43,7 +51,8 @@ def _lookup_approved_referral_citations(
 ) -> tuple[list[str], list[str]]:
     """
     Resolve reviewed, activated, non-synthetic citations scoped strictly to
-    the requested jurisdiction without mixing India and International statutes.
+    the requested jurisdiction and matched route without falling back to
+    unrelated passages when no route-specific passage matches.
     """
     rows = conn.execute(
         """
@@ -64,16 +73,24 @@ def _lookup_approved_referral_citations(
     if not rows:
         return [], []
 
-    hints = tuple(h.lower() for h in _ROUTE_LOCATOR_HINTS.get(route, ()))
-    matched = []
-    for row in rows:
-        locator_lower = row["locator"].lower()
-        if not hints or any(h in locator_lower for h in hints):
-            matched.append(row)
+    if jurisdiction == JurisdictionEnum.INTERNATIONAL:
+        hints = _INTERNATIONAL_LOCATOR_HINTS
+    else:
+        hints = tuple(h.lower() for h in _ROUTE_LOCATOR_HINTS.get(route, ()))
 
-    selected = matched if matched else rows[:3]
-    provisions = [f"{r['document_title']}, {r['locator']} [{r['passage_id']}]" for r in selected]
-    evidence_ids = [r["passage_id"] for r in selected]
+    if not hints:
+        return [], []
+
+    matched = [
+        row
+        for row in rows
+        if any(h in str(row["locator"]).lower() for h in hints)
+    ]
+    if not matched:
+        return [], []
+
+    provisions = [f"{r['document_title']}, {r['locator']} [{r['passage_id']}]" for r in matched]
+    evidence_ids = [r["passage_id"] for r in matched]
     return provisions, evidence_ids
 
 
@@ -92,72 +109,106 @@ def _build_referral_packet(intake: Intake, conn: sqlite3.Connection) -> tuple[Re
     packet_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
     timestamp = datetime.now(timezone.utc).isoformat()
     jurisdiction = intake.jurisdiction or JurisdictionEnum.INDIA
-    classification = classify_formulation(intake)
-    route = classification.provisional_route
+    is_international = jurisdiction == JurisdictionEnum.INTERNATIONAL
+
+    if is_international:
+        route = ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS
+        classification_provisions: list[str] = []
+        unresolved_issues: list[str] = []
+    else:
+        classification = classify_formulation(intake)
+        route = classification.provisional_route
+        classification_provisions = list(classification.governing_provisions)
+        unresolved_issues = list(classification.missing_facts)
 
     cited_provisions, evidence_ids = _lookup_approved_referral_citations(conn, jurisdiction, route)
 
     if not cited_provisions:
-        if jurisdiction == JurisdictionEnum.INTERNATIONAL:
+        if is_international:
             cited_provisions = [
-                "WIPO GRATK Treaty Overview [International overview — country-specific export rules excluded]"
+                "WIPO GRATK Treaty Overview [Provisional international pointer — not verified legal-answer evidence; country-specific export rules excluded]"
             ]
         else:
             cited_provisions = [
-                f"{prov} [Provisional routing pointer — formal passage activation pending]"
-                for prov in classification.governing_provisions
+                f"{prov} [Provisional routing pointer — not verified legal-answer evidence; formal passage activation pending]"
+                for prov in classification_provisions
+            ] or [
+                "Provisional routing pointer — not verified legal-answer evidence; no matching approved provisions loaded"
             ]
 
-    unresolved_issues: list[str] = list(classification.missing_facts)
-    if intake.has_novel_ingredient:
+    if is_international:
+        if intake.has_novel_ingredient:
+            unresolved_issues.append(
+                "Novel ingredients require target-jurisdiction safety, toxicology, and pre-market regulatory assessment in each destination country."
+            )
+        if intake.claims_disease_cure or intake.claims_disease_treatment:
+            unresolved_issues.append(
+                "Therapeutic or curative claims require jurisdiction-specific clinical substantiation and health-claim review in target markets."
+            )
+        if intake.standardized_fraction:
+            unresolved_issues.append(
+                "Standardized botanical fractions require destination-country botanical drug or active-ingredient characterization and filing assessment."
+            )
+        if intake.intended_use not in {"medicinal", "food_dietary", "cosmetic"}:
+            unresolved_issues.append(
+                "Unspecified intended use requires clarification to determine applicable product regulatory category in target jurisdictions."
+            )
         unresolved_issues.append(
-            "Novel or non-classical ingredients require safety, toxicology, and CDSCO/Ayush regulatory validation."
+            "International scope covers multilateral disclosure overview only; target-country import/export and patent counsel is required separately."
         )
-    if intake.claims_disease_cure:
-        unresolved_issues.append(
-            "Curative disease claims require formal clinical evidence or recognized First Schedule authoritative basis."
-        )
-    if intake.claims_disease_treatment and not intake.classical_text_reference and intake.intended_use == "medicinal":
-        unresolved_issues.append(
-            "Therapeutic claims without a classical authoritative text reference require proprietary licensing assessment."
-        )
-    if intake.standardized_fraction:
-        unresolved_issues.append(
-            "Standardized phytopharmaceutical fractions (>=4 bioactive markers) fall outside routine ASU licensing and require CDSCO review."
-        )
-    if not intake.classical_text_reference and intake.intended_use == "medicinal":
-        unresolved_issues.append(
-            "Lack of classical authoritative text citation requires proprietary or non-classical regulatory verification."
-        )
-    if jurisdiction == JurisdictionEnum.INTERNATIONAL:
-        unresolved_issues.append(
-            "International scope covers multilateral disclosure overview only; target-country import/export counsel is required separately."
-        )
-    elif not evidence_ids:
-        unresolved_issues.append(
-            "No activated approved corpus passages matched in this snapshot; verify provisions directly against official portals."
-        )
-
-    assumptions = [
-        "Formulation facts reflect user declarations from an anonymous, non-persistent intake session.",
-        f"Legal citations are strictly isolated to {jurisdiction.value} scope.",
-    ]
-    if jurisdiction == JurisdictionEnum.INDIA:
-        assumptions.append(
-            "Independent verification of botanical species identity, plant parts, and First Schedule compliance is required."
+        if not evidence_ids:
+            unresolved_issues.append(
+                "No activated approved International corpus passages matched in this snapshot; verify multilateral treaty texts directly against official portals."
+            )
+        assumptions = [
+            "Formulation facts reflect user declarations from an anonymous, non-persistent intake session.",
+            "Legal scope is strictly isolated to International multilateral overview; India domestic statutory classifications and rules are excluded.",
+            "Multilateral WIPO treaty overview does not confer direct domestic compliance or country-specific export clearance.",
+        ]
+        summary = (
+            f"Referral intake dossier for: {intake.formulation_title}. "
+            f"Jurisdiction: {jurisdiction.value}. "
+            f"Intended use: {intake.intended_use}. "
+            f"Provisional route: {route.value} (multilateral international overview only; India domestic statutory routes excluded). "
+            f"Ingredients listed: {', '.join(intake.ingredients)}."
         )
     else:
-        assumptions.append(
-            "Multilateral WIPO treaty overview does not confer direct domestic compliance or country-specific export clearance."
+        if intake.has_novel_ingredient:
+            unresolved_issues.append(
+                "Novel or non-classical ingredients require safety, toxicology, and CDSCO/Ayush regulatory validation."
+            )
+        if intake.claims_disease_cure:
+            unresolved_issues.append(
+                "Curative disease claims require formal clinical evidence or recognized First Schedule authoritative basis."
+            )
+        if intake.claims_disease_treatment and not intake.classical_text_reference and intake.intended_use == "medicinal":
+            unresolved_issues.append(
+                "Therapeutic claims without a classical authoritative text reference require proprietary licensing assessment."
+            )
+        if intake.standardized_fraction:
+            unresolved_issues.append(
+                "Standardized phytopharmaceutical fractions (>=4 bioactive markers) fall outside routine ASU licensing and require CDSCO review."
+            )
+        if not intake.classical_text_reference and intake.intended_use == "medicinal":
+            unresolved_issues.append(
+                "Lack of classical authoritative text citation requires proprietary or non-classical regulatory verification."
+            )
+        if not evidence_ids:
+            unresolved_issues.append(
+                "No activated approved corpus passages matched this provisional route; verify provisions directly against official portals."
+            )
+        assumptions = [
+            "Formulation facts reflect user declarations from an anonymous, non-persistent intake session.",
+            f"Legal citations are strictly isolated to {jurisdiction.value} scope.",
+            "Independent verification of botanical species identity, plant parts, and First Schedule compliance is required.",
+        ]
+        summary = (
+            f"Referral intake dossier for: {intake.formulation_title}. "
+            f"Jurisdiction: {jurisdiction.value}. "
+            f"Intended use: {intake.intended_use}. "
+            f"Provisional route: {route.value}. "
+            f"Ingredients listed: {', '.join(intake.ingredients)}."
         )
-
-    summary = (
-        f"Referral intake dossier for: {intake.formulation_title}. "
-        f"Jurisdiction: {jurisdiction.value}. "
-        f"Intended use: {intake.intended_use}. "
-        f"Provisional route: {route.value}. "
-        f"Ingredients listed: {', '.join(intake.ingredients)}."
-    )
 
     packet = ReferralPacket(
         packet_id=packet_id,

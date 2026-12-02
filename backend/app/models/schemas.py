@@ -479,11 +479,19 @@ class StaffSessionResponse(BaseModel):
     user: StaffUserSummary
 
 
+class AdminPassageReviewCreate(BaseModel):
+    """Independent staff review submission pinned to current passage content digest."""
+    review_status: CorpusReviewStatusEnum
+    review_note: Optional[str] = Field(default=None, max_length=500)
+    expected_digest: Optional[str] = Field(default=None, max_length=128)
+
+
 class AdminPassageReviewUpdate(BaseModel):
     """Staff review/activation transition payload for an individual passage."""
     review_status: CorpusReviewStatusEnum
     activated: bool = Field(default=False)
     review_note: Optional[str] = Field(default=None, max_length=500)
+    expected_digest: Optional[str] = Field(default=None, max_length=128)
 
 
 class AdminSourceActivationUpdate(BaseModel):
@@ -514,3 +522,24 @@ class AdminAuditListResponse(BaseModel):
     """Paginated list of privacy-preserving audit events for staff oversight."""
     total: int
     items: List[AuditEventRecord]
+
+
+class PassageReviewRecord(BaseModel):
+    """Recorded staff review decision pinned to a passage content digest."""
+    review_id: str
+    passage_id: str
+    reviewer_user_id: str
+    reviewer_username: str
+    reviewer_role: StaffRoleEnum
+    review_status: CorpusReviewStatusEnum
+    content_digest: str
+    review_note: Optional[str] = None
+    reviewed_at: str
+
+
+class PassageReviewListResponse(BaseModel):
+    """List of recorded reviews and current content digest for a passage."""
+    passage_id: str
+    current_digest: str
+    total: int
+    items: List[PassageReviewRecord]
