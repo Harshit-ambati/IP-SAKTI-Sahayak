@@ -51,8 +51,8 @@ assert.equal(resUnsupported.unsupportedOriginal, "fr");
 assert.equal(stateMod.normalizeLanguage("regional"), "te");
 console.log("[PASS] Language reviewer status & unsupported-language uncertainty fallback verified");
 
-// 3. Core HTML screen checks (home, intake, answer)
-for (const screen of ["home.html", "intake.html", "answer.html"]) {
+// 3. All 5 HTML screen checks (home, intake, answer, sources, referral)
+for (const screen of ["home.html", "intake.html", "answer.html", "sources.html", "referral.html"]) {
   const html = fs.readFileSync(path.join(repoRoot, "frontend/screens", screen), "utf8");
   assert.ok(html.includes('class="skip-link" href="#main"'), `${screen}: missing skip-to-content link`);
   assert.ok(html.includes('id="lang-select"'), `${screen}: missing #lang-select`);
@@ -66,7 +66,7 @@ for (const screen of ["home.html", "intake.html", "answer.html"]) {
 const intakeHtml = fs.readFileSync(path.join(repoRoot, "frontend/screens/intake.html"), "utf8");
 assert.ok(intakeHtml.includes('name="language" value="hi"') && !intakeHtml.includes('value="hi" disabled'));
 assert.ok(intakeHtml.includes('name="language" value="te"') && !intakeHtml.includes('value="te" disabled'));
-console.log("[PASS] Core screens (home.html, intake.html, answer.html) keyboard skip-link, EN/HI/TE selectors, and reviewer notices verified");
+console.log("[PASS] All 5 screens (home, intake, answer, sources, referral) skip-link, EN/HI/TE selectors, and reviewer notices verified");
 
 // 4. CSS keyboard focus & responsive mobile rules
 const css = fs.readFileSync(path.join(repoRoot, "frontend/css/sakti.css"), "utf8");

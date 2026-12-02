@@ -13,8 +13,10 @@
 </head>
 <body>
 
-  <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
+  <a class="skip-link" href="#main" id="skip-link" data-i18n="accessibility.skip_to_content">Skip to main content</a>
+
+  <div class="synthetic-banner" role="status" aria-live="polite" data-i18n="disclaimer.banner">
+    ⚠ A-02/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
   </div>
 
   <header class="site-header" role="banner">
@@ -29,7 +31,7 @@
         <select id="lang-select" aria-label="Select interface language">
           <option value="en">English</option>
           <option value="hi">हिंदी (Hindi)</option>
-          <option value="regional" disabled>Regional (TBD)</option>
+          <option value="te">తెలుగు (Telugu)</option>
         </select>
       </div>
     </div>
@@ -43,7 +45,12 @@
     <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
   </nav>
 
-  <main class="main-content" id="main" role="main">
+  <main class="main-content" id="main" role="main" tabindex="-1">
+
+    <aside id="regional-review-notice" class="regional-review-notice" role="status" aria-live="polite" hidden>
+      <span aria-hidden="true">ℹ️</span>
+      <strong id="regional-review-notice-text"></strong>
+    </aside>
 
     <div class="card">
       <h2 class="card-title" id="sources-heading">Knowledge Sources &amp; Passages</h2>
@@ -52,7 +59,7 @@
       </p>
 
       <div class="flex gap-2 flex-wrap mt-2" style="align-items:center;">
-        <label for="jur-filter" class="text-sm"><strong>Jurisdiction:</strong></label>
+        <label for="jur-filter" class="text-sm"><strong id="lbl-jur-filter">Jurisdiction:</strong></label>
         <select id="jur-filter" class="form-control" style="width:auto;">
           <option value="ALL">All</option>
           <option value="India">India</option>
@@ -64,12 +71,12 @@
     <!-- Loading state -->
     <div id="loading-state" class="loading-state card" role="status" aria-live="polite" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <p>Loading sources and passages…</p>
+      <p id="loading-msg">Loading sources and passages…</p>
     </div>
 
     <!-- Error state -->
     <div id="error-state" class="error-state card" role="alert" hidden>
-      <h3>Could not load sources</h3>
+      <h3 id="error-heading">Could not load sources</h3>
       <p id="error-body">Please try again.</p>
       <button type="button" class="btn btn-secondary btn-sm" id="retry-btn">Retry</button>
     </div>
@@ -97,7 +104,7 @@
     <p data-i18n="disclaimer.footer_full">
       IP-SAKTI Sahayak provides information, not legal advice. Consult a qualified professional for specific decisions.
     </p>
-    <p class="mt-1">SIH26045 · A-02 · Synthetic fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-02/D-04 · SYNTHETIC fixture mode.</p>
   </footer>
 
   <script type="module">
@@ -109,20 +116,91 @@
     let _passages = [];
     let _lang = getSavedLanguage();
 
+    const SOURCES_COPY = {
+      en: {
+        heading: "Knowledge Sources & Passages",
+        subtitle: "Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.",
+        jurLabel: "Jurisdiction:",
+        allOption: "All",
+        loading: "Loading sources and passages…",
+        errorHeading: "Could not load sources",
+        retry: "Retry",
+        empty: "No matching sources or passages found for this filter.",
+        sourcesHeading: "Source Documents",
+        passagesHeading: "Evidence Passages",
+        authority: "Authority:",
+        topic: "Topic:",
+        status: "Status:",
+        inspectSource: "Inspect Source",
+        openDrawer: "Open Source Drawer",
+        withheld: "Excerpt withheld until formal activation review.",
+      },
+      hi: {
+        heading: "ज्ञान स्रोत एवं प्रमाण अंश (Knowledge Sources)",
+        subtitle: "स्रोत अभिलेख और पैराग्राफ़ अंश देखें। असक्रिय या सिंथेटिक अभिलेख स्पष्ट रूप से चिह्नित और सीमित हैं।",
+        jurLabel: "न्यायक्षेत्र (Jurisdiction):",
+        allOption: "सभी (All)",
+        loading: "स्रोत और प्रमाण अंश लोड हो रहे हैं…",
+        errorHeading: "स्रोत लोड नहीं हो सके",
+        retry: "पुनः प्रयास करें",
+        empty: "इस फ़िल्टर के लिए कोई मिलान स्रोत या अंश नहीं मिला।",
+        sourcesHeading: "स्रोत दस्तावेज़",
+        passagesHeading: "प्रमाण अंश",
+        authority: "प्राधिकरण:",
+        topic: "विषय:",
+        status: "स्थिति:",
+        inspectSource: "स्रोत विवरण देखें",
+        openDrawer: "उद्धरण पैनल खोलें",
+        withheld: "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।",
+      },
+      te: {
+        heading: "అధికారిక వనరులు & పాఠ్య భాగాలు (Knowledge Sources)",
+        subtitle: "మూల పత్రాల వివరాలు మరియు పేరాగ్రాఫ్ సారాంశాలను పరిశీలించండి. యాక్టివేట్ కాని లేదా సింథటిక్ రికార్డులు స్పష్టంగా గుర్తించబడి పరిమితం చేయబడ్డాయి.",
+        jurLabel: "అధికార పరిధి (Jurisdiction):",
+        allOption: "అన్నీ (All)",
+        loading: "వనరులు మరియు పాఠ్య భాగాలు లోడ్ అవుతున్నాయి…",
+        errorHeading: "వనరులను లోడ్ చేయలేకపోయాము",
+        retry: "మళ్లీ ప్రయత్నించండి",
+        empty: "ఈ ఫిల్టర్‌కు సరిపోయే వనరులు లేదా పాఠ్య భాగాలు కనుగొనబడలేదు.",
+        sourcesHeading: "మూల పత్రాలు (Source Documents)",
+        passagesHeading: "సాక్ష్యాధార పాఠ్య భాగాలు (Evidence Passages)",
+        authority: "అధికార సంస్థ:",
+        topic: "అంశం:",
+        status: "స్థితి:",
+        inspectSource: "మూల వివరాలు చూడండి",
+        openDrawer: "సోర్స్ డ్రాయర్ తెరవండి",
+        withheld: "కార్పస్ పాఠ్యం అధికారిక ఆమోద సమీక్ష వరకు నిలిపివేయబడింది.",
+      },
+    };
+
     function escHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function applySourcesChrome() {
+      const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
+      document.getElementById("sources-heading").textContent = copy.heading;
+      document.getElementById("sources-subtitle").textContent = copy.subtitle;
+      document.getElementById("lbl-jur-filter").textContent = copy.jurLabel;
+      document.getElementById("loading-msg").textContent = copy.loading;
+      document.getElementById("error-heading").textContent = copy.errorHeading;
+      document.getElementById("retry-btn").textContent = copy.retry;
+      document.getElementById("empty-msg").textContent = copy.empty;
+      document.getElementById("sources-list-heading").textContent = copy.sourcesHeading;
+      document.getElementById("passages-list-heading").textContent = copy.passagesHeading;
+    }
+
     function renderAll() {
-      const isHi = _lang === "hi";
+      applySourcesChrome();
+      const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
       const jurSelect = document.getElementById("jur-filter");
       const allOpt = jurSelect.querySelector('option[value="ALL"]');
-      if (allOpt) allOpt.textContent = isHi ? "सभी (All)" : "All";
+      if (allOpt) allOpt.textContent = copy.allOption;
       const jur = jurSelect.value;
       const jurBadge = document.getElementById("jurisdiction-badge");
-      jurBadge.textContent = jur === "ALL" ? (isHi ? "सभी" : "All") : jur;
+      jurBadge.textContent = jur === "ALL" ? copy.allOption : jur;
       jurBadge.classList.toggle("international", jur === "International");
 
       const filteredPassages = jur === "ALL"
@@ -154,10 +232,10 @@
             <span class="source-id-badge font-mono">${escHtml(src.source_id)}</span>
             ${escHtml(src.title)} ${synthBadge}
           </div>
-          <div class="source-meta"><span>${isHi ? "प्राधिकरण:" : "Authority:"}</span> ${escHtml(src.authority)} · <span>${isHi ? "विषय:" : "Topic:"}</span> ${escHtml(src.topic)}</div>
-          <div class="source-meta"><span>${isHi ? "स्थिति:" : "Status:"}</span> ${escHtml(src.verification_status)}</div>
+          <div class="source-meta"><span>${copy.authority}</span> ${escHtml(src.authority)} · <span>${copy.topic}</span> ${escHtml(src.topic)}</div>
+          <div class="source-meta"><span>${copy.status}</span> ${escHtml(src.verification_status)}</div>
           <button type="button" class="btn btn-outline btn-sm mt-1">
-            ${_lang === "hi" ? "स्रोत विवरण देखें" : "Inspect Source"}
+            ${copy.inspectSource}
           </button>
         `;
         card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(src, _lang, e.currentTarget));
@@ -175,9 +253,7 @@
           ? `<span class="source-not-approved">SYNTHETIC</span>`
           : "";
         const excerptText = (!mockActive && !approvedPublic)
-          ? (_lang === "hi"
-              ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।"
-              : "Excerpt withheld until formal activation review.")
+          ? copy.withheld
           : pass.paraphrased_content;
 
         const card = document.createElement("div");
@@ -193,7 +269,7 @@
           <div class="source-card-title">${escHtml(pass.document_title)} (${escHtml(pass.jurisdiction)})</div>
           <p class="text-sm text-muted">${escHtml(excerptText)}</p>
           <button type="button" class="btn btn-outline btn-sm mt-1">
-            ${_lang === "hi" ? "उद्धरण पैनल खोलें" : "Open Source Drawer"}
+            ${copy.openDrawer}
           </button>
         `;
         card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(pass, _lang, e.currentTarget));

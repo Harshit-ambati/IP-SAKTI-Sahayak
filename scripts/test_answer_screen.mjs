@@ -71,7 +71,10 @@ function createMockElement(tagName, id = "") {
       this.listeners[type] = this.listeners[type] || [];
       this.listeners[type].push(fn);
     },
-    click() {},
+    click() {
+      if (typeof this.onclick === "function") this.onclick({ currentTarget: this });
+      for (const fn of this.listeners.click || []) fn({ currentTarget: this });
+    },
   };
   Object.defineProperty(el, "innerHTML", {
     get() {
@@ -106,6 +109,27 @@ function createDomHarness(answerHtml, uiLang, mockResponse) {
     elementsById[id] = el;
   }
 
+  const navMatch = answerHtml.match(/<nav\s+class="site-nav"[^>]*>([\s\S]*?)<\/nav>/);
+  const navLinks = [];
+  if (navMatch) {
+    const linkRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/g;
+    let mLink;
+    while ((mLink = linkRe.exec(navMatch[1])) !== null) {
+      const attrs = mLink[1];
+      const text = mLink[2].trim();
+      const hrefM = attrs.match(/\bhref="([^"]+)"/);
+      const i18nM = attrs.match(/\bdata-i18n="([^"]+)"/);
+      const aEl = createMockElement("a");
+      if (hrefM) {
+        aEl.href = hrefM[1];
+        aEl.setAttribute("href", hrefM[1]);
+      }
+      if (i18nM) aEl.setAttribute("data-i18n", i18nM[1]);
+      aEl.textContent = text;
+      navLinks.push(aEl);
+    }
+  }
+
   const documentElement = createMockElement("html");
   const documentMock = {
     documentElement,
@@ -114,6 +138,10 @@ function createDomHarness(answerHtml, uiLang, mockResponse) {
         elementsById[id] = createMockElement("div", id);
       }
       return elementsById[id];
+    },
+    querySelectorAll(selector) {
+      if (selector === ".site-nav a") return navLinks;
+      return [];
     },
     createElement(tag) {
       return createMockElement(tag);
@@ -177,10 +205,10 @@ function createDomHarness(answerHtml, uiLang, mockResponse) {
     },
   });
 
-  return { elementsById, documentMock, windowMock, storageMock, fetchMock, sessionMap };
+  return { elementsById, navLinks, documentMock, windowMock, storageMock, fetchMock, sessionMap };
 }
 
-async function runAnswerScreenScenario({ uiLang, response }) {
+async function runAnswerScreenScenario({ uiLang, response, afterLoad = null }) {
   const answerHtml = fs.readFileSync(answerHtmlPath, "utf8");
   const scriptMatch = answerHtml.match(/<script type="module">([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, "Could not locate <script type=\"module\"> in answer.html");
@@ -219,6 +247,9 @@ async function runAnswerScreenScenario({ uiLang, response }) {
 
   try {
     await import(pathToFileURL(tmpFile).href);
+    if (afterLoad) {
+      await afterLoad(harness);
+    }
     return harness;
   } finally {
     fs.rmSync(tmpFile, { force: true });
@@ -373,6 +404,46 @@ console.log("=== Task D-04 Direct answer.html Fallback & Suppression Verificatio
   assert.ok(collectNodeText(elementsById["answer-text"]).includes(reviewedTeSummary));
   assert.ok(collectNodeText(elementsById["claims-container"]).includes(reviewedTeClaim));
   console.log("[PASS] Scenario 5: Reviewed Telugu response renders summary & claims normally with fallback banner hidden");
+}
+
+// 6. Referral button & .site-nav links preserve ?lang=hi and ?lang=te (including switch from en -> te)
+{
+  for (const targetLang of ["hi", "te"]) {
+    const { navLinks, windowMock, sessionMap } = await runAnswerScreenScenario({
+      uiLang: "en",
+      response: {
+        status: "answered",
+        jurisdiction: "India",
+        language: "en",
+        provisional_class: "classical_generic",
+        answer_text: "Reviewed English summary.",
+        claims: [{ claim_id: "C4", claim_text: "Verified claim.", evidence_ids: ["PASS-002"] }],
+        limitations: ["Cited corpus passages carry review_status pending."],
+        corpus_version: "1.0.0",
+        model_version: "1.0.0",
+      },
+      async afterLoad({ elementsById }) {
+        const langSelect = elementsById["lang-select"];
+        langSelect.value = targetLang;
+        for (const fn of langSelect.listeners.change || []) {
+          await fn({ target: langSelect, currentTarget: langSelect });
+        }
+        elementsById["referral-btn"].click();
+      },
+    });
+
+    const srcLink = navLinks.find((a) => String(a.href).includes("sources.html"));
+    const refLink = navLinks.find((a) => String(a.href).includes("referral.html"));
+    assert.ok(srcLink && srcLink.href.endsWith(`sources.html?lang=${targetLang}`), `Expected sources.html?lang=${targetLang}, got ${srcLink?.href}`);
+    assert.ok(refLink && refLink.href.endsWith(`referral.html?lang=${targetLang}`), `Expected referral.html?lang=${targetLang}, got ${refLink?.href}`);
+    assert.ok(
+      windowMock.location.href.endsWith(`referral.html?lang=${targetLang}`),
+      `Clicking #referral-btn must navigate to referral.html?lang=${targetLang}, got ${windowMock.location.href}`
+    );
+    const savedRefCtx = JSON.parse(sessionMap.get("sakti_referral_ctx") || "{}");
+    assert.equal(savedRefCtx?.intakePayload?.language, targetLang, "sakti_referral_ctx must carry switched language");
+  }
+  console.log("[PASS] Scenario 6: Answer referral button and nav links preserve ?lang=hi and ?lang=te");
 }
 
 console.log("SUCCESS: All direct answer.html fallback & suppression tests passed.");

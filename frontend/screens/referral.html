@@ -13,8 +13,10 @@
 </head>
 <body>
 
-  <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — User-controlled referral dossier only.
+  <a class="skip-link" href="#main" id="skip-link" data-i18n="accessibility.skip_to_content">Skip to main content</a>
+
+  <div class="synthetic-banner" role="status" aria-live="polite" data-i18n="disclaimer.banner">
+    ⚠ A-02/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — User-controlled referral dossier only.
   </div>
 
   <header class="site-header" role="banner">
@@ -29,7 +31,7 @@
         <select id="lang-select" aria-label="Select interface language">
           <option value="en">English</option>
           <option value="hi">हिंदी (Hindi)</option>
-          <option value="regional" disabled>Regional (TBD)</option>
+          <option value="te">తెలుగు (Telugu)</option>
         </select>
       </div>
     </div>
@@ -43,12 +45,17 @@
     <a href="referral.html" aria-current="page" data-i18n="nav.referral">Referral Dossier</a>
   </nav>
 
-  <main class="main-content" id="main" role="main">
+  <main class="main-content" id="main" role="main" tabindex="-1">
+
+    <aside id="regional-review-notice" class="regional-review-notice" role="status" aria-live="polite" hidden>
+      <span aria-hidden="true">ℹ️</span>
+      <strong id="regional-review-notice-text"></strong>
+    </aside>
 
     <!-- Loading state -->
     <div id="loading-state" class="loading-state card" role="status" aria-live="polite" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <p>Preparing referral dossier…</p>
+      <p id="loading-msg">Preparing referral dossier…</p>
     </div>
 
     <!-- Empty-context state -->
@@ -58,7 +65,7 @@
         No active intake session found. Complete guided intake first, or preview a synthetic sample packet in fixture mode.
       </p>
       <div class="mt-2 flex gap-2 flex-wrap" style="justify-content:center;">
-        <a href="intake.html" class="btn btn-primary btn-sm" data-i18n="nav.intake">Formulation Intake</a>
+        <a href="intake.html" class="btn btn-primary btn-sm" id="empty-intake-link" data-preserve-lang="true" data-i18n="nav.intake">Formulation Intake</a>
         <button type="button" class="btn btn-outline btn-sm" id="btn-sample-packet" hidden>
           Preview Synthetic Sample Packet
         </button>
@@ -67,9 +74,9 @@
 
     <!-- Error state -->
     <div id="error-state" class="error-state card" role="alert" hidden>
-      <h3>Could not generate referral dossier</h3>
+      <h3 id="error-heading">Could not generate referral dossier</h3>
       <p id="error-body">Please try again.</p>
-      <a href="intake.html" class="btn btn-secondary btn-sm">← Back to intake</a>
+      <a href="intake.html" class="btn btn-secondary btn-sm" id="error-back-link" data-preserve-lang="true">← Back to intake</a>
     </div>
 
     <!-- Dossier content -->
@@ -83,19 +90,19 @@
         <div class="disclaimer-box" id="ref-disclaimer" role="note"></div>
 
         <div class="referral-grid text-sm">
-          <div><strong>Packet ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
-          <div><strong>Jurisdiction:</strong> <span id="ref-jurisdiction">—</span></div>
-          <div><strong>Provisional Route:</strong> <span id="ref-route">—</span></div>
-          <div><strong>Exported At:</strong> <span class="font-mono" id="ref-timestamp">—</span></div>
+          <div><strong id="lbl-packet-id">Packet ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
+          <div><strong id="lbl-ref-jur">Jurisdiction:</strong> <span id="ref-jurisdiction">—</span></div>
+          <div><strong id="lbl-ref-route">Provisional Route:</strong> <span id="ref-route">—</span></div>
+          <div><strong id="lbl-ref-ts">Exported At:</strong> <span class="font-mono" id="ref-timestamp">—</span></div>
         </div>
 
-        <h3 class="section-heading">Query &amp; Formulation Summary</h3>
+        <h3 class="section-heading" id="heading-ref-summary">Query &amp; Formulation Summary</h3>
         <p class="text-sm" id="ref-summary">—</p>
 
-        <h3 class="section-heading">Assumptions</h3>
+        <h3 class="section-heading" id="heading-ref-assumptions">Assumptions</h3>
         <ul class="assumptions-list" id="ref-assumptions"></ul>
 
-        <h3 class="section-heading">Cited Provisions</h3>
+        <h3 class="section-heading" id="heading-ref-provisions">Cited Provisions</h3>
         <ul class="limitations-list" id="ref-provisions"></ul>
 
         <h3 class="section-heading" data-i18n="referral.unresolved_issues_title">Unresolved Factual &amp; Regulatory Points</h3>
@@ -114,7 +121,7 @@
           <button type="button" class="btn btn-primary" id="btn-download-json" data-i18n="referral.download_btn">
             Download Referral Packet (JSON)
           </button>
-          <a href="intake.html" class="btn btn-secondary">Start new query</a>
+          <a href="intake.html" class="btn btn-secondary" id="btn-new-query" data-preserve-lang="true">Start new query</a>
         </div>
       </div>
     </section>
@@ -125,12 +132,19 @@
     <p data-i18n="referral.disclaimer">
       The referral packet summarizes user declarations and system findings. It is not an application for registration or official communication.
     </p>
-    <p class="mt-1">SIH26045 · A-02 · Informational summary only, not legal advice · Synthetic fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-02/D-04 · Informational summary only, not legal advice · SYNTHETIC fixture mode.</p>
   </footer>
 
   <script type="module">
     import { exportReferral, isMockMode } from "../js/api.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import {
+      getSavedLanguage,
+      hasUrlLanguageParam,
+      saveLanguage,
+      loadStrings,
+      applyI18n,
+      bindLanguageSelector,
+    } from "../js/i18n.js";
 
     // Short-lived handoff: read once into memory and clear immediately from sessionStorage
     let referralCtx = null;
@@ -148,11 +162,82 @@
       try { sessionStorage.removeItem("sakti_referral_ctx"); } catch (_) {}
     });
 
+    const REFERRAL_COPY = {
+      en: {
+        loading: "Preparing referral dossier…",
+        emptyMsg: "No active intake session found. Complete guided intake first, or preview a synthetic sample packet in fixture mode.",
+        sampleBtn: "Preview Synthetic Sample Packet",
+        errorHeading: "Could not generate referral dossier",
+        backIntake: "← Back to intake",
+        packetId: "Packet ID:",
+        jurisdiction: "Jurisdiction:",
+        provisionalRoute: "Provisional Route:",
+        exportedAt: "Exported At:",
+        summaryHeading: "Query & Formulation Summary",
+        assumptionsHeading: "Assumptions",
+        provisionsHeading: "Cited Provisions",
+        startNewQuery: "Start new query",
+        noneRecorded: "None recorded",
+      },
+      hi: {
+        loading: "परामर्श पैकेट तैयार किया जा रहा है…",
+        emptyMsg: "कोई सक्रिय प्रविष्टि सत्र नहीं मिला। पहले निर्देशित प्रविष्टि पूर्ण करें, या प्रदर्शनात्मक नमूना पैकेट देखें।",
+        sampleBtn: "सिंथेटिक नमूना पैकेट देखें",
+        errorHeading: "परामर्श पैकेट तैयार नहीं हो सका",
+        backIntake: "← प्रविष्टि पर वापस जाएं",
+        packetId: "पैकेट ID:",
+        jurisdiction: "क्षेत्राधिकार:",
+        provisionalRoute: "अनंतिम मार्ग:",
+        exportedAt: "निर्यात समय:",
+        summaryHeading: "प्रश्न एवं फॉर्मूलेशन सारांश",
+        assumptionsHeading: "की गई मान्यताएं",
+        provisionsHeading: "उद्धृत प्रावधान",
+        startNewQuery: "नया प्रश्न शुरू करें",
+        noneRecorded: "कोई रिकॉर्ड दर्ज नहीं",
+      },
+      te: {
+        loading: "నిపుణుల సంప్రదింపు నివేదిక సిద్ధమవుతోంది…",
+        emptyMsg: "సక్రియ నమోదు సెషన్ కనుగొనబడలేదు. ముందుగా మార్గదర్శిత నమోదును పూర్తి చేయండి, లేదా సింథటిక్ నమూనా ప్యాకెట్‌ను చూడండి.",
+        sampleBtn: "సింథటిక్ నమూనా ప్యాకెట్ చూడండి",
+        errorHeading: "నిపుణుల సంప్రదింపు నివేదిక రూపొందించలేకపోయాము",
+        backIntake: "← నమోదుకు తిరిగి వెళ్ళండి",
+        packetId: "ప్యాకెట్ ID:",
+        jurisdiction: "అధికార పరిధి:",
+        provisionalRoute: "తాత్కాలిక మార్గం:",
+        exportedAt: "ఎగుమతి సమయం:",
+        summaryHeading: "ప్రశ్న & సమ్మేళన సారాంశం",
+        assumptionsHeading: "అంచనాలు",
+        provisionsHeading: "ఉదహరించిన నిబంధనలు",
+        startNewQuery: "కొత్త ప్రశ్నను ప్రారంభించండి",
+        noneRecorded: "ఏవీ నమోదు కాలేదు",
+      },
+    };
+
     let _packet = null;
-    let _lang = getSavedLanguage();
+    let _lang = (!hasUrlLanguageParam() && referralCtx?.intakePayload?.language)
+      ? saveLanguage(referralCtx.intakePayload.language)
+      : getSavedLanguage();
+
+    function applyReferralChrome() {
+      const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
+      document.getElementById("loading-msg").textContent = copy.loading;
+      document.getElementById("empty-msg").textContent = copy.emptyMsg;
+      document.getElementById("btn-sample-packet").textContent = copy.sampleBtn;
+      document.getElementById("error-heading").textContent = copy.errorHeading;
+      document.getElementById("error-back-link").textContent = copy.backIntake;
+      document.getElementById("lbl-packet-id").textContent = copy.packetId;
+      document.getElementById("lbl-ref-jur").textContent = copy.jurisdiction;
+      document.getElementById("lbl-ref-route").textContent = copy.provisionalRoute;
+      document.getElementById("lbl-ref-ts").textContent = copy.exportedAt;
+      document.getElementById("heading-ref-summary").textContent = copy.summaryHeading;
+      document.getElementById("heading-ref-assumptions").textContent = copy.assumptionsHeading;
+      document.getElementById("heading-ref-provisions").textContent = copy.provisionsHeading;
+      document.getElementById("btn-new-query").textContent = copy.startNewQuery;
+    }
 
     function renderPacket(packet) {
       _packet = packet;
+      const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
       const jur = packet.jurisdiction || "Unknown";
       const badge = document.getElementById("jurisdiction-badge");
       badge.textContent = jur;
@@ -168,7 +253,7 @@
       const fillList = (id, items) => {
         const ul = document.getElementById(id);
         ul.innerHTML = "";
-        for (const item of (items && items.length ? items : ["None recorded"])) {
+        for (const item of (items && items.length ? items : [copy.noneRecorded])) {
           const li = document.createElement("li"); li.textContent = item; ul.appendChild(li);
         }
       };
@@ -210,8 +295,11 @@
 
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
+    applyReferralChrome();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      applyReferralChrome();
+      if (_packet) renderPacket(_packet);
     });
 
     if (referralCtx && referralCtx.intakePayload) {

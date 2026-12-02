@@ -46,6 +46,8 @@ const STRINGS = {
     nav_home: "Home",
     nav_intake: "Guided formulation intake",
     nav_answer: "Cited guidance",
+    nav_sources: "Knowledge Sources",
+    nav_referral: "Referral Dossier",
 
     // Home screen
     home_heading: "Welcome to IP-SAKTI Sahayak",
@@ -251,6 +253,8 @@ const STRINGS = {
     nav_home: "होम",
     nav_intake: "निर्देशित फॉर्मूलेशन प्रविष्टि",
     nav_answer: "उद्धृत मार्गदर्शन",
+    nav_sources: "ज्ञान स्रोत (Knowledge Sources)",
+    nav_referral: "परामर्श पैकेट (Referral Dossier)",
 
     home_heading: "IP-SAKTI Sahayak (आईपी-शक्ति सहायक) में आपका स्वागत है",
     home_intro:
@@ -448,6 +452,8 @@ const STRINGS = {
     nav_home: "హోమ్",
     nav_intake: "సమ్మేళన నమోదు",
     nav_answer: "ఆధార-సహిత మార్గదర్శనం",
+    nav_sources: "అధికారిక వనరులు (Knowledge Sources)",
+    nav_referral: "నిపుణుల సంప్రదింపు నివేదిక (Referral Dossier)",
 
     home_heading: "IP-SAKTI Sahayak (ఐపీ-శక్తి సహాయక్) కు స్వాగతం",
     home_intro:
