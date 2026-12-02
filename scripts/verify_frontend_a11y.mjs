@@ -66,7 +66,12 @@ for (const screen of ["home.html", "intake.html", "answer.html", "sources.html",
 const intakeHtml = fs.readFileSync(path.join(repoRoot, "frontend/screens/intake.html"), "utf8");
 assert.ok(intakeHtml.includes('name="language" value="hi"') && !intakeHtml.includes('value="hi" disabled'));
 assert.ok(intakeHtml.includes('name="language" value="te"') && !intakeHtml.includes('value="te" disabled'));
-console.log("[PASS] All 5 screens (home, intake, answer, sources, referral) skip-link, EN/HI/TE selectors, and reviewer notices verified");
+
+// Verify zero retained browser storage for language selection
+const i18nJs = fs.readFileSync(path.join(repoRoot, "frontend/js/i18n.js"), "utf8");
+assert.ok(!i18nJs.includes("sakti_lang"), "i18n.js must not reference sakti_lang");
+assert.ok(!/\bsessionStorage\s*\./.test(i18nJs) && !/\blocalStorage\b/.test(i18nJs), "i18n.js must not read/write retained browser storage");
+console.log("[PASS] All 5 screens (home, intake, answer, sources, referral) skip-link, EN/HI/TE selectors, reviewer notices, and URL-only language state verified");
 
 // 4. CSS keyboard focus & responsive mobile rules
 const css = fs.readFileSync(path.join(repoRoot, "frontend/css/sakti.css"), "utf8");

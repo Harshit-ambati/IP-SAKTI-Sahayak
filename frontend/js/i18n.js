@@ -6,15 +6,14 @@
  *   - data/translations/ui_strings_hi.json
  *   - data/translations/ui_strings_te.json
  *
- * Honors URL query parameter (?lang=en|hi|te) first in clean sessions and keeps
- * navigation links, history URL, <html lang>, and #regional-review-notice synchronized.
+ * Language selection travels strictly via URL query parameter (?lang=en|hi|te) and
+ * synchronized navigation links — without retained browser storage.
  * Never stores personal formulation or query data.
  */
 
-import { normalizeLanguage, withLanguageParam } from "./state.js";
+import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "./state.js";
 import { getStrings } from "./strings.js";
 
-const LANG_KEY = "sakti_lang";
 const _cache = {};
 let _langChangeSeq = 0;
 
@@ -138,17 +137,7 @@ export function hasUrlLanguageParam() {
 }
 
 export function getSavedLanguage() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has("lang")) {
-      return normalizeLanguage(params.get("lang"));
-    }
-  } catch (_) {}
-  try {
-    const val = sessionStorage.getItem(LANG_KEY);
-    if (val) return normalizeLanguage(val);
-  } catch (_) {}
-  return "en";
+  return getLanguageFromUrl();
 }
 
 export function syncLanguageLinks(lang) {
@@ -170,9 +159,6 @@ export function syncLanguageLinks(lang) {
 
 export function saveLanguage(lang) {
   const normalized = normalizeLanguage(lang);
-  try {
-    sessionStorage.setItem(LANG_KEY, normalized);
-  } catch (_) {}
   if (document?.documentElement) {
     document.documentElement.lang = normalized;
   }

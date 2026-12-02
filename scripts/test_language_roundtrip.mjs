@@ -545,6 +545,7 @@ for (const lang of ["hi", "te"]) {
     }
   );
   assert.equal(srcInteractive.documentMock.documentElement.lang, "te");
+  assert.equal(srcInteractive.sessionMap.size, 0, "sources.html must not write language state to sessionStorage");
   assert.ok(srcInteractive.elementsById["synthetic-banner"].textContent.includes("సింథటిక్"));
   assert.ok(srcInteractive.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"));
   assert.equal(new URL(srcInteractive.windowMock.location.href).searchParams.get("lang"), "te");
@@ -553,7 +554,7 @@ for (const lang of ["hi", "te"]) {
     "/frontend/screens/answer.html?lang=te"
   );
 
-  // Switch language on referral.html from hi -> te and verify URL, nav links, synthetic banner, & preserveLinks update
+  // Switch language on referral.html from hi -> te and verify URL, nav links, synthetic banner, & preserveLinks update without writing sessionStorage
   const refInteractive = await runScreen(
     "referral.html",
     "/frontend/screens/referral.html?lang=hi",
@@ -567,6 +568,7 @@ for (const lang of ["hi", "te"]) {
     }
   );
   assert.equal(refInteractive.documentMock.documentElement.lang, "te");
+  assert.equal(refInteractive.sessionMap.size, 0, "referral.html must not write language state to sessionStorage");
   assert.ok(refInteractive.elementsById["synthetic-banner"].textContent.includes("సింథటిక్"));
   assert.ok(refInteractive.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"));
   assert.equal(new URL(refInteractive.windowMock.location.href).searchParams.get("lang"), "te");
