@@ -115,7 +115,8 @@
 
   <script type="module">
     import { getSources, getSourceDetail, getPassages, isMockMode } from "../js/api.js";
-    import { openSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
+    import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
+    import { filterSourcesAndPassages } from "../js/source-filter.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
     let _sources = [];
@@ -175,22 +176,10 @@
       jurBadge.textContent = jur === "ALL" ? (isHi ? "सभी" : "All") : jur;
       jurBadge.classList.toggle("international", jur === "International");
 
-      const filteredSources = _sources.filter(src => {
-        if (topic !== "ALL" && src.topic !== topic) return false;
-        if (query) {
-          const hay = `${src.source_id} ${src.title} ${src.authority} ${src.topic}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
-      const filteredPassages = _passages.filter(p => {
-        if (jur !== "ALL" && p.jurisdiction !== jur) return false;
-        if (query) {
-          const hay = `${p.passage_id} ${p.source_id} ${p.document_title} ${p.locator}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
+      const { filteredSources, filteredPassages } = filterSourcesAndPassages(_sources, _passages, {
+        jurisdiction: jur,
+        topic,
+        query,
       });
 
       const sourcesContainer = document.getElementById("sources-list");
@@ -228,9 +217,23 @@
           const trigger = e.currentTarget;
           try {
             const detail = await getSourceDetail(src.source_id);
-            openSourceDrawer(detail || src, _lang, trigger);
-          } catch (_) {
-            openSourceDrawer(src, _lang, trigger);
+            if (detail && detail.source_id === src.source_id) {
+              openSourceDrawer(detail, _lang, trigger);
+            } else {
+              openUnavailableSourceDrawer(
+                src.source_id,
+                isHi ? `स्रोत '${src.source_id}' का विवरण मेल नहीं खाता या उपलब्ध नहीं है।` : `Source detail for '${src.source_id}' was missing or mismatched.`,
+                _lang,
+                trigger
+              );
+            }
+          } catch (err) {
+            openUnavailableSourceDrawer(
+              src.source_id,
+              isHi ? `स्रोत '${src.source_id}' लोड नहीं हो सका: ${err.message}` : `Failed to load source '${src.source_id}': ${err.message}`,
+              _lang,
+              trigger
+            );
           }
         });
         sourcesContainer.appendChild(card);

@@ -2,6 +2,7 @@
 scripts/check_a03.py — A-03 source/referral screens & core UI states verification
 """
 import os
+import subprocess
 import sys
 
 errors = []
@@ -66,6 +67,44 @@ for root, _, files in os.walk("frontend"):
             tw = [i + 1 for i, l in enumerate(lines) if l != l.rstrip()]
             if tw:
                 errors.append(f"FAIL: {path} has trailing whitespace on lines {tw[:5]}")
+
+# 6. Behavioral fixture checks for getSourceDetail & filterSourcesAndPassages
+node_script = """
+import fs from 'node:fs';
+globalThis.fetch = async (url) => {
+  const file = url.replace('../mocks/', 'frontend/mocks/');
+  return { ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+};
+const { getSourceDetail, getSources, getPassages } = await import('./frontend/js/api.js');
+const { filterSourcesAndPassages } = await import('./frontend/js/source-filter.js');
+
+const d2 = await getSourceDetail('MOCK-SRC-002');
+if (!d2 || d2.source_id !== 'MOCK-SRC-002') throw new Error('getSourceDetail(MOCK-SRC-002) returned wrong source: ' + JSON.stringify(d2));
+const dMiss = await getSourceDetail('MOCK-SRC-999');
+if (dMiss !== null) throw new Error('Expected null for missing source');
+
+const sources = (await getSources()).items;
+const passages = (await getPassages()).items;
+
+const byTopicB = filterSourcesAndPassages(sources, passages, { topic: 'synthetic_topic_b' });
+if (JSON.stringify(byTopicB.filteredSources.map(s => s.source_id)) !== '["MOCK-SRC-002"]')
+  throw new Error('Topic B sources mismatch: ' + JSON.stringify(byTopicB.filteredSources));
+if (JSON.stringify(byTopicB.filteredPassages.map(p => p.passage_id)) !== '["MOCK-PASS-INT-01"]')
+  throw new Error('Topic B passages mismatch: ' + JSON.stringify(byTopicB.filteredPassages));
+
+const byIntl = filterSourcesAndPassages(sources, passages, { jurisdiction: 'International' });
+if (JSON.stringify(byIntl.filteredSources.map(s => s.source_id)) !== '["MOCK-SRC-002"]')
+  throw new Error('International sources mismatch: ' + JSON.stringify(byIntl.filteredSources));
+if (JSON.stringify(byIntl.filteredPassages.map(p => p.passage_id)) !== '["MOCK-PASS-INT-01"]')
+  throw new Error('International passages mismatch: ' + JSON.stringify(byIntl.filteredPassages));
+
+console.log('Behavioral fixture checks (getSourceDetail + shared filters): PASS');
+"""
+res = subprocess.run(["node", "--input-type=module", "-e", node_script], capture_output=True, text=True)
+if res.returncode != 0:
+    errors.append(f"FAIL: Node behavioral check failed: {res.stderr.strip() or res.stdout.strip()}")
+else:
+    print(res.stdout.strip())
 
 print(f"A-03 checks run. Errors: {len(errors)}")
 for e in errors:
