@@ -234,7 +234,17 @@ python -B -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 Send `POST /api/v1/provisions/lookup` with JSON `{"jurisdiction":"India","phrase":"traditional knowledge"}`. The response cites `PASS-002`, which can be opened through `GET /api/v1/passages/PASS-002` and its parent `GET /api/v1/sources/REAL-001`. The API also accepts the exact passage ID and uses the same logic as the local command. The general answer endpoint is handled by Su-02.
 
-The activation command checks the exact reviewed content and locator for `PASS-002`, `PASS-003` and `PASS-004` before making the batch visible. It rolls back if a record differs and can be rerun on the same database. The [domain review](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15#pullrequestreview-6117893488) includes `PASS-015`, whose reviewed wording differs from the staged CSV. That passage stays inactive pending reconciliation. Reinitializing from the raw CSV restages the corpus and requires reapplying the batch.
+The activation command checks the exact reviewed content and locator for `PASS-002`, `PASS-003` and `PASS-004` before making the batch visible. It rolls back if a record differs and can be rerun on the same database. The [domain review](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15#pullrequestreview-6117893488) includes `PASS-015`, whose reviewed wording differs from the staged CSV. That passage stays inactive pending reconciliation.
+
+#### Upgrade an existing staged database
+
+Harshit owns the reviewed corpus upgrade, with Suresh reviewing database behavior and Thulasi verifying the authoritative text. Stop the API and take a SQLite backup. Point the command at the same database the API uses:
+
+```powershell
+python -B -m backend.app.db.activate_h02 --db $env:IPSAKTI_DB_PATH --upgrade
+```
+
+This applies the approved H-02 PDF and wording corrections to the known older T-02 records and activates only the three reviewed passages. It preserves audit rows and review and activation states for sibling passages, including `PASS-037` where present. SQLite updates the search index in the same transaction. Repeating the command is safe. Missing, locally modified, or otherwise unrecognized records cause the command to roll back. Keep the API stopped until the affected records are reviewed or a known supported database is restored. Restart the API after a successful run and check that `PASS-004` resolves to the Schedule E wording and corrected Gazette URL.
 
 The integration tests verify resolution through the application source and passage endpoints. H-02 replaced the unreachable PDF URLs with official copies verified during the source check. See the [corpus record of the link and wording corrections](../data/corpus/README.md#h-02-source-corrections).
 
