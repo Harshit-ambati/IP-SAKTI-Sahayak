@@ -6,7 +6,22 @@ Intake, ClassificationResult, SourceRecord, EvidencePassage, AnswerResult, Refer
 
 from enum import Enum
 from typing import List, Optional
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
+
+
+_ALLOWED_INTENDED_USES = {"medicinal", "food_dietary", "cosmetic", "unspecified"}
+
+
+class StaffRoleEnum(str, Enum):
+    ADMIN = "admin"
+    REVIEWER = "reviewer"
+
+
+class CorpusReviewStatusEnum(str, Enum):
+    APPROVED = "approved"
+    PENDING = "pending"
+    STALE = "stale"
+    REJECTED = "rejected"
 
 
 class JurisdictionEnum(str, Enum):
@@ -111,6 +126,51 @@ class Intake(BaseModel):
         default=LanguageEnum.EN,
         description="Selected language."
     )
+
+    @field_validator("formulation_title")
+    @classmethod
+    def _validate_non_blank_title(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2 or len(cleaned) > 200:
+            raise ValueError("formulation_title must contain 2 to 200 non-whitespace characters.")
+        return cleaned
+
+    @field_validator("ingredients")
+    @classmethod
+    def _validate_ingredients_list(cls, values: List[str]) -> List[str]:
+        if len(values) > 50:
+            raise ValueError("ingredients cannot exceed 50 items.")
+        cleaned: List[str] = []
+        for item in values:
+            part = item.strip()
+            if not part:
+                raise ValueError("ingredients entries must be non-empty.")
+            if len(part) > 200:
+                raise ValueError("Each ingredient entry must be at most 200 characters.")
+            cleaned.append(part)
+        return cleaned
+
+    @field_validator("intended_use")
+    @classmethod
+    def _validate_intended_use(cls, value: str) -> str:
+        cleaned = value.strip()
+        if cleaned not in _ALLOWED_INTENDED_USES:
+            allowed = ", ".join(sorted(_ALLOWED_INTENDED_USES))
+            raise ValueError(f"intended_use must be one of: {allowed}.")
+        return cleaned
+
+    @field_validator("classical_text_reference", "processing_method", "intake_id")
+    @classmethod
+    def _normalize_optional_text(cls, value: Optional[str], info) -> Optional[str]:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        max_len = 100 if info.field_name == "intake_id" else 300
+        if len(cleaned) > max_len:
+            raise ValueError(f"{info.field_name} cannot exceed {max_len} characters.")
+        return cleaned
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -240,6 +300,14 @@ class AnswerRequest(BaseModel):
         default=None,
         description="Optional accompanying formulation intake."
     )
+
+    @field_validator("query")
+    @classmethod
+    def _validate_non_blank_query(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3 or len(cleaned) > 1000:
+            raise ValueError("query must contain 3 to 1000 non-whitespace characters.")
+        return cleaned
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -377,3 +445,72 @@ class AuditEventRecord(BaseModel):
     evidence_ids: List[str]
     versions: str
     status: str
+
+
+# --- 7. Staff Authentication & Admin Corpus Governance (Su-03) ---
+
+class StaffLoginRequest(BaseModel):
+    """Staff login credentials validated against bcrypt hashes in staff_users."""
+    username: str = Field(..., min_length=3, max_length=64)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def _strip_username(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("username must contain at least 3 non-whitespace characters.")
+        return cleaned
+
+
+class StaffUserSummary(BaseModel):
+    """Authenticated staff session summary (never exposes password hashes or tokens)."""
+    user_id: str
+    username: str
+    role: StaffRoleEnum
+    expires_at: str
+
+
+class StaffSessionResponse(BaseModel):
+    """Bearer session response issued on valid staff login."""
+    access_token: str
+    token_type: str = "bearer"
+    expires_at: str
+    user: StaffUserSummary
+
+
+class AdminPassageReviewUpdate(BaseModel):
+    """Staff review/activation transition payload for an individual passage."""
+    review_status: CorpusReviewStatusEnum
+    activated: bool = Field(default=False)
+    review_note: Optional[str] = Field(default=None, max_length=500)
+
+
+class AdminSourceActivationUpdate(BaseModel):
+    """Staff activation or quarantine transition payload for a source document."""
+    verification_status: str = Field(..., min_length=2, max_length=80)
+    activated: bool = Field(default=False)
+    review_note: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("verification_status")
+    @classmethod
+    def _strip_status(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("verification_status must be non-empty.")
+        return cleaned
+
+
+class AdminCorpusUpdateResponse(BaseModel):
+    """Confirmation payload after a staff corpus state transition."""
+    record_id: str
+    activated: bool
+    status: str
+    updated_by_role: StaffRoleEnum
+    timestamp: str
+
+
+class AdminAuditListResponse(BaseModel):
+    """Paginated list of privacy-preserving audit events for staff oversight."""
+    total: int
+    items: List[AuditEventRecord]

@@ -1,14 +1,207 @@
 """
-Referral packet export endpoint for IP-SAKTI Sahayak (Task Su-01/Su-03).
-Generates user-controlled informational packets for referral without automated transmission.
+Referral packet export endpoints for IP-SAKTI Sahayak (Task Su-01 / Su-03).
+
+Generates structured, user-controlled referral dossiers aligned with provisional
+intake classification, strict India/International separation, and activated
+approved evidence citations without automated dispatch or secret retention.
 """
 
-import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter
-from ...models.schemas import Intake, ReferralPacket, JurisdictionEnum
+import sqlite3
+import uuid
+from fastapi import APIRouter, Depends
+from fastapi.responses import PlainTextResponse
+
+from ... import config
+from ...audit import record_audit_event
+from ...db.database import get_db
+from ...models.schemas import (
+    Intake,
+    JurisdictionEnum,
+    ProvisionalRouteEnum,
+    ReferralPacket,
+)
+from .classify import classify_formulation
 
 router = APIRouter(prefix="/api/v1/referral", tags=["Referral"])
+
+_ROUTE_LOCATOR_HINTS: dict[ProvisionalRouteEnum, tuple[str, ...]] = {
+    ProvisionalRouteEnum.CLASSICAL_GENERIC: ("Section 3(a)", "First Schedule", "Rule 158"),
+    ProvisionalRouteEnum.PATENT_PROPRIETARY: ("Section 3(h)", "First Schedule"),
+    ProvisionalRouteEnum.NOVEL_NON_CLASSICAL: ("Section 3(h)", "New Drug", "CDSCO"),
+    ProvisionalRouteEnum.PHYTOPHARMACEUTICAL: ("Rule 2(eb)", "Schedule Y"),
+    ProvisionalRouteEnum.AYURVEDA_AAHARA: ("Regulation 2(b)", "Regulation 8", "Schedule A"),
+    ProvisionalRouteEnum.COSMETIC: ("Section 3(aaa)",),
+    ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS: (),
+}
+
+
+def _lookup_approved_referral_citations(
+    conn: sqlite3.Connection,
+    jurisdiction: JurisdictionEnum,
+    route: ProvisionalRouteEnum,
+) -> tuple[list[str], list[str]]:
+    """
+    Resolve reviewed, activated, non-synthetic citations scoped strictly to
+    the requested jurisdiction without mixing India and International statutes.
+    """
+    rows = conn.execute(
+        """
+        SELECT p.passage_id, p.document_title, p.locator, p.paraphrased_content
+        FROM passages p
+        JOIN sources s ON s.source_id = p.source_id
+        WHERE p.jurisdiction = ?
+          AND p.activated = 1
+          AND s.activated = 1
+          AND p.is_synthetic = 0
+          AND s.is_synthetic = 0
+          AND p.review_status = 'approved'
+        ORDER BY p.passage_id ASC
+        """,
+        (jurisdiction.value,),
+    ).fetchall()
+
+    if not rows:
+        return [], []
+
+    hints = tuple(h.lower() for h in _ROUTE_LOCATOR_HINTS.get(route, ()))
+    matched = []
+    for row in rows:
+        locator_lower = row["locator"].lower()
+        if not hints or any(h in locator_lower for h in hints):
+            matched.append(row)
+
+    selected = matched if matched else rows[:3]
+    provisions = [f"{r['document_title']}, {r['locator']} [{r['passage_id']}]" for r in selected]
+    evidence_ids = [r["passage_id"] for r in selected]
+    return provisions, evidence_ids
+
+
+def _dedupe_preserve_order(items: list[str]) -> list[str]:
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for item in items:
+        clean = item.strip()
+        if clean and clean not in seen:
+            seen.add(clean)
+            ordered.append(clean)
+    return ordered
+
+
+def _build_referral_packet(intake: Intake, conn: sqlite3.Connection) -> tuple[ReferralPacket, list[str]]:
+    packet_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
+    timestamp = datetime.now(timezone.utc).isoformat()
+    jurisdiction = intake.jurisdiction or JurisdictionEnum.INDIA
+    classification = classify_formulation(intake)
+    route = classification.provisional_route
+
+    cited_provisions, evidence_ids = _lookup_approved_referral_citations(conn, jurisdiction, route)
+
+    if not cited_provisions:
+        if jurisdiction == JurisdictionEnum.INTERNATIONAL:
+            cited_provisions = [
+                "WIPO GRATK Treaty Overview [International overview — country-specific export rules excluded]"
+            ]
+        else:
+            cited_provisions = [
+                f"{prov} [Provisional routing pointer — formal passage activation pending]"
+                for prov in classification.governing_provisions
+            ]
+
+    unresolved_issues: list[str] = list(classification.missing_facts)
+    if intake.has_novel_ingredient:
+        unresolved_issues.append(
+            "Novel or non-classical ingredients require safety, toxicology, and CDSCO/Ayush regulatory validation."
+        )
+    if intake.claims_disease_cure:
+        unresolved_issues.append(
+            "Curative disease claims require formal clinical evidence or recognized First Schedule authoritative basis."
+        )
+    if intake.claims_disease_treatment and not intake.classical_text_reference and intake.intended_use == "medicinal":
+        unresolved_issues.append(
+            "Therapeutic claims without a classical authoritative text reference require proprietary licensing assessment."
+        )
+    if intake.standardized_fraction:
+        unresolved_issues.append(
+            "Standardized phytopharmaceutical fractions (>=4 bioactive markers) fall outside routine ASU licensing and require CDSCO review."
+        )
+    if not intake.classical_text_reference and intake.intended_use == "medicinal":
+        unresolved_issues.append(
+            "Lack of classical authoritative text citation requires proprietary or non-classical regulatory verification."
+        )
+    if jurisdiction == JurisdictionEnum.INTERNATIONAL:
+        unresolved_issues.append(
+            "International scope covers multilateral disclosure overview only; target-country import/export counsel is required separately."
+        )
+    elif not evidence_ids:
+        unresolved_issues.append(
+            "No activated approved corpus passages matched in this snapshot; verify provisions directly against official portals."
+        )
+
+    assumptions = [
+        "Formulation facts reflect user declarations from an anonymous, non-persistent intake session.",
+        f"Legal citations are strictly isolated to {jurisdiction.value} scope.",
+    ]
+    if jurisdiction == JurisdictionEnum.INDIA:
+        assumptions.append(
+            "Independent verification of botanical species identity, plant parts, and First Schedule compliance is required."
+        )
+    else:
+        assumptions.append(
+            "Multilateral WIPO treaty overview does not confer direct domestic compliance or country-specific export clearance."
+        )
+
+    summary = (
+        f"Referral intake dossier for: {intake.formulation_title}. "
+        f"Jurisdiction: {jurisdiction.value}. "
+        f"Intended use: {intake.intended_use}. "
+        f"Provisional route: {route.value}. "
+        f"Ingredients listed: {', '.join(intake.ingredients)}."
+    )
+
+    packet = ReferralPacket(
+        packet_id=packet_id,
+        query_summary=summary,
+        provisional_route=route,
+        jurisdiction=jurisdiction,
+        assumptions=assumptions,
+        cited_provisions=cited_provisions,
+        unresolved_issues=_dedupe_preserve_order(unresolved_issues),
+        export_timestamp=timestamp,
+        disclaimer=(
+            "This informational packet was generated by IP-SAKTI Sahayak for user consultation "
+            "with a qualified Ayurveda regulatory expert or patent attorney. It does not constitute legal counsel."
+        ),
+    )
+    return packet, evidence_ids
+
+
+def _format_plain_text_dossier(packet: ReferralPacket) -> str:
+    assumptions = packet.assumptions or ["None recorded"]
+    provisions = packet.cited_provisions or ["None recorded"]
+    unresolved = packet.unresolved_issues or ["None recorded"]
+    lines = [
+        f"IP-SAKTI Sahayak — Referral Dossier ({packet.packet_id})",
+        f"Exported At: {packet.export_timestamp}",
+        f"Jurisdiction: {packet.jurisdiction.value}",
+        f"Provisional Route: {packet.provisional_route.value if packet.provisional_route else 'unknown_ambiguous'}",
+        "",
+        "Summary:",
+        packet.query_summary,
+        "",
+        "Assumptions:",
+        *[f"- {item}" for item in assumptions],
+        "",
+        "Cited Provisions:",
+        *[f"- {item}" for item in provisions],
+        "",
+        "Unresolved Issues:",
+        *[f"- {item}" for item in unresolved],
+        "",
+        "Disclaimer:",
+        packet.disclaimer,
+    ]
+    return "\n".join(lines) + "\n"
 
 
 @router.post(
@@ -16,45 +209,54 @@ router = APIRouter(prefix="/api/v1/referral", tags=["Referral"])
     response_model=ReferralPacket,
     summary="Export Referral Packet",
     description=(
-        "Generates a structured, user-downloadable referral packet containing formulation facts, "
-        "assumptions, and cited provisions. User initiates any contact; no automated dispatch."
+        "Generates a structured, user-downloadable referral packet containing intake facts, "
+        "provisional classification route, jurisdiction-scoped provisions, and unresolved issues. "
+        "User initiates any contact; no automated dispatch or persistent case saving."
     ),
 )
-def export_referral_packet(intake: Intake) -> ReferralPacket:
-    packet_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
-    timestamp = datetime.now(timezone.utc).isoformat()
-
-    unresolved_issues = []
-    if intake.has_novel_ingredient:
-        unresolved_issues.append("Novel / non-classical ingredients require CDSCO / Ayush regulatory validation.")
-    if intake.claims_disease_cure:
-        unresolved_issues.append("Curative claims require formal clinical trial evidence or First Schedule classical basis.")
-    if not intake.classical_text_reference and intake.intended_use == "medicinal":
-        unresolved_issues.append("Lack of classical authoritative text citation requires proprietary medicine licensing review.")
-
-    summary = (
-        f"Referral intake dossier for: {intake.formulation_title}. "
-        f"Intended use: {intake.intended_use}. "
-        f"Ingredients listed: {', '.join(intake.ingredients)}."
+def export_referral_packet(
+    intake: Intake,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ReferralPacket:
+    packet, evidence_ids = _build_referral_packet(intake, conn)
+    record_audit_event(
+        conn,
+        request_id=packet.packet_id,
+        timestamp=packet.export_timestamp,
+        route=packet.provisional_route.value if packet.provisional_route else "unknown_ambiguous",
+        jurisdiction=packet.jurisdiction.value,
+        evidence_ids=evidence_ids,
+        versions={"referral": config.VERSION},
+        status="referral_exported",
     )
+    return packet
 
-    return ReferralPacket(
-        packet_id=packet_id,
-        query_summary=summary,
-        provisional_route=None,
-        jurisdiction=intake.jurisdiction or JurisdictionEnum.INDIA,
-        assumptions=[
-            "Formulation details submitted by user in self-directed intake session.",
-            "Independent verification of herbal species authenticity required."
-        ],
-        cited_provisions=[
-            "Drugs and Cosmetics Act 1940, Section 3(a) & 3(h)",
-            "The Patents Act 1970, Section 3(p)"
-        ],
-        unresolved_issues=unresolved_issues,
-        export_timestamp=timestamp,
-        disclaimer=(
-            "This informational packet was generated by IP-SAKTI Sahayak for user consultation "
-            "with a qualified Ayurveda regulatory expert or patent attorney. It does not constitute legal counsel."
-        ),
+
+@router.post(
+    "/export/text",
+    response_class=PlainTextResponse,
+    summary="Export Referral Packet as Plain Text (.txt)",
+    description=(
+        "Generates the same jurisdiction-scoped referral dossier formatted as downloadable UTF-8 plain text."
+    ),
+)
+def export_referral_packet_text(
+    intake: Intake,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> PlainTextResponse:
+    packet, evidence_ids = _build_referral_packet(intake, conn)
+    record_audit_event(
+        conn,
+        request_id=packet.packet_id,
+        timestamp=packet.export_timestamp,
+        route=packet.provisional_route.value if packet.provisional_route else "unknown_ambiguous",
+        jurisdiction=packet.jurisdiction.value,
+        evidence_ids=evidence_ids,
+        versions={"referral": config.VERSION},
+        status="referral_exported_text",
+    )
+    return PlainTextResponse(
+        content=_format_plain_text_dossier(packet),
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="referral-{packet.packet_id}.txt"'},
     )

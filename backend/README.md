@@ -238,6 +238,23 @@ The activation command checks the exact reviewed content and locator for `PASS-0
 
 The integration tests verify resolution through the application source and passage endpoints. H-02 replaced the unreachable PDF URLs with official copies verified during the source check. See the [corpus record of the link and wording corrections](../data/corpus/README.md#h-02-source-corrections).
 
+### 4.8 Su-03 referral export, validation, and staff RBAC
+
+- **Jurisdiction-isolated referral export (`POST /api/v1/referral/export`, `POST /api/v1/referral/export/text`):**
+  Computes the provisional classification route from `Intake`, resolves matching approved non-synthetic citations scoped strictly to `India` or `International`, records a zero-knowledge audit event, and supports downloadable UTF-8 plain text summaries alongside JSON `ReferralPacket` responses.
+- **Sanitized server-side validation (`schemas.py`, `main.py`):**
+  Rejects whitespace-only formulation titles/queries/ingredients, unknown `intended_use` values, and oversized ingredient arrays with HTTP 422 while stripping raw `input` echoes from validation responses so secrets and formulations are never echoed or logged.
+- **Staff authentication & corpus RBAC (`POST /api/v1/auth/{login,logout}`, `GET /api/v1/auth/me`, `/api/v1/admin/*`):**
+  Uses `bcrypt` password hashes (`staff_users`) and revocable SHA-256 session tokens with server-side expiration (`staff_sessions`). Anonymous visitors receive `401 Unauthorized` on staff/admin endpoints; `reviewer` accounts can read staged (`activated = 0`) corpus rows and receive `403 Forbidden` on corpus mutations or audit inspection; `admin` accounts enforce approved, non-synthetic, HTTPS, active-parent invariants on activation transitions.
+
+Opt-in local staff account provisioning (credentials are never committed to source control):
+
+```powershell
+$env:IPSAKTI_STAFF_USERNAME = "<staff-username>"
+$env:IPSAKTI_STAFF_PASSWORD = "<min-8-char-password>"
+python -B -m backend.app.auth --role admin
+```
+
 ---
 
 ## 5. Security & Privacy Safeguards

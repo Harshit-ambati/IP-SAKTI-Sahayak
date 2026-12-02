@@ -43,5 +43,32 @@ def run_migrations(db_path: Optional[Path] = None) -> None:
     except Exception:
         pass
 
+    # 4. Ensure staff auth & RBAC tables exist (Su-03)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS staff_users (
+            user_id TEXT PRIMARY KEY,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL CHECK (role IN ('admin', 'reviewer')),
+            is_active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS staff_sessions (
+            session_id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL REFERENCES staff_users(user_id) ON DELETE CASCADE,
+            token_hash TEXT NOT NULL UNIQUE,
+            role TEXT NOT NULL CHECK (role IN ('admin', 'reviewer')),
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            revoked_at TEXT
+        );
+        """
+    )
+
     conn.commit()
     conn.close()

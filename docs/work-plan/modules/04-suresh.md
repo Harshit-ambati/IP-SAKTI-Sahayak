@@ -88,4 +88,5 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 | Task ID | Status | Evidence / issue / PR | Reviewer | Blocker / next action |
 |---|---|---|---|---|
 | Su-01 | Complete | Merged PR #3 (commit `7cf0f55`); FastAPI skeleton, SQLite FTS5, 37 passing tests, CI green | Harshit, Akshay | Merged into main; Su-02 gate cleared |
-| Su-02 | In progress | Issue #6, PR #7, branch `suresh/su-02-phase-2`; stable QueryEngineAdapter interface, SQLiteFTS5QueryAdapter, word-boundary answerability & server-side evidence safety gates, 68 passing tests, CI green | Harshit, Akshay | Hardened both safety paths and re-requested review on PR #7 |
+| Su-02 | Complete | Merged PR #7 (commit `5d03940`); stable `QueryEngineAdapter`, `SQLiteFTS5QueryAdapter`, strict word-boundary answerability & server-side evidence safety gates, 68 passing tests, CI green | Harshit, Akshay | Merged into `main` on 2026-12-02; Su-03 gate cleared |
+| Su-03 | In progress (PR open — draft) | Issue #28, branch `suresh/su-03-phase-3`; prior merged Su-02 PR #7 (`5d039406a5d8f1a25d601f7fb3456bd5a884249c`); route-aligned jurisdiction-isolated referral export (`/export` & `/export/text`), sanitized 422 validation, `bcrypt` staff sessions & RBAC `/api/v1/admin/*` endpoints | Harshit, Akshay | Verify tests/CI and obtain independent review before merging |
