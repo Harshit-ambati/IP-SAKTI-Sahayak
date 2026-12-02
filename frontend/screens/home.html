@@ -177,7 +177,7 @@
 
   <script type="module">
     import { healthCheck, isMockMode } from "../js/api.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
 
     function hideAll() {
       document.getElementById("screen-home").hidden = true;
@@ -206,21 +206,31 @@
     applyI18n(dict, lang);
     bindLanguageSelector(document.getElementById("lang-select"));
 
-    // Probe live backend health (GET /api/v1/health)
+    // Probe live backend health (GET /api/v1/health) before reporting Connected
     const banner = document.querySelector(".synthetic-banner");
     const mock = isMockMode();
-    document.getElementById("status-mode").textContent = mock ? "Fixture mode (?mock=1)" : "Live API (http://127.0.0.1:8000)";
-    if (!mock && banner) {
-      banner.textContent = "ℹ A-04 LIVE API MODE — Connected to backend service (informational guidance only, not legal advice).";
-    }
+    syncModeBanner(mock);
+    document.getElementById("status-mode").textContent = mock
+      ? "Fixture mode (?mock=1)"
+      : "Checking backend (http://127.0.0.1:8000)…";
     try {
       const h = await healthCheck();
+      document.getElementById("status-mode").textContent = mock
+        ? "Fixture mode (?mock=1)"
+        : "Connected (http://127.0.0.1:8000)";
+      if (!mock && banner) {
+        banner.textContent = "ℹ LIVE API MODE — Connected to backend service (informational guidance only, not legal advice).";
+      }
       document.getElementById("status-health").textContent = h.status || "ok";
       document.getElementById("status-version").textContent = h.version || "—";
       document.getElementById("status-db").textContent = h.database
         ? `${h.database} (FTS5: ${h.fts5_supported ? "yes" : "no"})`
         : (h.note || "mock");
     } catch (err) {
+      document.getElementById("status-mode").textContent = "Offline / Unreachable (http://127.0.0.1:8000)";
+      if (!mock && banner) {
+        banner.textContent = "⚠ LIVE API MODE — Backend unreachable; start uvicorn or append ?mock=1 for fixture mode.";
+      }
       document.getElementById("status-health").textContent = "Unreachable — start uvicorn backend or append ?mock=1";
       document.getElementById("status-db").textContent = err.message;
     }

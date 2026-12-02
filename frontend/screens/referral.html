@@ -152,7 +152,9 @@
 
   <script type="module">
     import { exportReferral, isMockMode } from "../js/api.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
+
+    syncModeBanner(isMockMode());
 
     // Short-lived handoff: read once into memory and clear immediately from sessionStorage
     let referralCtx = null;
@@ -333,7 +335,15 @@
     });
 
     if (referralCtx && referralCtx.intakePayload) {
-      await generateFromIntake(referralCtx.intakePayload);
+      const isIntl = /^international/i.test(String(referralCtx.intakePayload.jurisdiction || ""));
+      if (!isMockMode() && isIntl) {
+        document.getElementById("error-body").textContent =
+          "International referral export is gated in live mode until backend jurisdiction-scoped referral (Su-03 PR #29) is merged.";
+        document.getElementById("error-state").hidden = false;
+        document.getElementById("error-state").classList.add("visible");
+      } else {
+        await generateFromIntake(referralCtx.intakePayload);
+      }
     } else {
       document.getElementById("empty-state").hidden = false;
       if (isMockMode()) {

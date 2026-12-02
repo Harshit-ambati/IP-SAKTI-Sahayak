@@ -100,10 +100,10 @@
 
         <div class="disclaimer-box mt-2" role="note">
           <strong>Provisional only.</strong>
-          This classification and evidence summary is based on mock data for A-01 testing.
-          It does not constitute legal advice, regulatory confirmation, or any representation
+          Informational guidance only; not formal legal advice, regulatory confirmation, or any representation
           about actual legal status.
         </div>
+        <div id="answer-lang-fallback-banner" class="disclaimer-box mt-2" role="alert" hidden></div>
       </div>
 
       <!-- Answer text -->
@@ -205,7 +205,9 @@
     import { answer, getPassageDetail, isMockMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { createEvidenceCard } from "../js/multilingual.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
+
+    syncModeBanner(isMockMode());
 
     // Short-lived navigation handoff: read sakti_answer_ctx once into memory and clear
     // sessionStorage immediately so formulation details do not persist in browser storage.
@@ -315,11 +317,34 @@
       return norm(ep.jurisdiction) === norm(answerJur);
     }
 
+    function isEnglishFallbackForHindi(data, requestedLang) {
+      if (isMockMode() || requestedLang !== "hi") return false;
+      const text = `${data?.answer_text || ""} ${(data?.claims || []).map(c => c.claim_text || c.text || "").join(" ")}`;
+      return !/[\u0900-\u097F]/.test(text);
+    }
+
     function renderAnswered(data, resolvedEvidence = null) {
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
-      document.getElementById("answer-language").textContent = (data.language || "en").toUpperCase();
-      document.getElementById("language-label").textContent = (data.language || "en").toUpperCase();
+      const enFallback = isEnglishFallbackForHindi(data, _activeLang);
+      const langDisplay = enFallback
+        ? "HI (English fallback)"
+        : (data.language || "en").toUpperCase();
+      document.getElementById("answer-language").textContent = langDisplay;
+      document.getElementById("language-label").textContent = langDisplay;
+
+      const fbBanner = document.getElementById("answer-lang-fallback-banner");
+      if (fbBanner) {
+        if (enFallback) {
+          fbBanner.textContent =
+            "हिंदी उत्तर संश्लेषण अभी लाइव बैकएंड में उपलब्ध नहीं है; नीचे अंग्रेज़ी मार्गदर्शन दिखाया गया है। " +
+            "(Live Hindi synthesis unavailable — displaying English guidance fallback.)";
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+          fbBanner.textContent = "";
+        }
+      }
 
       // Class badge: prefer AnswerResult.provisional_class, else forwarded ClassificationResult.provisional_route
       const resolvedRoute = data.provisional_class || ctx?.classifyResult?.provisional_route || null;
@@ -425,12 +450,17 @@
       document.getElementById("corpus-version").textContent = data.corpus_version || "MOCK";
       document.getElementById("model-version").textContent = data.model_version || "MOCK";
 
-      // Referral button — navigate to referral.html with short-lived handoff
+      // Referral button — guard International referral in live mode until Su-03 PR #29 is merged
       const referralBtn = document.getElementById("referral-btn");
+      const intlLiveGated = !isMockMode() && jDisplay === "International";
       if (!ctx?.intakePayload) {
         referralBtn.disabled = true;
         referralBtn.title = "Complete intake first to export a referral packet";
+      } else if (intlLiveGated) {
+        referralBtn.disabled = true;
+        referralBtn.title = "International referral export is gated in live mode pending Su-03 (PR #29)";
       } else {
+        referralBtn.disabled = false;
         referralBtn.onclick = () => {
           sessionStorage.setItem(
             "sakti_referral_ctx",
@@ -477,10 +507,15 @@
       document.getElementById("abstain-model-version").textContent = data.model_version || "MOCK";
 
       const abstainRefBtn = document.getElementById("abstain-referral-btn");
+      const intlLiveGated = !isMockMode() && /^international/i.test(String(data.jurisdiction || answerPayload?.jurisdiction || ""));
       if (!ctx?.intakePayload) {
         abstainRefBtn.disabled = true;
         abstainRefBtn.title = "Complete intake first to export a referral packet";
+      } else if (intlLiveGated) {
+        abstainRefBtn.disabled = true;
+        abstainRefBtn.title = "International referral export is gated in live mode pending Su-03 (PR #29)";
       } else {
+        abstainRefBtn.disabled = false;
         abstainRefBtn.onclick = () => {
           sessionStorage.setItem(
             "sakti_referral_ctx",

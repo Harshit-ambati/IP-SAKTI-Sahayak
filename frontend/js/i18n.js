@@ -124,6 +124,18 @@ export async function applyLanguageChange(lang, onChange = null) {
   return { lang: next, dict };
 }
 
+export function syncModeBanner(mockActive) {
+  const banner = document.querySelector(".synthetic-banner");
+  if (!banner) return;
+  if (mockActive) {
+    banner.textContent =
+      "⚠ FIXTURE MODE (?mock=1) — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.";
+  } else {
+    banner.textContent =
+      "ℹ LIVE API MODE — Informational guidance only, not legal advice.";
+  }
+}
+
 /**
  * Wire up a <select id="lang-select"> element to switch EN/HI dynamically.
  */

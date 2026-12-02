@@ -120,8 +120,8 @@
   <script type="module">
     import { getSources, getSourceDetail, getPassages, lookupProvision, isMockMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
-    import { filterSourcesAndPassages } from "../js/source-filter.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import { filterSourcesAndPassages, extractProvisionLookupPassage } from "../js/source-filter.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
 
     let _sources = [];
     let _passages = [];
@@ -320,11 +320,15 @@
       statusEl.textContent = _lang === "hi" ? "खोजा जा रहा है…" : "Looking up approved provision…";
       try {
         const res = await lookupProvision(targetJur, phrase);
-        if (res && res.passage_id) {
-          statusEl.textContent = `${res.passage_id}: ${res.locator || ""}`;
-          openSourceDrawer(res, _lang, trigger);
+        const matched = extractProvisionLookupPassage(res);
+        if (matched) {
+          statusEl.textContent = `${matched.passage_id}: ${matched.locator || ""}`;
+          openSourceDrawer(matched, _lang, trigger);
         } else {
-          statusEl.textContent = res.note || res.message || res.status || "No approved match found.";
+          const fallbackMsg = Array.isArray(res?.limitations) && res.limitations.length > 0
+            ? res.limitations[0]
+            : (res?.note || res?.message || res?.status || "No approved match found.");
+          statusEl.textContent = fallbackMsg;
         }
       } catch (err) {
         statusEl.textContent = `Lookup error: ${err.message}`;
@@ -339,6 +343,7 @@
     });
     document.getElementById("retry-btn").addEventListener("click", loadData);
 
+    syncModeBanner(isMockMode());
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {

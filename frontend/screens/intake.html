@@ -371,7 +371,9 @@
   <script type="module">
     import { classify, isMockMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
-    import { getSavedLanguage, loadStrings, applyI18n, applyLanguageChange, bindLanguageSelector } from "../js/i18n.js";
+    import { getSavedLanguage, loadStrings, applyI18n, applyLanguageChange, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
+
+    syncModeBanner(isMockMode());
 
     const initLang = getSavedLanguage();
     const initDict = await loadStrings(initLang);

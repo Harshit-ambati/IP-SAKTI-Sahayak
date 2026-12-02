@@ -15,19 +15,31 @@ for token in ["lookupProvision", "/api/v1/provisions/lookup", "international_ove
     if token not in api_js:
         errors.append(f"FAIL: api.js missing {token}")
 
-# 2. home.html probes healthCheck()
+# 2. All 5 screens sync mode banner dynamically
+for screen in ["home.html", "intake.html", "answer.html", "sources.html", "referral.html"]:
+    c = open(f"frontend/screens/{screen}", encoding="utf-8").read()
+    if "syncModeBanner(" not in c:
+        errors.append(f"FAIL: {screen} missing syncModeBanner() call")
+
+# 3. home.html probes healthCheck() before claiming Connected
 home_html = open("frontend/screens/home.html", encoding="utf-8").read()
-for token in ["healthCheck", "status-health", "status-db", "isMockMode"]:
+for token in ["healthCheck", "Checking backend", "Connected", "status-health", "status-db", "isMockMode"]:
     if token not in home_html:
         errors.append(f"FAIL: home.html missing {token}")
 
-# 3. sources.html wires lookupProvision
+# 4. sources.html wires lookupProvision + extractProvisionLookupPassage -> openSourceDrawer
 src_html = open("frontend/screens/sources.html", encoding="utf-8").read()
-for token in ["lookupProvision", "btn-provision-lookup", "provision-lookup-result"]:
+for token in ["lookupProvision", "extractProvisionLookupPassage", "openSourceDrawer(matched", "btn-provision-lookup"]:
     if token not in src_html:
         errors.append(f"FAIL: sources.html missing {token}")
 
-# 4. End-to-end live-API fetch contract check in Node
+# 5. answer.html has English fallback labeling for Hindi & International referral guard
+ans_html = open("frontend/screens/answer.html", encoding="utf-8").read()
+for token in ["isEnglishFallbackForHindi", "answer-lang-fallback-banner", "HI (English fallback)", "intlLiveGated"]:
+    if token not in ans_html:
+        errors.append(f"FAIL: answer.html missing {token}")
+
+# 6. End-to-end live-API fetch, H-02 lookup extraction, & International referral guard check in Node
 node_script = """
 const calls = [];
 globalThis.fetch = async (url, opts = {}) => {
@@ -38,6 +50,8 @@ globalThis.fetch = async (url, opts = {}) => {
   };
 };
 const api = await import('./frontend/js/api.js');
+const { extractProvisionLookupPassage } = await import('./frontend/js/source-filter.js');
+
 if (api.isMockMode() !== false) throw new Error('Expected isMockMode() === false by default');
 
 await api.healthCheck();
@@ -49,6 +63,41 @@ await api.getPassages({ source_id: 'REAL-001' });
 await api.getPassageDetail('PASS-002');
 await api.lookupProvision('International', 'WIPO');
 await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'India', language: 'en' });
+
+// Verify International referral is guarded in live mode (throws without calling fetch)
+let intlBlocked = false;
+const callsBeforeIntl = calls.length;
+try {
+  await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'International', language: 'en' });
+} catch (err) {
+  intlBlocked = /International referral export is gated/.test(err.message);
+}
+if (!intlBlocked || calls.length !== callsBeforeIntl) {
+  throw new Error('Expected International referral export to be gated without calling fetch');
+}
+
+// Verify H-02 provision lookup extraction returns evidence[0] so drawer opens
+const h02Response = {
+  status: 'answered',
+  evidence: [{
+    passage_id: 'PASS-002',
+    source_id: 'REAL-001',
+    jurisdiction: 'India',
+    source_title: 'The Patents Act, 1970',
+    source_url: 'https://ipindia.gov.in/example',
+    locator: 'Section 3(p)',
+    text: 'Approved paraphrase',
+    review_status: 'approved',
+    corpus_version: 'h02-abc',
+  }],
+};
+const extracted = extractProvisionLookupPassage(h02Response);
+if (!extracted || extracted.passage_id !== 'PASS-002') {
+  throw new Error('Expected PASS-002 from H-02 evidence[0], got ' + JSON.stringify(extracted));
+}
+if (extractProvisionLookupPassage({ status: 'abstained', evidence: [] }) !== null) {
+  throw new Error('Expected null for abstained H-02 lookup');
+}
 
 const expected = [
   ['GET', 'http://127.0.0.1:8000/api/v1/health'],
@@ -70,7 +119,7 @@ for (let i = 0; i < expected.length; i++) {
 if (calls[7].body.jurisdiction !== 'international_overview') {
   throw new Error('Expected international_overview mapping, got ' + calls[7].body.jurisdiction);
 }
-console.log('End-to-end live API interface check (9 endpoints): PASS');
+console.log('End-to-end live API + H-02 drawer extraction + Intl referral guard: PASS');
 """
 res = subprocess.run(["node", "--input-type=module", "-e", node_script], capture_output=True, text=True)
 if res.returncode != 0:
