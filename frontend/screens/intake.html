@@ -371,7 +371,7 @@
   <script type="module">
     import { classify, isMockMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
-    import { getSavedLanguage, saveLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import { getSavedLanguage, loadStrings, applyI18n, applyLanguageChange, bindLanguageSelector } from "../js/i18n.js";
 
     const initLang = getSavedLanguage();
     const initDict = await loadStrings(initLang);
@@ -385,11 +385,10 @@
     document.querySelectorAll("input[name='language']").forEach(r => {
       r.addEventListener("change", async function () {
         if (this.value === "en" || this.value === "hi") {
-          const next = saveLanguage(this.value);
-          const sel = document.getElementById("lang-select");
-          if (sel) sel.value = next;
-          const dict = await loadStrings(next);
-          applyI18n(dict, next);
+          await applyLanguageChange(this.value, (next) => {
+            const sel = document.getElementById("lang-select");
+            if (sel) sel.value = next;
+          });
         }
       });
     });

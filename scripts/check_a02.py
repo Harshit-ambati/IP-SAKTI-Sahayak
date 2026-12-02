@@ -57,6 +57,8 @@ if "alert(" in sd:
 i18n_js = open("frontend/js/i18n.js", encoding="utf-8").read()
 if "alert(" in i18n_js:
     errors.append("FAIL: i18n.js uses blocking alert() instead of inline status")
+if "_langChangeSeq" not in i18n_js or "applyLanguageChange" not in i18n_js:
+    errors.append("FAIL: i18n.js missing _langChangeSeq / applyLanguageChange race guard")
 
 # 3b. api.js getPassageDetail & repo-root server command
 api_js = open("frontend/js/api.js", encoding="utf-8").read()

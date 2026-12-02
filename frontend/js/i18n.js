@@ -11,6 +11,7 @@
 
 const LANG_KEY = "sakti_lang";
 const _cache = {};
+let _langChangeSeq = 0;
 
 const FALLBACK_NAV = {
   en: {
@@ -107,6 +108,23 @@ export function applyI18n(dict, lang) {
 }
 
 /**
+ * Apply a language change with a monotonic sequence guard so a slower
+ * dictionary fetch (e.g. Hindi resolving after a newer English selection)
+ * cannot overwrite the newer language state or trigger stale callbacks.
+ */
+export async function applyLanguageChange(lang, onChange = null) {
+  const seq = ++_langChangeSeq;
+  const next = saveLanguage(lang);
+  const dict = await loadStrings(next);
+  if (seq !== _langChangeSeq || getSavedLanguage() !== next) {
+    return null;
+  }
+  applyI18n(dict, next);
+  if (onChange) await onChange(next, dict);
+  return { lang: next, dict };
+}
+
+/**
  * Wire up a <select id="lang-select"> element to switch EN/HI dynamically.
  */
 export function bindLanguageSelector(selectEl, onChange) {
@@ -132,9 +150,6 @@ export function bindLanguageSelector(selectEl, onChange) {
     }
     const existingNotice = selectEl.parentElement?.querySelector(".lang-inline-notice");
     if (existingNotice) existingNotice.textContent = "";
-    const next = saveLanguage(this.value);
-    const dict = await loadStrings(next);
-    applyI18n(dict, next);
-    if (onChange) onChange(next, dict);
+    await applyLanguageChange(this.value, onChange);
   });
 }
