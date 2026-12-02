@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import PROJECT_NAME, VERSION, CORS_ORIGINS
 from .db.database import init_database, get_db_connection
 from .db.init_db import seed_fixtures, seed_real_corpus_if_available
+from .api.routes.provisions import router as provisions_router
 from .api.routes import (
     health_router,
     classify_router,
@@ -64,6 +65,7 @@ app.include_router(health_router)
 app.include_router(classify_router)
 app.include_router(answer_router)
 app.include_router(sources_router)
+app.include_router(provisions_router)
 app.include_router(referral_router)
 
 

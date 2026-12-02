@@ -14,7 +14,7 @@ and Harshit's H-01 exchange schema (PR #5, merged). These are **not** real API r
 
 In A-01, `MOCK_MODE = true` in `frontend/js/api.js` keeps the frontend decoupled for UI skeleton demonstration and test verification. To switch to the merged Su-01 backend:
 1. Start the backend: `python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload` (per `backend/README.md`).
-2. Serve `frontend/` from an allowed CORS origin (`backend/app/config.py` `CORS_ORIGINS`: port `3000` or `5173`, e.g., `python -m http.server 3000 --directory frontend`).
+2. Serve from the repository root on an allowed CORS origin (`backend/app/config.py` `CORS_ORIGINS`: port `3000` or `5173`, e.g., `python -m http.server 3000`, then open `http://127.0.0.1:3000/frontend/screens/home.html`).
 3. Set `MOCK_MODE = false` in `frontend/js/api.js` (`API_BASE_URL` is `http://127.0.0.1:8000`).
 
 ## Files and Contract Mapping

@@ -18,13 +18,13 @@
   <a class="skip-link" href="#main" id="skip-link">Skip to main content</a>
 
   <div class="synthetic-banner" id="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-01/D-04 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+    ⚠ A-02/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
   </div>
 
   <header class="site-header" role="banner">
     <div>
       <h1 id="header-app-name">IP-SAKTI Sahayak</h1>
-      <div class="tagline" id="header-tagline">Cited guidance</div>
+      <div class="tagline" id="header-tagline" data-i18n="nav.answer">Cited guidance</div>
     </div>
     <div class="flex gap-2 flex-wrap" style="align-items:center;">
       <span class="jurisdiction-badge" id="jurisdiction-badge">—</span>
@@ -39,6 +39,14 @@
       </div>
     </div>
   </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" data-i18n="nav.home">Home</a>
+    <a href="intake.html" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" aria-current="page" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
 
   <main class="main-content" id="main" role="main" tabindex="-1">
 
@@ -199,18 +207,19 @@
   <footer class="site-footer" role="contentinfo">
     <p id="footer-disclaimer">
       IP-SAKTI Sahayak — information only, not legal advice.
-      SIH26045 · A-01/D-04 trilingual skeleton · Synthetic data only.
+      SIH26045 · A-02/D-04 trilingual fixture mode · Synthetic data only.
     </p>
   </footer>
 
   <script type="module">
-    import { answer, exportReferral } from "../js/api.js";
+    import { answer, getPassageDetail, isMockMode } from "../js/api.js";
+    import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "../js/state.js";
     import {
+      createEvidenceCard,
       evaluateAnswerFallback,
       getUnsupportedLanguageNotice,
-      renderReferralSummary,
     } from "../js/multilingual.js";
 
     let ctx = null;
@@ -229,7 +238,9 @@
     });
 
     let currentLang = normalizeLanguage(ctx?.language || getLanguageFromUrl());
+    let _answerRequestSeq = 0;
     let lastLoadedData = null;
+    let lastResolvedEvidence = [];
 
     const hasValidContext = Boolean(ctx && typeof ctx.query === "string" && ctx.query.trim().length > 0 && ctx.intakePayload);
 
@@ -274,6 +285,15 @@
       document.getElementById("lang-select-label").textContent = t.lang_label;
       document.getElementById("language-label").textContent = currentLang.toUpperCase();
       document.getElementById("loading-answer-text").textContent = t.loading_answer;
+
+      document.querySelectorAll?.(".site-nav a").forEach((a) => {
+        const base = a.getAttribute("href").split("?")[0];
+        a.href = withLanguageParam(base, currentLang);
+        const key = a.getAttribute("data-i18n");
+        if (key === "nav.home") a.textContent = t.nav_home;
+        else if (key === "nav.intake") a.textContent = t.nav_intake;
+        else if (key === "nav.answer") a.textContent = t.nav_answer;
+      });
 
       const noticeEl = document.getElementById("regional-review-notice");
       if (t.regional_review_notice) {
@@ -331,7 +351,7 @@
 
       if (lastLoadedData) {
         if (lastLoadedData.status === "answered") {
-          renderAnswered(lastLoadedData);
+          renderAnswered(lastLoadedData, lastResolvedEvidence);
         } else {
           renderAbstain(lastLoadedData);
         }
@@ -384,18 +404,108 @@
       if (containerEl) containerEl.removeAttribute("data-fallback-mode");
     }
 
-    function buildClaimBlock(claim, langAttr = null) {
+    function normalizeEvidenceForCard(ep, lang) {
+      const approved = isApprovedPublicEvidence(ep);
+      const withhold = !isMockMode() && !approved;
+      const rawText = ep.text || ep.paraphrased_content || "";
+      return {
+        ...ep,
+        source_title: ep.source_title || ep.document_title || ep.title || "—",
+        text: withhold
+          ? (lang === "hi"
+              ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।"
+              : lang === "te"
+                ? "కార్పస్ పాఠ్యం అధికారిక ఆమోద సమీక్ష వరకు నిలిపివేయబడింది."
+                : "Corpus passage pending formal activation review or synthetic; excerpt withheld.")
+          : rawText,
+      };
+    }
+
+    function matchesAnswerJurisdiction(ep, answerJur) {
+      if (!ep || !ep.jurisdiction || !answerJur) return false;
+      const norm = (j) => (/^india$/i.test(String(j)) ? "India" : "International");
+      return norm(ep.jurisdiction) === norm(answerJur);
+    }
+
+    function buildClaimBlock(claim, langAttr, evidenceList, answerJurisdiction, responseLang) {
       const div = document.createElement("div");
       div.className = "claim-block";
       if (langAttr) div.setAttribute("lang", langAttr);
+
+      const p = document.createElement("p");
+      p.className = "claim-text";
       const claimIdHtml = claim.claim_id ? `<strong>[${escHtml(claim.claim_id)}]</strong> ` : "";
       const claimTxt = claim.claim_text || claim.text || "";
-      div.innerHTML = `
-        <p class="claim-text">${claimIdHtml}${escHtml(claimTxt)}</p>
-        <p class="text-sm text-muted mt-1">Evidence IDs: ${
-          (claim.evidence_ids || []).map(id => `<code>${escHtml(id)}</code>`).join(", ") || "none"
-        }</p>`;
+      p.innerHTML = `${claimIdHtml}${escHtml(claimTxt)}`;
+      div.appendChild(p);
+
+      const evRow = document.createElement("div");
+      evRow.className = "text-sm text-muted mt-1";
+      const uiLang = langAttr || currentLang;
+      const isHiLang = uiLang === "hi";
+      const isTeLang = uiLang === "te";
+      evRow.textContent = isHiLang ? "साक्ष्य ID: " : isTeLang ? "ఆధార IDలు: " : "Evidence IDs: ";
+
+      const eids = claim.evidence_ids || [];
+      if (eids.length === 0) {
+        const span = document.createElement("span");
+        span.textContent = "none";
+        evRow.appendChild(span);
+      } else {
+        for (const eid of eids) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "citation-pill";
+          btn.textContent = eid;
+          btn.setAttribute(
+            "aria-label",
+            isHiLang ? `साक्ष्य उद्धरण देखें ${eid}` : isTeLang ? `ఆధార ఉల్లేఖనం చూడండి ${eid}` : `View citation ${eid}`
+          );
+          btn.addEventListener("click", async (e) => {
+            const trigger = e.currentTarget;
+            let matched = (evidenceList || []).find((ep) => ep.passage_id === eid);
+            if (!matched) {
+              try {
+                const fetched = await getPassageDetail(eid);
+                if (fetched && matchesAnswerJurisdiction(fetched, answerJurisdiction)) {
+                  matched = fetched;
+                }
+              } catch (_) {}
+            }
+            if (matched) {
+              openSourceDrawer(matched, responseLang || currentLang, trigger);
+            } else {
+              openUnavailableSourceDrawer(
+                eid,
+                `Citation '${eid}' is unavailable or does not belong to the active '${answerJurisdiction}' jurisdiction.`,
+                currentLang,
+                trigger
+              );
+            }
+          });
+          evRow.appendChild(btn);
+        }
+      }
+      div.appendChild(evRow);
       return div;
+    }
+
+    function bindReferralButton(btn) {
+      if (!btn) return;
+      if (!ctx?.intakePayload) {
+        btn.disabled = true;
+        btn.title = "Complete intake first to export a referral packet";
+        btn.onclick = null;
+      } else {
+        btn.disabled = false;
+        btn.onclick = () => {
+          sessionStorage.setItem(
+            "sakti_referral_ctx",
+            JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: currentLang } })
+          );
+          window.location.href = withLanguageParam("referral.html", currentLang);
+        };
+      }
     }
 
     function renderJurisdictionBadge(jurisdiction) {
@@ -415,34 +525,7 @@
       return "Unknown";
     }
 
-    async function handleReferralExport() {
-      try {
-        const packet = await exportReferral(ctx.intakePayload);
-        const mount = document.getElementById("referral-preview-mount");
-        mount.innerHTML = "";
-        mount.appendChild(renderReferralSummary({
-          contract_version: "1.0.0",
-          request_id: packet.packet_id || "MOCK-REF",
-          jurisdiction: packet.jurisdiction === "International" ? "international_overview" : "India",
-          language: currentLang,
-          question: ctx.query,
-          route: packet.provisional_route || "unknown",
-          assumptions: packet.assumptions || [],
-          evidence_ids: packet.cited_provisions || [],
-          unresolved_issues: packet.unresolved_issues || [],
-        }));
-
-        const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = `referral-${packet.packet_id || "MOCK"}.json`;
-        a.click(); URL.revokeObjectURL(url);
-      } catch (err) {
-        alert("Referral export failed: " + err.message);
-      }
-    }
-
-    function renderAnswered(data) {
+    function renderAnswered(data, resolvedEvidence = []) {
       const t = getStrings(currentLang);
       const fb = applyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
@@ -473,6 +556,10 @@
       }
       document.getElementById("assumptions-card").hidden = !(data.assumptions?.length);
 
+      const evidenceList = (resolvedEvidence.length > 0 ? resolvedEvidence : (data.evidence || [])).filter(
+        (ep) => matchesAnswerJurisdiction(ep, data.jurisdiction)
+      );
+
       const claimsContainer = document.getElementById("claims-container");
       claimsContainer.innerHTML = "";
       if (fb.suppressUnreviewedContent) {
@@ -483,7 +570,7 @@
           note.textContent = t.fallback_showing_english_claims;
           claimsContainer.appendChild(note);
           for (const claim of fb.englishClaims) {
-            claimsContainer.appendChild(buildClaimBlock(claim, "en"));
+            claimsContainer.appendChild(buildClaimBlock(claim, "en", evidenceList, data.jurisdiction, "en"));
           }
         } else {
           claimsContainer.setAttribute("data-fallback-mode", "suppressed");
@@ -497,7 +584,7 @@
       } else {
         claimsContainer.removeAttribute("data-fallback-mode");
         for (const claim of (data.claims || [])) {
-          claimsContainer.appendChild(buildClaimBlock(claim, null));
+          claimsContainer.appendChild(buildClaimBlock(claim, null, evidenceList, data.jurisdiction, fb.resolvedResponseLang));
         }
         document.getElementById("claims-card").hidden = !(data.claims?.length);
       }
@@ -507,7 +594,18 @@
       for (const prov of (data.cited_provisions || [])) {
         const li = document.createElement("li"); li.textContent = prov; citedList.appendChild(li);
       }
-      document.getElementById("cited-card").hidden = !(data.cited_provisions?.length);
+      const prevWrap = citedList.parentElement?.querySelector?.(".evidence-wrap");
+      if (prevWrap) prevWrap.remove();
+      if (evidenceList.length > 0 && citedList.parentElement) {
+        const evWrap = document.createElement("div");
+        evWrap.className = "evidence-wrap mt-2";
+        const cardLang = fb.suppressUnreviewedContent ? "en" : currentLang;
+        for (const ep of evidenceList) {
+          evWrap.appendChild(createEvidenceCard(normalizeEvidenceForCard(ep, cardLang), cardLang));
+        }
+        citedList.parentElement.appendChild(evWrap);
+      }
+      document.getElementById("cited-card").hidden = !(data.cited_provisions?.length || evidenceList.length);
 
       const limList = document.getElementById("limitations-list");
       limList.innerHTML = "";
@@ -519,10 +617,7 @@
       document.getElementById("corpus-version").textContent = data.corpus_version || "MOCK";
       document.getElementById("model-version").textContent = data.model_version || "MOCK";
 
-      const referralBtn = document.getElementById("referral-btn");
-      referralBtn.disabled = !ctx?.intakePayload;
-      referralBtn.onclick = ctx?.intakePayload ? handleReferralExport : null;
-
+      bindReferralButton(document.getElementById("referral-btn"));
       show("screen-answer");
     }
 
@@ -558,39 +653,62 @@
       document.getElementById("abstain-corpus-version").textContent = data.corpus_version || "MOCK";
       document.getElementById("abstain-model-version").textContent = data.model_version || "MOCK";
 
-      const abstainRefBtn = document.getElementById("abstain-referral-btn");
-      abstainRefBtn.disabled = !ctx?.intakePayload;
-      abstainRefBtn.onclick = ctx?.intakePayload ? handleReferralExport : null;
-
+      bindReferralButton(document.getElementById("abstain-referral-btn"));
       show("screen-abstain");
     }
 
-    document.getElementById("lang-select").addEventListener("change", (e) => {
-      applyChromeLanguage(e.target.value);
-    });
+    async function loadAndRenderAnswer(langOverride = null) {
+      const seq = ++_answerRequestSeq;
+      const targetLang = normalizeLanguage(langOverride || currentLang);
 
-    applyChromeLanguage(currentLang);
-
-    if (!hasValidContext) {
-      renderJurisdictionBadge(null);
-      document.getElementById("error-body").textContent = getStrings(currentLang).error_no_context;
-      show("error-state");
-    } else {
+      if (!hasValidContext) {
+        renderJurisdictionBadge(null);
+        document.getElementById("error-body").textContent = getStrings(targetLang).error_no_context;
+        show("error-state");
+        return;
+      }
       show("loading-state");
       try {
-        const data = await answer(answerPayload);
+        const req = { ...answerPayload, language: targetLang };
+        const data = await answer(req);
+        if (seq !== _answerRequestSeq) return;
+
+        let resolvedEvidence = Array.isArray(data.evidence) ? data.evidence : [];
+        if (resolvedEvidence.length === 0 && Array.isArray(data.claims) && data.claims.length > 0) {
+          const ids = [...new Set(data.claims.flatMap((c) => c.evidence_ids || []))];
+          const fetched = await Promise.all(
+            ids.map((id) => getPassageDetail(id).catch(() => null))
+          );
+          if (seq !== _answerRequestSeq) return;
+          resolvedEvidence = fetched.filter(
+            (ep) => ep && matchesAnswerJurisdiction(ep, data.jurisdiction)
+          );
+        }
+
         lastLoadedData = data;
+        lastResolvedEvidence = resolvedEvidence;
         if (data.status === "answered") {
-          renderAnswered(data);
+          renderAnswered(data, resolvedEvidence);
         } else {
           renderAbstain(data);
         }
       } catch (err) {
+        if (seq !== _answerRequestSeq) return;
         console.error("answer load error:", err);
         document.getElementById("error-body").textContent = err.message;
         show("error-state");
       }
     }
+
+    document.getElementById("lang-select").addEventListener("change", async (e) => {
+      applyChromeLanguage(e.target.value);
+      if (hasValidContext) {
+        await loadAndRenderAnswer(currentLang);
+      }
+    });
+
+    applyChromeLanguage(currentLang);
+    await loadAndRenderAnswer(currentLang);
   </script>
 
 </body>

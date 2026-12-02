@@ -39,6 +39,14 @@
     </div>
   </header>
 
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" data-i18n="nav.home">Home</a>
+    <a href="intake.html" aria-current="page" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
+
   <main class="main-content" id="main" role="main" tabindex="-1">
 
     <aside id="regional-review-notice" class="regional-review-notice" role="status" aria-live="polite" hidden>
@@ -386,6 +394,15 @@
       document.getElementById("header-app-name").textContent = t.app_name;
       document.getElementById("header-tagline").textContent = t.nav_intake;
       document.getElementById("lang-select-label").textContent = t.lang_label;
+
+      document.querySelectorAll(".site-nav a").forEach((a) => {
+        const base = a.getAttribute("href").split("?")[0];
+        a.href = withLanguageParam(base, currentLang);
+        const key = a.getAttribute("data-i18n");
+        if (key === "nav.home") a.textContent = t.nav_home;
+        else if (key === "nav.intake") a.textContent = t.nav_intake;
+        else if (key === "nav.answer") a.textContent = t.nav_answer;
+      });
 
       const noticeEl = document.getElementById("regional-review-notice");
       if (t.regional_review_notice) {

@@ -3,8 +3,8 @@
 Corpus Validation Script for Task T-02
 
 Verifies:
-1. Exact row and column schemas for documents.csv (10 cols, 12 rows),
-   source_register.csv (16 cols, 12 rows), and passages.csv (11 cols, 25 rows).
+1. Column counts and the presence of all 12 T-02 sources and 25 T-02 passages
+   in the current corpus.
 2. Referential integrity across primary and foreign keys (source_id).
 3. Statutory wording accuracy:
    - PASS-015: NBA approval timing for foreign entities is "before the grant" / "before grant".
@@ -30,15 +30,17 @@ AUDIT_PATH = REPO_ROOT / "data" / "corpus" / "SOURCE_AUDIT_T02.md"
 RULES_PATH = REPO_ROOT / "docs" / "work-plan" / "modules" / "thulasi-t02-intake-rules.md"
 
 
-def check_csv(path: Path, expected_cols: int, expected_rows: int):
+def check_csv(path: Path, expected_cols: int, required_ids: set[str]):
     with open(path, mode="r", encoding="utf-8") as f:
         reader = csv.reader(f)
         header = next(reader)
         assert len(header) == expected_cols, f"{path.name}: Expected {expected_cols} cols, got {len(header)}: {header}"
         rows = list(reader)
-        assert len(rows) == expected_rows, f"{path.name}: Expected {expected_rows} rows, got {len(rows)}"
         for i, row in enumerate(rows):
             assert len(row) == expected_cols, f"{path.name} Row {i+1}: expected {expected_cols} cols, got {len(row)}: {row}"
+        ids = {row[0] for row in rows}
+        assert len(ids) == len(rows), f"{path.name}: Duplicate row IDs"
+        assert required_ids <= ids, f"{path.name}: Missing T-02 IDs: {sorted(required_ids - ids)}"
         return rows
 
 
@@ -56,12 +58,14 @@ def main():
 
     # 1. Schema and row count checks
     print("[1/4] Checking CSV schemas and row counts...")
-    doc_rows = check_csv(DOCS_PATH, 10, 12)
-    src_rows = check_csv(SRC_PATH, 16, 12)
-    pas_rows = check_csv(PAS_PATH, 11, 25)
-    print(f"      documents.csv:       10 cols, 12 rows (OK)")
-    print(f"      source_register.csv: 16 cols, 12 rows (OK)")
-    print(f"      passages.csv:        11 cols, 25 rows (OK)")
+    required_sources = {f"REAL-{number:03d}" for number in range(1, 13)}
+    required_passages = {f"PASS-{number:03d}" for number in range(1, 26)}
+    doc_rows = check_csv(DOCS_PATH, 10, required_sources)
+    src_rows = check_csv(SRC_PATH, 16, required_sources)
+    pas_rows = check_csv(PAS_PATH, 11, required_passages)
+    print(f"      documents.csv:       10 cols, {len(doc_rows)} rows (all T-02 IDs present)")
+    print(f"      source_register.csv: 16 cols, {len(src_rows)} rows (all T-02 IDs present)")
+    print(f"      passages.csv:        11 cols, {len(pas_rows)} rows (all T-02 IDs present)")
 
     # 2. Referential integrity
     print("\n[2/4] Checking referential integrity...")
@@ -71,7 +75,7 @@ def main():
     pas_source_ids = {r[1] for r in pas_rows}
     unknown_sources = pas_source_ids - doc_ids
     assert not unknown_sources, f"Passages reference unknown sources: {unknown_sources}"
-    print(f"      100% referential integrity across 12 sources and 25 passages (OK)")
+    print(f"      100% referential integrity across {len(doc_rows)} sources and {len(pas_rows)} passages (OK)")
 
     # 3. Statutory provision checks
     print("\n[3/4] Verifying statutory provisions and review findings...")
@@ -100,6 +104,8 @@ def main():
     assert "disorder" not in p4[6], f"PASS-004 contains 'disorder': {p4[6]}"
     assert "human disease" in p4[6], f"PASS-004 missing 'human disease': {p4[6]}"
     assert "presentation" in p4[6], f"PASS-004 missing 'presentation': {p4[6]}"
+    assert "Schedule E logo on the front of the pack" in p4[6], f"PASS-004 logo wording: {p4[6]}"
+    assert "principal display panel" not in p4[6], f"PASS-004 adds unsupported wording: {p4[6]}"
     print(f"      PASS-004: Regulation 8 strictly confined to human disease & presentation (OK)")
 
     # 4. Whitespace checks

@@ -8,9 +8,9 @@
  * MOCK_MODE = true loads from /frontend/mocks/*.json.
  * To wire real Su-01 endpoints (per backend/README.md & backend/app/config.py):
  *   1. Start the backend: python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
- *   2. Serve frontend/ from an allowed CORS origin (config.py CORS_ORIGINS):
+ *   2. Serve from the repository root on an allowed CORS origin (config.py CORS_ORIGINS):
  *      http://localhost:3000, http://127.0.0.1:3000, http://localhost:5173, or http://127.0.0.1:5173
- *      (e.g. python -m http.server 3000 --directory frontend)
+ *      (e.g. python -m http.server 3000 — then open http://127.0.0.1:3000/frontend/screens/home.html)
  *   3. Set MOCK_MODE = false below (API_BASE_URL is already http://127.0.0.1:8000)
  *   4. Delete or archive /frontend/mocks/ files once integration tests pass.
  *
@@ -103,11 +103,12 @@ export async function classify(intakePayload) {
  */
 export async function answer(answerPayload) {
   if (MOCK_MODE) {
-    // Keep India and International mock responses strictly separated
-    const mockFile =
-      answerPayload?.jurisdiction === "International"
-        ? "answer-international.json"
-        : "answer.json";
+    // Keep India/International and EN/HI mock responses strictly separated
+    const isIntl = answerPayload?.jurisdiction === "International";
+    const isHi = answerPayload?.language === "hi";
+    const mockFile = isIntl
+      ? (isHi ? "answer-international-hi.json" : "answer-international.json")
+      : (isHi ? "answer-hi.json" : "answer.json");
     return fetchMock(mockFile);
   }
   return fetchReal("POST", "/api/v1/answer", answerPayload);
@@ -149,11 +150,26 @@ export async function getSourceDetail(sourceId) {
  * @returns {Promise<{total: number, items: EvidencePassage[]}>}
  */
 export async function getPassages(params = {}) {
-  if (MOCK_MODE) return fetchMock("source-list.json"); // reuse mock; passages list not in A-01 scope
+  if (MOCK_MODE) return fetchMock("passages.json");
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null))
   ).toString();
   return fetchReal("GET", `/api/v1/passages${qs ? "?" + qs : ""}`, null);
+}
+
+/**
+ * getPassageDetail — GET /api/v1/passages/{passage_id}
+ * Returns: EvidencePassage (or null if not found in mock mode)
+ *
+ * @param {string} passageId
+ * @returns {Promise<EvidencePassage|null>}
+ */
+export async function getPassageDetail(passageId) {
+  if (MOCK_MODE) {
+    const data = await fetchMock("passages.json");
+    return (data.items || []).find((p) => p.passage_id === passageId) || null;
+  }
+  return fetchReal("GET", `/api/v1/passages/${encodeURIComponent(passageId)}`, null);
 }
 
 /**

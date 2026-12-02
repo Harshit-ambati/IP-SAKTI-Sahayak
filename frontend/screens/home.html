@@ -18,7 +18,7 @@
 
   <!-- Synthetic data notice -->
   <div class="synthetic-banner" id="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-01/D-04 SKELETON — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+    ⚠ A-02/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
     <a href="../../docs/a-01-dependency-log.md" style="color:#7a4f00;margin-left:0.5rem;">Dependency log</a>
   </div>
 
@@ -40,6 +40,14 @@
       </div>
     </div>
   </header>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="home.html" aria-current="page" data-i18n="nav.home">Home</a>
+    <a href="intake.html" data-i18n="nav.intake">Formulation Intake</a>
+    <a href="answer.html" data-i18n="nav.answer">Cited Guidance</a>
+    <a href="sources.html" data-i18n="nav.sources">Knowledge Sources</a>
+    <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
+  </nav>
 
   <main class="main-content" id="main" role="main" tabindex="-1">
 
@@ -108,7 +116,7 @@
           <div><strong id="status-corpus-label">Corpus version:</strong></div><div>v0.1-synthetic-su01</div>
           <div><strong id="status-model-label">Model version:</strong></div><div>mock-stub-v1 (Su-01)</div>
           <div><strong>Backend (Su-01):</strong></div><div>Merged PR #3 — MOCK_MODE=true in frontend</div>
-          <div><strong>Contracts (H-01):</strong></div><div>Merged PR #5 — sahayak.schema.json</div>
+          <div><strong>Contracts (H-01):</strong></div><div>Merged PR #5 — contracts/v1/sahayak.schema.json</div>
           <div><strong>Multilingual (D-01–D-04):</strong></div><div id="status-lang-review-note">English baseline &amp; Hindi reviewed; Telugu strings pending independent peer sign-off.</div>
           <div><strong id="status-active-lang-label">Active language:</strong></div><div id="status-active-lang-val">EN</div>
         </div>
@@ -205,6 +213,15 @@
       document.getElementById("header-app-name").textContent = t.app_name;
       document.getElementById("header-tagline").textContent = t.app_tagline;
       document.getElementById("lang-select-label").textContent = t.lang_label;
+
+      document.querySelectorAll(".site-nav a").forEach((a) => {
+        const base = a.getAttribute("href").split("?")[0];
+        a.href = withLanguageParam(base, currentLang);
+        const key = a.getAttribute("data-i18n");
+        if (key === "nav.home") a.textContent = t.nav_home;
+        else if (key === "nav.intake") a.textContent = t.nav_intake;
+        else if (key === "nav.answer") a.textContent = t.nav_answer;
+      });
 
       const noticeEl = document.getElementById("regional-review-notice");
       if (t.regional_review_notice) {

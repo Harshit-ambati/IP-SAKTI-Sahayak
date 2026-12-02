@@ -1,0 +1,46 @@
+{
+  "_notice": "SYNTHETIC FIXTURE (INDIA, HINDI) — not a real API response. Aligned to Su-01 AnswerResult schema & D-03 citation parity. No real or invented legal provisions.",
+  "_mock_version": "a-02",
+  "_schema_ref": "backend/app/models/schemas.py — AnswerResult",
+  "status": "answered",
+  "jurisdiction": "India",
+  "language": "hi",
+  "provisional_class": "classical_generic",
+  "answer_text": "[सिंथेटिक मॉक उत्तर — भारत] A-02 बहुभाषी कंकाल परीक्षण हेतु प्लेसहोल्डर उत्तर। यहाँ कोई वास्तविक वैधानिक प्रावधान या कानूनी निष्कर्ष शामिल नहीं है।",
+  "assumptions": [
+    "[सिंथेटिक] भारत-केंद्रित UI लेआउट परीक्षण हेतु नमूना धारणा 1।",
+    "[सिंथेटिक] भारत-केंद्रित UI लेआउट परीक्षण हेतु नमूना धारणा 2।"
+  ],
+  "claims": [
+    {
+      "claim_id": "MOCK-CLAIM-IN-01",
+      "claim_text": "[सिंथेटिक प्लेसहोल्डर] केवल हिंदी रेंडरिंग और उद्धरण समतुल्यता (citation parity) सत्यापन हेतु नमूना दावा।",
+      "evidence_ids": ["MOCK-PASS-IN-01"]
+    }
+  ],
+  "cited_provisions": [
+    "MOCK-PROV-IN-01 (Synthetic Placeholder — not a real statute or section)"
+  ],
+  "evidence": [
+    {
+      "passage_id": "MOCK-PASS-IN-01",
+      "source_id": "MOCK-SRC-001",
+      "jurisdiction": "India",
+      "source_title": "[SYNTHETIC] Sample Instrument A — Placeholder Record",
+      "source_url": "https://example.invalid/mock-source-1",
+      "locator": "MOCK-LOC-IN-01",
+      "text": "[SYNTHETIC PLACEHOLDER] Sample India-scoped passage excerpt for A-02 source drawer testing. Not approved legal evidence.",
+      "review_status": "pending",
+      "corpus_version": "v0.1-synthetic-a02"
+    }
+  ],
+  "limitations": [
+    "यह A-02 परीक्षण हेतु एक सिंथेटिक मॉक उत्तर है। कोई वास्तविक खोज या विधिक विश्लेषण नहीं किया गया है।",
+    "अस्थायी श्रेणी और प्लेसहोल्डर उद्धरण सिंथेटिक हैं और इन पर निर्भर नहीं किया जाना चाहिए।",
+    "केवल सूचनात्मक मार्गदर्शन; औपचारिक कानूनी सलाह या नियामक स्वीकृति नहीं।"
+  ],
+  "evidence_status": "partial",
+  "corpus_version": "v0.1-synthetic-a02",
+  "model_version": "mock-stub-a02",
+  "is_synthetic_fixture": true
+}
