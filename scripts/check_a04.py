@@ -149,7 +149,29 @@ if (isApprovedPublicEvidence({ source_id: 'REAL-001', verification_status: 'revi
 if (isApprovedPublicEvidence({ source_id: 'MOCK-SRC-001', verification_status: 'synthetic-fixture', is_synthetic: true }) !== false) {
   throw new Error('Expected synthetic fixture MOCK-SRC-001 to fail isApprovedPublicEvidence');
 }
-console.log('End-to-end live API + H-02 drawer extraction + Intl referral guard + SourceRecord gate: PASS');
+
+// Regression: ?mock=1 and ?mock=0 must be honored even when sessionStorage is unavailable or throws
+globalThis.window = { location: { search: '?mock=1' } };
+delete globalThis.sessionStorage;
+if (api.isMockMode() !== true) {
+  throw new Error('Expected ?mock=1 to return true when sessionStorage is undefined');
+}
+globalThis.sessionStorage = {
+  getItem() { throw new Error('SecurityError'); },
+  setItem() { throw new Error('SecurityError'); },
+  removeItem() { throw new Error('SecurityError'); },
+};
+if (api.isMockMode() !== true) {
+  throw new Error('Expected ?mock=1 to return true when sessionStorage.setItem throws');
+}
+globalThis.window = { location: { search: '?mock=0' } };
+if (api.isMockMode() !== false) {
+  throw new Error('Expected ?mock=0 to return false when sessionStorage.removeItem throws');
+}
+delete globalThis.window;
+delete globalThis.sessionStorage;
+
+console.log('End-to-end live API + H-02 drawer extraction + Intl referral guard + SourceRecord gate + mock query storage fallback: PASS');
 """
 res = subprocess.run(["node", "--input-type=module", "-e", node_script], capture_output=True, text=True)
 if res.returncode != 0:

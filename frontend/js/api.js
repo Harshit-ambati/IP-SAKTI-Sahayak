@@ -41,18 +41,30 @@ const MOCK_DELAY_MS = 800; // simulate network latency in mock mode
 
 export function isMockMode() {
   if (MOCK_MODE) return true;
+  let mockParam = null;
   try {
     if (typeof window !== "undefined" && window.location) {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("mock") === "1") {
-        sessionStorage.setItem("sakti_mock_mode", "1");
-        return true;
-      }
-      if (params.get("mock") === "0") {
-        sessionStorage.removeItem("sakti_mock_mode");
-        return false;
-      }
+      mockParam = params.get("mock");
     }
+  } catch (_) { }
+  if (mockParam === "1") {
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.setItem("sakti_mock_mode", "1");
+      }
+    } catch (_) { }
+    return true;
+  }
+  if (mockParam === "0") {
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.removeItem("sakti_mock_mode");
+      }
+    } catch (_) { }
+    return false;
+  }
+  try {
     if (typeof sessionStorage !== "undefined") {
       return sessionStorage.getItem("sakti_mock_mode") === "1";
     }
