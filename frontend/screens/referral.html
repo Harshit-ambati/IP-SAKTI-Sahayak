@@ -2,8 +2,8 @@
 <html lang="en">
 <!--
   IP-SAKTI Sahayak — Referral Dossier & Download Screen
-  Task: A-02 (Referral-download screen from MASTER_PLAN §2 & D-02 ui_strings)
-  SYNTHETIC SAMPLE DATA — MOCK_MODE=true in A-02.
+  Task: A-03 (Complete source/referral screens and core UI states)
+  SYNTHETIC SAMPLE DATA — MOCK_MODE=true.
 -->
 <head>
   <meta charset="UTF-8" />
@@ -14,7 +14,7 @@
 <body>
 
   <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — User-controlled referral dossier only.
+    ⚠ A-03 FIXTURE MODE — SYNTHETIC SAMPLE DATA — User-controlled referral dossier only (no automated dispatch).
   </div>
 
   <header class="site-header" role="banner">
@@ -48,7 +48,7 @@
     <!-- Loading state -->
     <div id="loading-state" class="loading-state card" role="status" aria-live="polite" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <p>Preparing referral dossier…</p>
+      <p id="loading-msg">Preparing referral dossier…</p>
     </div>
 
     <!-- Empty-context state -->
@@ -67,9 +67,9 @@
 
     <!-- Error state -->
     <div id="error-state" class="error-state card" role="alert" hidden>
-      <h3>Could not generate referral dossier</h3>
+      <h3 id="error-heading">Could not generate referral dossier</h3>
       <p id="error-body">Please try again.</p>
-      <a href="intake.html" class="btn btn-secondary btn-sm">← Back to intake</a>
+      <a href="intake.html" class="btn btn-secondary btn-sm" id="error-back-link">← Back to intake</a>
     </div>
 
     <!-- Dossier content -->
@@ -81,21 +81,24 @@
         </p>
 
         <div class="disclaimer-box" id="ref-disclaimer" role="note"></div>
+        <p class="text-sm text-muted" id="ref-user-control-note">
+          User-controlled export: you initiate any contact with an expert. No automated messages are sent.
+        </p>
 
         <div class="referral-grid text-sm">
-          <div><strong>Packet ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
-          <div><strong>Jurisdiction:</strong> <span id="ref-jurisdiction">—</span></div>
-          <div><strong>Provisional Route:</strong> <span id="ref-route">—</span></div>
-          <div><strong>Exported At:</strong> <span class="font-mono" id="ref-timestamp">—</span></div>
+          <div><strong id="lbl-packet-id">Packet ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
+          <div><strong id="lbl-jurisdiction">Jurisdiction:</strong> <span id="ref-jurisdiction">—</span></div>
+          <div><strong id="lbl-route">Provisional Route:</strong> <span id="ref-route">—</span></div>
+          <div><strong id="lbl-exported-at">Exported At:</strong> <span class="font-mono" id="ref-timestamp">—</span></div>
         </div>
 
-        <h3 class="section-heading">Query &amp; Formulation Summary</h3>
+        <h3 class="section-heading" id="lbl-summary">Query &amp; Formulation Summary</h3>
         <p class="text-sm" id="ref-summary">—</p>
 
-        <h3 class="section-heading">Assumptions</h3>
+        <h3 class="section-heading" id="lbl-assumptions">Assumptions</h3>
         <ul class="assumptions-list" id="ref-assumptions"></ul>
 
-        <h3 class="section-heading">Cited Provisions</h3>
+        <h3 class="section-heading" id="lbl-provisions">Cited Provisions</h3>
         <ul class="limitations-list" id="ref-provisions"></ul>
 
         <h3 class="section-heading" data-i18n="referral.unresolved_issues_title">Unresolved Factual &amp; Regulatory Points</h3>
@@ -110,12 +113,31 @@
           <li data-i18n="referral.practitioners_list.tkdl_portal">CSIR-TKDL (Traditional Knowledge Digital Library) Public Information Portal</li>
         </ul>
 
+        <!-- Optional in-memory notes included only in the user's downloaded file -->
+        <div class="form-group mt-2">
+          <label class="form-label" for="ref-notes" id="lbl-notes">Optional consultation notes (in-memory only, not saved)</label>
+          <textarea
+            id="ref-notes"
+            class="form-control"
+            rows="2"
+            maxlength="500"
+            placeholder="Add any questions you want to ask a consultant before downloading…"
+          ></textarea>
+        </div>
+
         <div class="mt-3 flex gap-2 flex-wrap">
           <button type="button" class="btn btn-primary" id="btn-download-json" data-i18n="referral.download_btn">
             Download Referral Packet (JSON)
           </button>
-          <a href="intake.html" class="btn btn-secondary">Start new query</a>
+          <button type="button" class="btn btn-outline" id="btn-download-txt">
+            Download Summary (.txt)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-copy-summary">
+            Copy Summary
+          </button>
+          <a href="intake.html" class="btn btn-secondary" id="btn-new-query">Start new query</a>
         </div>
+        <div id="ref-action-status" class="text-sm text-muted mt-1" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -125,7 +147,7 @@
     <p data-i18n="referral.disclaimer">
       The referral packet summarizes user declarations and system findings. It is not an application for registration or official communication.
     </p>
-    <p class="mt-1">SIH26045 · A-02 · Informational summary only, not legal advice · Synthetic fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-03 · Informational summary only, not legal advice · Synthetic fixture mode.</p>
   </footer>
 
   <script type="module">
@@ -151,6 +173,68 @@
     let _packet = null;
     let _lang = getSavedLanguage();
 
+    function applyReferralLabels() {
+      const isHi = _lang === "hi";
+      document.getElementById("loading-msg").textContent = isHi ? "रेफरल डोज़ियर तैयार हो रहा है…" : "Preparing referral dossier…";
+      document.getElementById("empty-msg").textContent = isHi
+        ? "कोई सक्रिय इनटेक सत्र नहीं मिला। पहले निर्देशित इनटेक पूरा करें, या फ़िक्स्चर मोड में नमूना पैकेट देखें।"
+        : "No active intake session found. Complete guided intake first, or preview a synthetic sample packet in fixture mode.";
+      document.getElementById("btn-sample-packet").textContent = isHi ? "सिंथेटिक नमूना पैकेट देखें" : "Preview Synthetic Sample Packet";
+      document.getElementById("error-heading").textContent = isHi ? "रेफरल डोज़ियर तैयार नहीं हो सका" : "Could not generate referral dossier";
+      document.getElementById("error-back-link").textContent = isHi ? "← इनटेक पर वापस जाएं" : "← Back to intake";
+      document.getElementById("ref-user-control-note").textContent = isHi
+        ? "उपयोगकर्ता-नियंत्रित निर्यात: विशेषज्ञ से संपर्क आप स्वयं करेंगे; कोई स्वचालित संदेश नहीं भेजा जाता।"
+        : "User-controlled export: you initiate any contact with an expert. No automated messages are sent.";
+      document.getElementById("lbl-packet-id").textContent = isHi ? "पैकेट ID:" : "Packet ID:";
+      document.getElementById("lbl-jurisdiction").textContent = isHi ? "न्यायक्षेत्र:" : "Jurisdiction:";
+      document.getElementById("lbl-route").textContent = isHi ? "अस्थायी श्रेणी:" : "Provisional Route:";
+      document.getElementById("lbl-exported-at").textContent = isHi ? "निर्यात समय:" : "Exported At:";
+      document.getElementById("lbl-summary").textContent = isHi ? "प्रश्न और फ़ॉर्मूलेशन सारांश" : "Query & Formulation Summary";
+      document.getElementById("lbl-assumptions").textContent = isHi ? "धारणाएं" : "Assumptions";
+      document.getElementById("lbl-provisions").textContent = isHi ? "उद्धृत प्रावधान" : "Cited Provisions";
+      document.getElementById("lbl-notes").textContent = isHi
+        ? "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में, सहेजा नहीं जाता)"
+        : "Optional consultation notes (in-memory only, not saved)";
+      document.getElementById("ref-notes").placeholder = isHi
+        ? "डाउनलोड करने से पहले सलाहकार से पूछने के लिए प्रश्न जोड़ें…"
+        : "Add any questions you want to ask a consultant before downloading…";
+      document.getElementById("btn-download-txt").textContent = isHi ? "सारांश डाउनलोड करें (.txt)" : "Download Summary (.txt)";
+      document.getElementById("btn-copy-summary").textContent = isHi ? "सारांश कॉपी करें" : "Copy Summary";
+      document.getElementById("btn-new-query").textContent = isHi ? "नया प्रश्न शुरू करें" : "Start new query";
+    }
+
+    function buildExportPayload() {
+      if (!_packet) return null;
+      const notes = (document.getElementById("ref-notes").value || "").trim();
+      return notes ? { ..._packet, user_notes: notes } : { ..._packet };
+    }
+
+    function formatPlainText(payload) {
+      const lines = [
+        `IP-SAKTI Sahayak — Referral Dossier (${payload.packet_id})`,
+        `Exported At: ${payload.export_timestamp}`,
+        `Jurisdiction: ${payload.jurisdiction}`,
+        `Provisional Route: ${payload.provisional_route || "unknown_ambiguous"}`,
+        "",
+        "Summary:",
+        payload.query_summary || "—",
+        "",
+        "Assumptions:",
+        ...(payload.assumptions || ["None"]).map(x => `- ${x}`),
+        "",
+        "Cited Provisions:",
+        ...(payload.cited_provisions || ["None"]).map(x => `- ${x}`),
+        "",
+        "Unresolved Issues:",
+        ...(payload.unresolved_issues || ["None"]).map(x => `- ${x}`),
+      ];
+      if (payload.user_notes) {
+        lines.push("", "User Consultation Notes:", payload.user_notes);
+      }
+      lines.push("", "Disclaimer:", payload.disclaimer || "");
+      return lines.join("\n");
+    }
+
     function renderPacket(packet) {
       _packet = packet;
       const jur = packet.jurisdiction || "Unknown";
@@ -165,10 +249,11 @@
       document.getElementById("ref-timestamp").textContent = packet.export_timestamp || "—";
       document.getElementById("ref-summary").textContent = packet.query_summary || "—";
 
+      const noneText = _lang === "hi" ? "कोई दर्ज नहीं" : "None recorded";
       const fillList = (id, items) => {
         const ul = document.getElementById(id);
         ul.innerHTML = "";
-        for (const item of (items && items.length ? items : ["None recorded"])) {
+        for (const item of (items && items.length ? items : [noneText])) {
           const li = document.createElement("li"); li.textContent = item; ul.appendChild(li);
         }
       };
@@ -198,20 +283,53 @@
     }
 
     document.getElementById("btn-download-json").addEventListener("click", () => {
-      if (!_packet) return;
-      const blob = new Blob([JSON.stringify(_packet, null, 2)], { type: "application/json" });
+      const payload = buildExportPayload();
+      if (!payload) return;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${_packet.packet_id || "MOCK"}.json`;
+      a.download = `referral-${payload.packet_id || "MOCK"}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      document.getElementById("ref-action-status").textContent =
+        _lang === "hi" ? "JSON पैकेट डाउनलोड किया गया।" : "Referral JSON downloaded.";
+    });
+
+    document.getElementById("btn-download-txt").addEventListener("click", () => {
+      const payload = buildExportPayload();
+      if (!payload) return;
+      const blob = new Blob([formatPlainText(payload)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `referral-${payload.packet_id || "MOCK"}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("ref-action-status").textContent =
+        _lang === "hi" ? "टेक्स्ट सारांश डाउनलोड किया गया।" : "Referral summary (.txt) downloaded.";
+    });
+
+    document.getElementById("btn-copy-summary").addEventListener("click", async () => {
+      const payload = buildExportPayload();
+      if (!payload) return;
+      const text = formatPlainText(payload);
+      const statusEl = document.getElementById("ref-action-status");
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = _lang === "hi" ? "सारांश क्लिपबोर्ड पर कॉपी किया गया।" : "Referral summary copied to clipboard.";
+      } catch (_) {
+        statusEl.textContent = _lang === "hi" ? "क्लिपबोर्ड उपलब्ध नहीं; कृपया .txt डाउनलोड करें।" : "Clipboard unavailable; use Download Summary (.txt).";
+      }
     });
 
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
+    applyReferralLabels();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      applyReferralLabels();
+      if (_packet) renderPacket(_packet);
     });
 
     if (referralCtx && referralCtx.intakePayload) {

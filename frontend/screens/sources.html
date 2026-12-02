@@ -2,8 +2,8 @@
 <html lang="en">
 <!--
   IP-SAKTI Sahayak — Knowledge Sources & Passage Browser Screen
-  Task: A-02 (Source cards & accessible source-view drawer from D-02/D-03 specs)
-  SYNTHETIC SAMPLE DATA — MOCK_MODE=true in A-02.
+  Task: A-03 (Complete source/referral screens and core UI states)
+  SYNTHETIC SAMPLE DATA — MOCK_MODE=true.
 -->
 <head>
   <meta charset="UTF-8" />
@@ -14,7 +14,7 @@
 <body>
 
   <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
+    ⚠ A-03 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
   </div>
 
   <header class="site-header" role="banner">
@@ -51,25 +51,37 @@
         Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.
       </p>
 
-      <div class="flex gap-2 flex-wrap mt-2" style="align-items:center;">
-        <label for="jur-filter" class="text-sm"><strong>Jurisdiction:</strong></label>
-        <select id="jur-filter" class="form-control" style="width:auto;">
-          <option value="ALL">All</option>
-          <option value="India">India</option>
-          <option value="International">International</option>
-        </select>
+      <div class="flex gap-2 flex-wrap mt-2" style="align-items:flex-end;">
+        <div>
+          <label for="jur-filter" class="form-label text-sm" id="lbl-jur-filter">Jurisdiction</label>
+          <select id="jur-filter" class="form-control" style="width:auto;">
+            <option value="ALL">All</option>
+            <option value="India">India</option>
+            <option value="International">International</option>
+          </select>
+        </div>
+        <div>
+          <label for="topic-filter" class="form-label text-sm" id="lbl-topic-filter">Topic</label>
+          <select id="topic-filter" class="form-control" style="width:auto;">
+            <option value="ALL">All topics</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <label for="source-search" class="form-label text-sm" id="lbl-source-search">Search</label>
+          <input type="search" id="source-search" class="form-control" placeholder="Filter by ID, title, or locator…" />
+        </div>
       </div>
     </div>
 
     <!-- Loading state -->
     <div id="loading-state" class="loading-state card" role="status" aria-live="polite" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <p>Loading sources and passages…</p>
+      <p id="loading-msg">Loading sources and passages…</p>
     </div>
 
     <!-- Error state -->
     <div id="error-state" class="error-state card" role="alert" hidden>
-      <h3>Could not load sources</h3>
+      <h3 id="error-heading">Could not load sources</h3>
       <p id="error-body">Please try again.</p>
       <button type="button" class="btn btn-secondary btn-sm" id="retry-btn">Retry</button>
     </div>
@@ -77,6 +89,7 @@
     <!-- Empty state -->
     <div id="empty-state" class="card empty-state" hidden>
       <p id="empty-msg">No matching sources or passages found for this filter.</p>
+      <button type="button" class="btn btn-secondary btn-sm mt-2" id="btn-clear-filters">Clear filters</button>
     </div>
 
     <!-- Source cards -->
@@ -97,11 +110,11 @@
     <p data-i18n="disclaimer.footer_full">
       IP-SAKTI Sahayak provides information, not legal advice. Consult a qualified professional for specific decisions.
     </p>
-    <p class="mt-1">SIH26045 · A-02 · Synthetic fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-03 · Informational only, not legal advice · Synthetic fixture mode.</p>
   </footer>
 
   <script type="module">
-    import { getSources, getPassages, isMockMode } from "../js/api.js";
+    import { getSources, getSourceDetail, getPassages, isMockMode } from "../js/api.js";
     import { openSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
 
@@ -115,26 +128,77 @@
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function populateTopicFilter() {
+      const sel = document.getElementById("topic-filter");
+      const current = sel.value || "ALL";
+      const topics = [...new Set(_sources.map(s => s.topic).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">${_lang === "hi" ? "सभी विषय (All)" : "All topics"}</option>`;
+      for (const topic of topics) {
+        const opt = document.createElement("option");
+        opt.value = topic;
+        opt.textContent = topic;
+        sel.appendChild(opt);
+      }
+      if (topics.includes(current)) sel.value = current;
+    }
+
+    function applyStaticLabels() {
+      const isHi = _lang === "hi";
+      document.getElementById("sources-heading").textContent = isHi ? "ज्ञान स्रोत और प्रावधान अंश" : "Knowledge Sources & Passages";
+      document.getElementById("sources-subtitle").textContent = isHi
+        ? "स्रोत रिकॉर्ड और प्रावधान अंश देखें। असक्रिय या सिंथेटिक रिकॉर्ड स्पष्ट रूप से चिह्नित और गेट किए गए हैं।"
+        : "Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.";
+      document.getElementById("lbl-jur-filter").textContent = isHi ? "न्यायक्षेत्र" : "Jurisdiction";
+      document.getElementById("lbl-topic-filter").textContent = isHi ? "विषय" : "Topic";
+      document.getElementById("lbl-source-search").textContent = isHi ? "खोजें" : "Search";
+      document.getElementById("source-search").placeholder = isHi ? "ID, शीर्षक या स्थान से खोजें…" : "Filter by ID, title, or locator…";
+      document.getElementById("loading-msg").textContent = isHi ? "स्रोत और अंश लोड हो रहे हैं…" : "Loading sources and passages…";
+      document.getElementById("error-heading").textContent = isHi ? "स्रोत लोड नहीं हो सके" : "Could not load sources";
+      document.getElementById("retry-btn").textContent = isHi ? "पुनः प्रयास करें" : "Retry";
+      document.getElementById("empty-msg").textContent = isHi ? "इस फ़िल्टर के लिए कोई स्रोत या अंश नहीं मिला।" : "No matching sources or passages found for this filter.";
+      document.getElementById("btn-clear-filters").textContent = isHi ? "फ़िल्टर साफ़ करें" : "Clear filters";
+      document.getElementById("sources-list-heading").textContent = isHi ? "स्रोत दस्तावेज़" : "Source Documents";
+      document.getElementById("passages-list-heading").textContent = isHi ? "साक्ष्य अंश" : "Evidence Passages";
+    }
+
     function renderAll() {
+      applyStaticLabels();
       const isHi = _lang === "hi";
       const jurSelect = document.getElementById("jur-filter");
       const allOpt = jurSelect.querySelector('option[value="ALL"]');
       if (allOpt) allOpt.textContent = isHi ? "सभी (All)" : "All";
       const jur = jurSelect.value;
+      const topic = document.getElementById("topic-filter").value;
+      const query = (document.getElementById("source-search").value || "").trim().toLowerCase();
+
       const jurBadge = document.getElementById("jurisdiction-badge");
       jurBadge.textContent = jur === "ALL" ? (isHi ? "सभी" : "All") : jur;
       jurBadge.classList.toggle("international", jur === "International");
 
-      const filteredPassages = jur === "ALL"
-        ? _passages
-        : _passages.filter(p => p.jurisdiction === jur);
+      const filteredSources = _sources.filter(src => {
+        if (topic !== "ALL" && src.topic !== topic) return false;
+        if (query) {
+          const hay = `${src.source_id} ${src.title} ${src.authority} ${src.topic}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const filteredPassages = _passages.filter(p => {
+        if (jur !== "ALL" && p.jurisdiction !== jur) return false;
+        if (query) {
+          const hay = `${p.passage_id} ${p.source_id} ${p.document_title} ${p.locator}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
 
       const sourcesContainer = document.getElementById("sources-list");
       const passagesContainer = document.getElementById("passages-list");
       sourcesContainer.innerHTML = "";
       passagesContainer.innerHTML = "";
 
-      if (_sources.length === 0 && filteredPassages.length === 0) {
+      if (filteredSources.length === 0 && filteredPassages.length === 0) {
         document.getElementById("empty-state").hidden = false;
         document.getElementById("sources-section").hidden = true;
         document.getElementById("passages-section").hidden = true;
@@ -143,7 +207,7 @@
 
       document.getElementById("empty-state").hidden = true;
 
-      for (const src of _sources) {
+      for (const src of filteredSources) {
         const card = document.createElement("div");
         card.className = "source-card";
         const synthBadge = src.is_synthetic
@@ -157,13 +221,21 @@
           <div class="source-meta"><span>${isHi ? "प्राधिकरण:" : "Authority:"}</span> ${escHtml(src.authority)} · <span>${isHi ? "विषय:" : "Topic:"}</span> ${escHtml(src.topic)}</div>
           <div class="source-meta"><span>${isHi ? "स्थिति:" : "Status:"}</span> ${escHtml(src.verification_status)}</div>
           <button type="button" class="btn btn-outline btn-sm mt-1">
-            ${_lang === "hi" ? "स्रोत विवरण देखें" : "Inspect Source"}
+            ${isHi ? "स्रोत विवरण देखें" : "Inspect Source"}
           </button>
         `;
-        card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(src, _lang, e.currentTarget));
+        card.querySelector("button").addEventListener("click", async (e) => {
+          const trigger = e.currentTarget;
+          try {
+            const detail = await getSourceDetail(src.source_id);
+            openSourceDrawer(detail || src, _lang, trigger);
+          } catch (_) {
+            openSourceDrawer(src, _lang, trigger);
+          }
+        });
         sourcesContainer.appendChild(card);
       }
-      document.getElementById("sources-section").hidden = _sources.length === 0;
+      document.getElementById("sources-section").hidden = filteredSources.length === 0;
 
       const mockActive = isMockMode();
       for (const pass of filteredPassages) {
@@ -175,7 +247,7 @@
           ? `<span class="source-not-approved">SYNTHETIC</span>`
           : "";
         const excerptText = (!mockActive && !approvedPublic)
-          ? (_lang === "hi"
+          ? (isHi
               ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।"
               : "Excerpt withheld until formal activation review.")
           : pass.paraphrased_content;
@@ -193,7 +265,7 @@
           <div class="source-card-title">${escHtml(pass.document_title)} (${escHtml(pass.jurisdiction)})</div>
           <p class="text-sm text-muted">${escHtml(excerptText)}</p>
           <button type="button" class="btn btn-outline btn-sm mt-1">
-            ${_lang === "hi" ? "उद्धरण पैनल खोलें" : "Open Source Drawer"}
+            ${isHi ? "उद्धरण पैनल खोलें" : "Open Source Drawer"}
           </button>
         `;
         card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(pass, _lang, e.currentTarget));
@@ -210,6 +282,7 @@
         const [srcResp, passResp] = await Promise.all([getSources(), getPassages()]);
         _sources = srcResp.items || [];
         _passages = passResp.items || [];
+        populateTopicFilter();
         document.getElementById("loading-state").hidden = true;
         document.getElementById("loading-state").classList.remove("visible");
         renderAll();
@@ -223,12 +296,21 @@
     }
 
     document.getElementById("jur-filter").addEventListener("change", renderAll);
+    document.getElementById("topic-filter").addEventListener("change", renderAll);
+    document.getElementById("source-search").addEventListener("input", renderAll);
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      document.getElementById("jur-filter").value = "ALL";
+      document.getElementById("topic-filter").value = "ALL";
+      document.getElementById("source-search").value = "";
+      renderAll();
+    });
     document.getElementById("retry-btn").addEventListener("click", loadData);
 
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      populateTopicFilter();
       renderAll();
     });
 
