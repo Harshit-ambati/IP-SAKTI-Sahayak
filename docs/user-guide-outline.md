@@ -12,7 +12,7 @@
 1.1. **System Scope Banner & Synthetic Mode Check**
    - Distinguish the current `A-01` fixture skeleton (`MOCK_MODE = true` in `frontend/js/api.js`) from live local backend execution (`Su-01` FastAPI server at `http://127.0.0.1:8000` with SQLite FTS5).
 1.2. **Prerequisites & Setup Commands**
-   - Python 3.10+, pip dependencies (`pip install -r backend/requirements.txt`), database initialization (`python backend/app/db/init_db.py`), starting the local API (`python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload`), and serving the frontend on an allowed CORS origin (`python -m http.server 3000 --directory frontend`).
+   - Python 3.10+, pip dependencies (`pip install -r backend/requirements.txt`), database initialization (`python backend/app/db/init_db.py`), starting the local API (`python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload`), and serving from the repository root on an allowed CORS origin (`python -m http.server 3000`, then opening `/frontend/screens/home.html`) so `/data/translations/ui_strings_*.json` resolves cleanly without 404 errors.
 1.3. **Home Screen Overview (`frontend/screens/home.html`)**
    - Reading the top synthetic/live status indicator, scope notice modal/banner, supported-tasks list, and corpus version status card before clicking **"Start guided intake"**.
 
@@ -40,7 +40,7 @@
 3.2. **Language Selection & Token Preservation (`D-01`–`D-03`)**
    - Current state: English (`en`) active in `A-01`; Hindi (`hi`) UI strings and paired answer module verified in `D-02`/`D-03` (`A-02` integration pending); regional language (`te` candidate) pending kickoff confirmation **[Planned W8/W10]**.
    - Immutable anchors across languages: `PASS-xxx`, `REAL-xxx`, statutory locators (`Section 3(p)`, `Rule 2(eb)`, `Regulation 8`), and Latin botanical binomials remain invariant across translations.
-   - Unreviewed dynamic translation fallback banner: when live translation review is pending, the UI displays the verified fallback notice and directs users to original English text and official source links.
+   - Unreviewed dynamic translation fallback banner: when live translation review is pending or an unsupported language is encountered, unreviewed dynamic translated claims and summaries are withheld/suppressed alongside the verified uncertainty alert banner and links to the original English text and official sources.
 
 ## 4. Reading Answers & Interpreting Sources (`frontend/screens/answer.html`)
 4.1. **Reading Answer Cards, Assumptions & Limitations**
@@ -82,7 +82,7 @@
 
 ## 8. Accessibility & Troubleshooting
 8.1. **Keyboard & Screen-Reader Navigation (`D-01` / `D-02`)**
-   - Standard Tab/Shift+Tab flow, `Escape` dismissal with focus restoration on citation modals, `aria-live="polite"` status updates vs. `aria-live="assertive"` validation/abstention alerts, and mobile touch target (`>= 44x44px`) / bottom-sheet usage.
+   - Skip-to-content link targeting `#main`, high-contrast `:focus-visible` keyboard outlines, standard Tab/Shift+Tab flow, `Escape` dismissal with focus restoration on citation modals (and scope return to home), `aria-live="polite"` status updates vs. `aria-live="assertive"` validation/abstention alerts, and mobile touch target (`>= 44x44px`) / bottom-sheet usage.
 8.2. **Common Issues & Diagnostic Steps**
    - Validation error summary on Intake (`form-error-summary`): resolving missing required fields or contradictory answers.
    - Backend unreachable / CORS errors when switching `MOCK_MODE = false` (planned in `A-04`; `A-02` runs in `MOCK_MODE = true` against fixture data): verifying `127.0.0.1:8000/api/v1/health`, `python backend/app/db/init_db.py`, and allowed frontend origin ports (`3000` or `5173`).
