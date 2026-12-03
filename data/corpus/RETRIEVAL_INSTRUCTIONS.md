@@ -50,7 +50,7 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 | `REAL-018` | Staged pending activation | `https://www.fssai.gov.in/upload/uploadfiles/files/Gazette_Notification_Advertising_Claims_27_11_2018.pdf` | `sha256:58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4` (1,178,339 bytes); Reg 4(1), 4(13) & Reg 10(1) (pp. 22, 25). |
 | `REAL-019` | **Quarantined (`unverified_source_url_404`)** | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/guidance_phytopharmaceutical.pdf` | `unavailable_official_url_404`; exact 2018 CDSCO guidance remains unverified. Keep out of active answer index. |
 | `REAL-020` | Staged pending activation | `https://plantauthority.gov.in/sites/default/files/ppvfract2001.pdf` | `sha256:24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e` (178,955 bytes); PPV&FR Act s. 39(1)(iv) (p. 26). |
-| `REAL-021` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf` | `sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0` (1,512,354 bytes); 2025 ABS Regs (pp. 16–20), supersedes 2014 ABS Regs. |
+| `REAL-021` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf` | `sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0` (1,512,354 bytes); 2025 ABS Regs (pp. 16–20), Regs 4(1)/5(7) slabs, Regs 4(4)/5(8) special-resource upfront/20% limits, & Regs 7(3)/8(1)/9 IPR slabs; supersedes 2014 ABS Regs. |
 
 ---
 

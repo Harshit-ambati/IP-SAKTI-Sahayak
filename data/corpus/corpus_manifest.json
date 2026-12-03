@@ -26,13 +26,13 @@
     "PASS-004": "40fee08ef6b212d00be9500a56ca5e204da66ab3eac68357295f6c6823b5c1b1"
   },
   "artifact_sha256": {
-    "data/corpus/documents.csv": "11c1563e7da7ba1524cdd1402e927f3ea9f1100e965c7006710930646c041df2",
-    "data/corpus/source_register.csv": "19e83075671d1cce6efde9a70c08c1820efaed3329a904a6bef0b8b823586189",
-    "data/corpus/passages.csv": "40485db77c376b6a004798c70ddf51850941f7d2e6cc255a3ad373cea33e134f",
-    "data/corpus/topic_coverage_map.csv": "e9e701eec0f3e2235adc39b957827eefcfb6dd3b8e23fa14c18adc2fab60b41c",
+    "data/corpus/documents.csv": "e5180eec108df549178051f3c99da1713ba13b93293ba1c26e4ff3a8d876c57c",
+    "data/corpus/source_register.csv": "4ac037289db39a3287b09118768ea9843837c57744d94f8a6fd123fecf637ff4",
+    "data/corpus/passages.csv": "1ded2fb4195fc8122dfd5c06943db4fcab0c7e5039cd0bad04723044b942634e",
+    "data/corpus/topic_coverage_map.csv": "93f7d1d836a8b9abd0be66939e6cb4f6bbca07dd3e18c5285f56f17b46941d4e",
     "data/corpus/quarantine_registry.csv": "7a947a718bccc7ed248803386e09e5ff7265403d179bed9cdbcee45db9fd2522",
     "data/corpus/benchmark_evidence_labels.csv": "18be9655ddf6d75ee65c1ab38824a4f28b5e83133a984026bbc0b58050626654",
-    "data/rules/decision_rules.json": "7ac9abfcf8bb92e90a9bbf5ed7489b7891a95ed3e43091d1f3bd0eff088edbb0"
+    "data/rules/decision_rules.json": "78477b32fc5bc361dbfefc41f708631b69736908274be4c745c96cf37e66b821"
   },
   "retrieval_instructions_path": "data/corpus/RETRIEVAL_INSTRUCTIONS.md",
   "changelog_path": "data/corpus/CHANGELOG.md",

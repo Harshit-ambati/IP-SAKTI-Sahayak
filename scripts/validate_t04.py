@@ -126,6 +126,12 @@ def main() -> int:
     assert passages["PASS-034"]["review_status"] == "unverified_source_url_404"
     assert reg["REAL-021"]["activation_status"] == "reviewed_t04_pending_activation"
     assert passages["PASS-038"]["review_status"] == "reviewed_t04_pending_activation"
+    p38_text = passages["PASS-038"]["paraphrased_content"].lower()
+    assert "4(4)" in passages["PASS-038"]["locator"] and "5(8)" in passages["PASS-038"]["locator"], (
+        f"PASS-038 locator must include Regs 4(4) and 5(8): {passages['PASS-038']['locator']}"
+    )
+    for required_term in ("red sanders", "section 38", "5 percent", "20 percent", "refer"):
+        assert required_term in p38_text, f"PASS-038 missing special-resource exception '{required_term}'"
     assert passages["PASS-039"]["review_status"] == "reviewed_t04_pending_activation"
 
     for sid, r in reg.items():
