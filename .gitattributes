@@ -1,3 +1,5 @@
 data/corpus/*.csv text eol=lf
 data/corpus/*.json text eol=lf
 data/rules/*.json text eol=lf
+
+data/benchmark/reviews/*.csv text eol=lf

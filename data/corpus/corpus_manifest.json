@@ -31,7 +31,6 @@
     "data/corpus/passages.csv": "1ded2fb4195fc8122dfd5c06943db4fcab0c7e5039cd0bad04723044b942634e",
     "data/corpus/topic_coverage_map.csv": "93f7d1d836a8b9abd0be66939e6cb4f6bbca07dd3e18c5285f56f17b46941d4e",
     "data/corpus/quarantine_registry.csv": "7a947a718bccc7ed248803386e09e5ff7265403d179bed9cdbcee45db9fd2522",
-    "data/corpus/benchmark_evidence_labels.csv": "18be9655ddf6d75ee65c1ab38824a4f28b5e83133a984026bbc0b58050626654",
     "data/rules/decision_rules.json": "78477b32fc5bc361dbfefc41f708631b69736908274be4c745c96cf37e66b821"
   },
   "retrieval_instructions_path": "data/corpus/RETRIEVAL_INSTRUCTIONS.md",

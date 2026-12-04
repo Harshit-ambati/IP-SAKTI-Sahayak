@@ -6,7 +6,7 @@ Verifies:
 1. Presence and structural integrity of T-04 deliverables:
    - data/corpus/topic_coverage_map.csv (16 topics TOP-01..TOP-16)
    - data/corpus/quarantine_registry.csv
-   - data/corpus/benchmark_evidence_labels.csv (20 Sa-01 cases SYN-CASE-001..020)
+   - data/benchmark/reviews/benchmark_evidence_labels.csv (20 Sa-01 cases SYN-CASE-001..020)
    - data/corpus/corpus_manifest.json (t04-baseline-v1.1)
    - data/corpus/RETRIEVAL_INSTRUCTIONS.md & data/corpus/CHANGELOG.md
    - docs/work-plan/modules/thulasi-t04-baseline-corpus.md
@@ -50,7 +50,7 @@ CORPUS_DIR = REPO_ROOT / "data" / "corpus"
 MANIFEST_PATH = CORPUS_DIR / "corpus_manifest.json"
 COVERAGE_PATH = CORPUS_DIR / "topic_coverage_map.csv"
 QUARANTINE_PATH = CORPUS_DIR / "quarantine_registry.csv"
-LABELS_PATH = CORPUS_DIR / "benchmark_evidence_labels.csv"
+LABELS_PATH = REPO_ROOT / "data" / "benchmark" / "reviews" / "benchmark_evidence_labels.csv"
 DOCS_PATH = CORPUS_DIR / "documents.csv"
 REG_PATH = CORPUS_DIR / "source_register.csv"
 PASS_PATH = CORPUS_DIR / "passages.csv"
@@ -148,6 +148,8 @@ def main() -> int:
     assert manifest["corpus_version"] == "t04-baseline-v1.1"
     assert manifest["artifact_byte_normalization"] == "utf-8-lf"
     assert manifest["prior_merged_phase"]["merge_commit"] == "13a7673e47626ffe1f76fc9e187b9a39b5265e3f"
+    assert not any(rel.startswith("data/benchmark/") for rel in manifest["artifact_sha256"]), "Benchmark review artifacts must stay outside the corpus manifest"
+    assert not (CORPUS_DIR / "benchmark_evidence_labels.csv").exists(), "Benchmark labels belong under data/benchmark/reviews/"
     for rel, expected_hash in manifest["artifact_sha256"].items():
         actual_hash = sha256_canonical_text(REPO_ROOT / rel)
         assert actual_hash == expected_hash, f"SHA-256 mismatch for {rel}: {actual_hash} != {expected_hash}"

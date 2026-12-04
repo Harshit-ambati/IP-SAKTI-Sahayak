@@ -37,7 +37,10 @@ elif sys.platform == "win32":
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EN_PATH = REPO_ROOT / "data" / "translations" / "ui_strings_en.json"
-HI_PATH = REPO_ROOT / "data" / "translations" / "ui_strings_hi.json"
+TARGET_LOCALES = [
+    ("Hindi", "hi", REPO_ROOT / "data" / "translations" / "ui_strings_hi.json"),
+    ("Telugu", "te", REPO_ROOT / "data" / "translations" / "ui_strings_te.json"),
+]
 
 REQUIRED_IMMUTABLE_TOKENS = [
     # Question IDs (ID_IMMUTABLE)
@@ -130,28 +133,33 @@ def check_per_key_preservation(dict_en: dict, dict_hi: dict, path_prefix: str = 
 
 def main():
     print("=" * 70)
-    print("IP-SAKTI Sahayak: UI Localization Verification (Task D-02)")
+    print("IP-SAKTI Sahayak: Trilingual UI Localization Verification (Tasks D-02 & D-04)")
     print("=" * 70)
 
     # 1. Load files
     print("[1/4] Loading string dictionaries...")
     en_data = load_json(EN_PATH)
-    hi_data = load_json(HI_PATH)
     print(f"      English path: {EN_PATH.relative_to(REPO_ROOT)}")
-    print(f"      Hindi path:   {HI_PATH.relative_to(REPO_ROOT)}")
+    loaded_targets = []
+    for label, code, path in TARGET_LOCALES:
+        data = load_json(path)
+        print(f"      {label:7s} path: {path.relative_to(REPO_ROOT)}")
+        loaded_targets.append((label, code, data))
+
+    en_leaves = collect_leaves(en_data)
 
     # 2. Key Parity Check
-    print("\n[2/4] Checking recursive key parity...")
-    parity_errors = compare_keys(en_data, hi_data)
+    print("\n[2/4] Checking recursive key parity across EN, HI, and TE...")
+    parity_errors = []
+    for label, _, data in loaded_targets:
+        for err in compare_keys(en_data, data):
+            parity_errors.append(f"[{label}] {err}")
     if parity_errors:
         print(f"[FAIL] Found {len(parity_errors)} key parity discrepancies:")
         for err in parity_errors:
             print(f"  - {err}")
         sys.exit(1)
-
-    en_leaves = collect_leaves(en_data)
-    hi_leaves = collect_leaves(hi_data)
-    print(f"      [PASS] 100% key parity verified across {len(en_leaves)} string keys.")
+    print(f"      [PASS] 100% key parity verified across {len(en_leaves)} string keys (EN / HI / TE).")
 
     # 3. Non-empty string check
     print("\n[3/4] Validating string contents (null/empty check)...")
@@ -159,30 +167,35 @@ def main():
     for path_str, val in en_leaves:
         if isinstance(val, str) and not val.strip():
             empty_errors.append(f"Empty English string at: {path_str}")
-    for path_str, val in hi_leaves:
-        if isinstance(val, str) and not val.strip():
-            empty_errors.append(f"Empty Hindi string at: {path_str}")
+    for label, _, data in loaded_targets:
+        for path_str, val in collect_leaves(data):
+            if isinstance(val, str) and not val.strip():
+                empty_errors.append(f"Empty {label} string at: {path_str}")
 
     if empty_errors:
         print(f"[FAIL] Found {len(empty_errors)} empty strings:")
         for err in empty_errors:
             print(f"  - {err}")
         sys.exit(1)
-    print(f"      [PASS] All {len(en_leaves)} English and {len(hi_leaves)} Hindi values are populated and non-empty.")
+    print(f"      [PASS] All {len(en_leaves)} values across EN, HI, and TE are populated and non-empty.")
 
     # 4. Rigorous Per-String Immutable Token Preservation Check
-    print("\n[4/4] Validating PER-KEY statutory token preservation in matching strings...")
-    token_mismatches = check_per_key_preservation(en_data, hi_data)
-    if token_mismatches:
-        print(f"[FAIL] Found {len(token_mismatches)} per-key token preservation failures:")
-        for m in token_mismatches:
-            print(f"  Key: {m['key']}")
+    print("\n[4/4] Validating PER-KEY statutory token preservation across HI and TE...")
+    all_mismatches = []
+    for label, code, data in loaded_targets:
+        for m in check_per_key_preservation(en_data, data):
+            m["locale"] = f"{label} ({code})"
+            all_mismatches.append(m)
+
+    if all_mismatches:
+        print(f"[FAIL] Found {len(all_mismatches)} per-key token preservation failures:")
+        for m in all_mismatches:
+            print(f"  [{m['locale']}] Key: {m['key']}")
             print(f"    Missing Token: {m['token']}")
             print(f"    EN: {m['en_snippet']}")
-            print(f"    HI: {m['hi_snippet']}")
+            print(f"    LOC: {m['hi_snippet']}")
         sys.exit(1)
 
-    # Count how many individual per-string checks passed
     verified_occurrences = 0
     for path_str, val in en_leaves:
         if isinstance(val, str):
@@ -190,19 +203,20 @@ def main():
                 if t in val:
                     verified_occurrences += 1
 
-    print(f"      [PASS] 100% per-string preservation confirmed across {verified_occurrences} token instances.")
-    print(f"      Monitored statutory tokens verified in corresponding localized strings:")
+    print(
+        f"      [PASS] 100% per-string preservation confirmed across {verified_occurrences} token instances "
+        f"x {len(loaded_targets)} localized dictionaries ({verified_occurrences * len(loaded_targets)} total checks)."
+    )
+    print("      Monitored statutory tokens verified in both Hindi and Telugu dictionaries:")
     for t in REQUIRED_IMMUTABLE_TOKENS:
         print(f"        [PASS] {t}")
 
     print("\n[INFO] Scope Boundary Note:")
-    print("  - Automated check confirms 100% template key parity and per-key token retention.")
-    print("  - Referential integrity of database citation IDs (PASS-xxx / REAL-xxx) is validated")
-    print("    by corpus/benchmark suites (validate_t02.py, validate_sa01.py), not UI string templates.")
-    print("  - Translation nuance and semantic Hindi fidelity remain subject to human review.")
+    print("  - Automated check confirms 100% template key parity and per-key token retention across EN, HI, and TE.")
+    print("  - Telugu UI terminology remains pending independent peer review (Thulasi & Harshit).")
 
     print("\n" + "=" * 70)
-    print(f"SUCCESS: Verification PASSED (100% key parity, {len(en_leaves)} keys, {len(REQUIRED_IMMUTABLE_TOKENS)} monitored tokens).")
+    print(f"SUCCESS: Verification PASSED (100% key parity across EN/HI/TE, {len(en_leaves)} keys, {len(REQUIRED_IMMUTABLE_TOKENS)} monitored tokens).")
     print("=" * 70)
     return 0
 
