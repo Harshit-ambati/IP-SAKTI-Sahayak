@@ -470,3 +470,165 @@ def test_corpus_refresh_interoperates_with_legacy_h02_upgrade_and_version_check(
             "SELECT activated FROM passages WHERE passage_id = 'PASS-037'"
         ).fetchone()[0] == 0
         assert lookup(conn, "India", "Schedule E logo")["status"] == "answered"
+
+
+def test_corpus_refresh_deactivates_custom_children_under_changed_and_quarantined_parents(tmp_path: Path):
+    from fastapi.testclient import TestClient
+    from app.db.database import get_db, get_db_connection
+    from app.main import app
+
+    db_path = tmp_path / "custom_children.sqlite"
+    _stage_existing_h02_database(db_path)
+
+    with closing(sqlite3.connect(db_path)) as conn:
+        conn.execute("PRAGMA foreign_keys = ON;")
+        with conn:
+            # 1) Custom active child added under REAL-001 (whose title changes in incoming bundle)
+            conn.execute(
+                """
+                INSERT INTO passages (
+                    passage_id, source_id, jurisdiction, authority, document_title, locator,
+                    paraphrased_content, source_url, source_type, review_status, review_note,
+                    is_synthetic, activated
+                ) VALUES (
+                    'CUSTOM-CHILD', 'REAL-001', 'India', 'IP India',
+                    'Patents Act section 3', 'Section 3(p) Note',
+                    'Custom local child guidance referencing xyzcustomtoken phrasing.',
+                    'https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf',
+                    'statute', 'approved', 'Local expert annotation', 0, 1
+                )
+                """
+            )
+            # 2) Custom active child added under REAL-015 (which is quarantined in incoming bundle)
+            conn.execute("UPDATE sources SET activated = 1, verification_status = 'verified' WHERE source_id = 'REAL-015'")
+            conn.execute(
+                """
+                INSERT INTO passages (
+                    passage_id, source_id, jurisdiction, authority, document_title, locator,
+                    paraphrased_content, source_url, source_type, review_status, review_note,
+                    is_synthetic, activated
+                ) VALUES (
+                    'CUSTOM-Q-CHILD', 'REAL-015', 'India', 'Ministry of Ayush',
+                    'Drugs Rules Rule 170', 'Rule 170 Note',
+                    'Custom quarantined parent child referencing qcustomrule phrasing.',
+                    'https://ayush.gov.in/rule170.pdf',
+                    'statutory_rule', 'approved', 'Pre-quarantine custom child', 0, 1
+                )
+                """
+            )
+
+    def override_get_db():
+        conn = get_db_connection(db_path)
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            assert client.get("/api/v1/passages/CUSTOM-CHILD").status_code == 200
+            assert client.get("/api/v1/passages/CUSTOM-Q-CHILD").status_code == 200
+            assert client.get("/api/v1/passages/CUSTOM-PASS-1").status_code == 200
+
+            docs, passages = _load_current_repo_docs_and_passages()
+            for d in docs:
+                if d["source_id"] == "REAL-001":
+                    d["title"] = "The Patents Act 1970 (Amended Edition)"
+                    d["verification_status"] = "reviewed_t04_pending_activation"
+                elif d["source_id"] == "REAL-015":
+                    d["verification_status"] = "omitted_superseded_gsr360e"
+                else:
+                    d["verification_status"] = "reviewed_t04_pending_activation"
+
+            for p in passages:
+                if p["passage_id"] == "PASS-029":
+                    p["review_status"] = "omitted_superseded_gsr360e"
+                else:
+                    p["review_status"] = "reviewed_t04_pending_activation"
+
+            manifest_path = _build_manifest_bundle(
+                tmp_path / "bundle_custom_children",
+                corpus_version="t04-baseline-v1.2",
+                docs=docs,
+                passages=passages,
+                quarantine_rows=[
+                    {
+                        "record_id": "REAL-015",
+                        "record_type": "source",
+                        "source_id": "REAL-015",
+                        "answer_index_policy": "exclude_from_active_index_pending_verification",
+                    },
+                    {
+                        "record_id": "PASS-029",
+                        "record_type": "passage",
+                        "source_id": "REAL-015",
+                        "answer_index_policy": "exclude_from_active_index_pending_verification",
+                    },
+                ],
+                include_h02_digests=False,
+            )
+
+            with closing(sqlite3.connect(db_path)) as conn:
+                conn.execute("PRAGMA foreign_keys = ON;")
+                report = refresh_corpus_from_manifest(conn, manifest_path)
+                assert "REAL-001" in report.changed_sources
+                assert "REAL-015" in report.quarantined_sources
+                assert "CUSTOM-CHILD" in report.changed_passages
+                assert "CUSTOM-CHILD" in report.staged_passages
+                assert "CUSTOM-Q-CHILD" in report.quarantined_passages
+                assert "CUSTOM-Q-CHILD" in report.changed_passages
+                assert "PASS-002" in report.changed_passages
+
+                # Local content and audit log remain preserved, while activation & approval are revoked
+                c_row = conn.execute(
+                    "SELECT activated, review_status, locator, paraphrased_content FROM passages WHERE passage_id = 'CUSTOM-CHILD'"
+                ).fetchone()
+                assert c_row == (
+                    0,
+                    "stale",
+                    "Section 3(p) Note",
+                    "Custom local child guidance referencing xyzcustomtoken phrasing.",
+                )
+                q_row = conn.execute(
+                    "SELECT activated, review_status, paraphrased_content FROM passages WHERE passage_id = 'CUSTOM-Q-CHILD'"
+                ).fetchone()
+                assert q_row == (
+                    0,
+                    "stale",
+                    "Custom quarantined parent child referencing qcustomrule phrasing.",
+                )
+                assert conn.execute("SELECT count(*) FROM audit_events WHERE audit_id = 'audit-keep-1'").fetchone()[0] == 1
+
+                # Repeatable run produces zero new changes
+                repeat_report = refresh_corpus_from_manifest(conn, manifest_path)
+                assert repeat_report.changed_passages == ()
+                assert "CUSTOM-Q-CHILD" in repeat_report.quarantined_passages
+
+                # Retrieval adapters withhold both deactivated custom children
+                conn.row_factory = sqlite3.Row
+                assert lookup(conn, "India", "xyzcustomtoken")["status"] == "abstained"
+                assert lookup(conn, "India", "qcustomrule")["status"] == "abstained"
+                adapter = SQLiteFTS5QueryAdapter(conn)
+                for q in ("Does xyzcustomtoken apply in India?", "Does qcustomrule apply in India?"):
+                    ans = adapter.generate_answer(
+                        AnswerRequest(query=q, jurisdiction=JurisdictionEnum.INDIA, language=LanguageEnum.EN),
+                        require_approved_evidence=True,
+                    )
+                    assert ans.status == AnswerStatusEnum.ABSTAINED
+
+            # Public /passages endpoints withhold all children beneath changed/quarantined parents
+            assert client.get("/api/v1/passages/CUSTOM-CHILD").status_code == 404
+            assert client.get("/api/v1/passages/CUSTOM-Q-CHILD").status_code == 404
+            assert client.get("/api/v1/passages/PASS-002").status_code == 404
+            assert client.get("/api/v1/passages/CUSTOM-PASS-1").status_code == 200
+
+            all_public_ids = {item["passage_id"] for item in client.get("/api/v1/passages?limit=100").json()["items"]}
+            assert "CUSTOM-CHILD" not in all_public_ids
+            assert "CUSTOM-Q-CHILD" not in all_public_ids
+            assert "PASS-002" not in all_public_ids
+            assert "CUSTOM-PASS-1" in all_public_ids
+            assert client.get("/api/v1/passages?source_id=REAL-001").json()["items"] == []
+            assert client.get("/api/v1/passages?source_id=REAL-015").json()["items"] == []
+    finally:
+        app.dependency_overrides.clear()

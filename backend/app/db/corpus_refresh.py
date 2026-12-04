@@ -716,11 +716,11 @@ def refresh_corpus_from_manifest(
                     (pid, sid, jurisdiction, authority, doc_title, locator, content, url, src_type, status, note),
                 )
 
-        # Explicitly withdraw removed corpus passages (or children of withdrawn sources)
+        # Handle existing real passages absent from the incoming bundle:
+        # 1) Withdraw removed corpus passages or children of withdrawn sources
+        # 2) Deactivate locally added children beneath quarantined or materially changed parents
         for pid, existing in sorted(existing_passages.items()):
             if pid in incoming_passage_ids:
-                continue
-            if existing.get("review_status") == "withdrawn" and int(existing.get("activated") or 0) == 0:
                 continue
             sid = existing.get("source_id", "")
             is_managed = (
@@ -729,17 +729,51 @@ def refresh_corpus_from_manifest(
                 or pid in explicit_withdrawn_passages
                 or sid in withdrawn_sources
             )
-            if not is_managed:
+            if is_managed:
+                if existing.get("review_status") == "withdrawn" and int(existing.get("activated") or 0) == 0:
+                    continue
+                withdrawn_passages.append(pid)
+                conn.execute(
+                    """
+                    UPDATE passages
+                    SET activated = 0, review_status = 'withdrawn'
+                    WHERE passage_id = ? AND is_synthetic = 0
+                    """,
+                    (pid,),
+                )
                 continue
-            withdrawn_passages.append(pid)
-            conn.execute(
-                """
-                UPDATE passages
-                SET activated = 0, review_status = 'withdrawn'
-                WHERE passage_id = ? AND is_synthetic = 0
-                """,
-                (pid,),
-            )
+
+            if sid in quarantined_parent_sources:
+                quarantined_passages.append(pid)
+                was_active = int(existing.get("activated") or 0) == 1
+                prev_status = (existing.get("review_status") or "").strip()
+                if was_active or prev_status == "approved":
+                    changed_passages.append(pid)
+                    conn.execute(
+                        """
+                        UPDATE passages
+                        SET activated = 0, review_status = 'stale'
+                        WHERE passage_id = ? AND is_synthetic = 0
+                        """,
+                        (pid,),
+                    )
+                continue
+
+            if sid in demoted_parent_sources:
+                was_active = int(existing.get("activated") or 0) == 1
+                prev_status = (existing.get("review_status") or "").strip()
+                if was_active or prev_status == "approved":
+                    changed_passages.append(pid)
+                    staged_passages.append(pid)
+                    conn.execute(
+                        """
+                        UPDATE passages
+                        SET activated = 0, review_status = 'stale'
+                        WHERE passage_id = ? AND is_synthetic = 0
+                        """,
+                        (pid,),
+                    )
+                continue
 
         # Ensure FTS5 virtual table and triggers remain strictly consistent before commit
         has_fts = conn.execute(

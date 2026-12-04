@@ -22,6 +22,7 @@ router = APIRouter(prefix="/api/v1", tags=["Sources & Evidence"])
 
 # Activation gate: only rows with activated=1 are served from public endpoints.
 _ACTIVATION_FILTER = "activated = 1"
+_PASSAGE_AND_PARENT_ACTIVE = "p.activated = 1 AND s.activated = 1"
 
 
 def _row_to_source(r: sqlite3.Row) -> SourceRecord:
@@ -157,10 +158,11 @@ def get_passage_by_id(
     cur = conn.cursor()
     cur.execute(
         f"""
-        SELECT passage_id, source_id, jurisdiction, authority, document_title, locator,
-               paraphrased_content, source_url, source_type, review_status, review_note, is_synthetic
-        FROM passages
-        WHERE passage_id = ? AND {_ACTIVATION_FILTER}
+        SELECT p.passage_id, p.source_id, p.jurisdiction, p.authority, p.document_title, p.locator,
+               p.paraphrased_content, p.source_url, p.source_type, p.review_status, p.review_note, p.is_synthetic
+        FROM passages p
+        JOIN sources s ON s.source_id = p.source_id
+        WHERE p.passage_id = ? AND {_PASSAGE_AND_PARENT_ACTIVE}
         """,
         (passage_id,)
     )
@@ -179,7 +181,7 @@ def get_passage_by_id(
     summary="List Activated Evidence Passages",
     description=(
         "Returns a paginated list of activated evidence passages. "
-        "Preliminary corpus rows (activated=0) are excluded until Harshit's corpus activation gate is passed."
+        "Preliminary corpus rows (activated=0) or passages whose parent source is inactive are excluded."
     ),
 )
 def list_passages(
@@ -191,31 +193,45 @@ def list_passages(
     cur = conn.cursor()
     if source_id:
         cur.execute(
-            f"SELECT count(*) FROM passages WHERE source_id = ? AND {_ACTIVATION_FILTER}",
+            f"""
+            SELECT count(*)
+            FROM passages p
+            JOIN sources s ON s.source_id = p.source_id
+            WHERE p.source_id = ? AND {_PASSAGE_AND_PARENT_ACTIVE}
+            """,
             (source_id,)
         )
         total = cur.fetchone()[0]
         cur.execute(
             f"""
-            SELECT passage_id, source_id, jurisdiction, authority, document_title, locator,
-                   paraphrased_content, source_url, source_type, review_status, review_note, is_synthetic
-            FROM passages
-            WHERE source_id = ? AND {_ACTIVATION_FILTER}
-            ORDER BY passage_id ASC
+            SELECT p.passage_id, p.source_id, p.jurisdiction, p.authority, p.document_title, p.locator,
+                   p.paraphrased_content, p.source_url, p.source_type, p.review_status, p.review_note, p.is_synthetic
+            FROM passages p
+            JOIN sources s ON s.source_id = p.source_id
+            WHERE p.source_id = ? AND {_PASSAGE_AND_PARENT_ACTIVE}
+            ORDER BY p.passage_id ASC
             LIMIT ? OFFSET ?
             """,
             (source_id, limit, offset)
         )
     else:
-        cur.execute(f"SELECT count(*) FROM passages WHERE {_ACTIVATION_FILTER}")
+        cur.execute(
+            f"""
+            SELECT count(*)
+            FROM passages p
+            JOIN sources s ON s.source_id = p.source_id
+            WHERE {_PASSAGE_AND_PARENT_ACTIVE}
+            """
+        )
         total = cur.fetchone()[0]
         cur.execute(
             f"""
-            SELECT passage_id, source_id, jurisdiction, authority, document_title, locator,
-                   paraphrased_content, source_url, source_type, review_status, review_note, is_synthetic
-            FROM passages
-            WHERE {_ACTIVATION_FILTER}
-            ORDER BY passage_id ASC
+            SELECT p.passage_id, p.source_id, p.jurisdiction, p.authority, p.document_title, p.locator,
+                   p.paraphrased_content, p.source_url, p.source_type, p.review_status, p.review_note, p.is_synthetic
+            FROM passages p
+            JOIN sources s ON s.source_id = p.source_id
+            WHERE {_PASSAGE_AND_PARENT_ACTIVE}
+            ORDER BY p.passage_id ASC
             LIMIT ? OFFSET ?
             """,
             (limit, offset)
