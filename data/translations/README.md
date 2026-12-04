@@ -7,7 +7,7 @@
   - UI Strings Parity (EN/HI/TE): [scripts/verify_strings.py](../../scripts/verify_strings.py)
   - Trilingual Citation Parity & Schema Compliance: [scripts/verify_citation_parity.py](../../scripts/verify_citation_parity.py)
   - Frontend Trilingual & Accessibility Check: [scripts/verify_frontend_a11y.mjs](../../scripts/verify_frontend_a11y.mjs)
-  - D-05 Freeze, Labels & Fidelity Verification: [scripts/verify_d05_freeze.py](../../scripts/verify_d05_freeze.py) & [scripts/test_d05_fixes.mjs](../../scripts/test_d05_fixes.mjs)
+  - D-05 Freeze, Labels & Fidelity Verification: [scripts/verify_d05_freeze.py](../../scripts/verify_d05_freeze.py), [scripts/test_d05_guards.py](../../scripts/test_d05_guards.py) & [scripts/test_d05_fixes.mjs](../../scripts/test_d05_fixes.mjs)
   - Controlled Glossary (v0 & v1): [scripts/verify_glossary.py](../../scripts/verify_glossary.py)
 
 ---

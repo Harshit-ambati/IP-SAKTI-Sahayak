@@ -7,6 +7,7 @@ Issue #36 Label Fixes, Citation-Display & Terminology Cleanup, and Honest Fideli
 import csv
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,9 +18,54 @@ SCORES_PATH = TRANS_DIR / "multilingual_fidelity_scores.json"
 WALKTHROUGH_CSV = TRANS_DIR / "walkthrough_ledger_template.csv"
 FIXTURES_PATH = TRANS_DIR / "paired_answer_fixtures.json"
 
+EXPECTED_FROZEN_PATHS = frozenset({
+    "data/glossary/controlled_glossary_v1.csv",
+    "data/translations/ui_strings_en.json",
+    "data/translations/ui_strings_hi.json",
+    "data/translations/ui_strings_te.json",
+    "data/translations/paired_answer_fixtures.json",
+    "frontend/js/strings.js",
+})
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
 
 def sha256_lf(path: Path) -> str:
+    """Compute canonical UTF-8 LF SHA-256 hex digest for a versioned file."""
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def verify_frozen_manifest(repo_root: Path = REPO_ROOT, manifest: dict | None = None) -> dict:
+    """Validate that frozen_language_manifest.json covers the exact 6 required assets and digests."""
+    if manifest is None:
+        manifest_path = repo_root / "data" / "translations" / "frozen_language_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    assert manifest.get("manifest_version") == "d05-rc-language-freeze-v1"
+    assert manifest.get("freeze_status") == "frozen_for_release_candidate_d05"
+    assert manifest.get("artifact_byte_normalization") == "utf-8-lf"
+    assert manifest.get("prior_merged_phase", {}).get("merge_commit") == "54c6457b9b6939687e9959f4e6819f560ef3f878"
+
+    digests = manifest.get("artifact_sha256")
+    assert isinstance(digests, dict), "Manifest artifact_sha256 must be a mapping"
+
+    actual_paths = set(digests.keys())
+    missing = sorted(EXPECTED_FROZEN_PATHS - actual_paths)
+    assert not missing, f"Missing required frozen asset digest(s) in manifest: {missing}"
+
+    extra = sorted(actual_paths - EXPECTED_FROZEN_PATHS)
+    assert not extra, f"Unexpected extra frozen asset path(s) in manifest: {extra}"
+
+    for rel_path in sorted(EXPECTED_FROZEN_PATHS):
+        expected = digests[rel_path]
+        assert isinstance(expected, str) and SHA256_RE.fullmatch(expected), (
+            f"Invalid SHA-256 format for {rel_path}: {expected!r}"
+        )
+        target = repo_root / rel_path
+        assert target.is_file(), f"Missing frozen asset file on disk: {rel_path}"
+        actual = sha256_lf(target)
+        assert actual == expected, f"Manifest SHA-256 mismatch for {rel_path}: {actual} != {expected}"
+
+    return manifest
 
 
 def check_no_trailing_whitespace(path: Path) -> None:
@@ -33,15 +79,9 @@ def main() -> int:
     print("IP-SAKTI Sahayak: Task D-05 Freeze, Usability Fixes & Fidelity Verification")
     print("=" * 72)
 
-    # 1. Verify frozen language manifest hashes
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    assert manifest["manifest_version"] == "d05-rc-language-freeze-v1"
-    assert manifest["freeze_status"] == "frozen_for_release_candidate_d05"
-    assert manifest["prior_merged_phase"]["merge_commit"] == "54c6457b9b6939687e9959f4e6819f560ef3f878"
-    for rel_path, expected in manifest["artifact_sha256"].items():
-        actual = sha256_lf(REPO_ROOT / rel_path)
-        assert actual == expected, f"Manifest SHA-256 mismatch for {rel_path}: {actual} != {expected}"
-    print(f"[PASS] Verified {len(manifest['artifact_sha256'])} canonical UTF-8 LF hashes in frozen_language_manifest.json")
+    # 1. Verify frozen language manifest hashes across exact required six assets
+    manifest = verify_frozen_manifest(REPO_ROOT)
+    print(f"[PASS] Verified exact {len(EXPECTED_FROZEN_PATHS)} canonical UTF-8 LF hashes in frozen_language_manifest.json")
 
     # 2. Issue #36 & wording cleanup in ui_strings_{en,hi,te}.json, i18n.js, referral.html
     for locale in ("en", "hi", "te"):
@@ -110,6 +150,7 @@ def main() -> int:
         "docs/work-plan/modules/03-deepshika.md",
         "docs/work-plan/modules/deepshika-d05-specification.md",
         "scripts/verify_d05_freeze.py",
+        "scripts/test_d05_guards.py",
         "scripts/test_d05_fixes.mjs",
     ):
         p = REPO_ROOT / rel
