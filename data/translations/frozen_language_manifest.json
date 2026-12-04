@@ -1,0 +1,30 @@
+{
+  "manifest_version": "d05-rc-language-freeze-v1",
+  "task_id": "D-05",
+  "owner": "Deepshika (@deepshikapalepu20)",
+  "freeze_status": "frozen_for_release_candidate_d05",
+  "artifact_byte_normalization": "utf-8-lf",
+  "prior_merged_phase": {
+    "task_id": "D-04",
+    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/27",
+    "merge_commit": "54c6457b9b6939687e9959f4e6819f560ef3f878",
+    "merged_at": "2026-12-03T15:40:39Z"
+  },
+  "counts": {
+    "glossary_v1_terms": 90,
+    "ui_string_keys": 183,
+    "strings_js_top_level_keys": 128,
+    "paired_scenarios": 7,
+    "paired_claims_per_non_en_locale": 20,
+    "sa03_multilingual_variants_pending": 60
+  },
+  "change_control_note": "Release-candidate freeze for EN/HI/TE UI strings, glossary v1, and D-04 paired fixtures. Once T-04 PR #33 (updated PASS-019/022/023 locators) and Sa-03 30-case multilingual prompts land, bump manifest version and rerun verify_d05_freeze.py + verify_citation_parity.py.",
+  "artifact_sha256": {
+    "data/glossary/controlled_glossary_v1.csv": "6c479a2c78b12eaa7fc04b55d422292e524d98f6a50781377918b61b6c730a5d",
+    "data/translations/ui_strings_en.json": "4d1ded1a0d7e5fdaf0043d181092f69daecc9ad778c15d57ecf7c2ea09419e18",
+    "data/translations/ui_strings_hi.json": "447fa65072ad1c83b5426095b82dd9d600671647d941c401ed7bbfb610405913",
+    "data/translations/ui_strings_te.json": "7abe88df9370708d05e100866e413d2c934458d82b54fabc92217348a32db0ed",
+    "data/translations/paired_answer_fixtures.json": "b339da73c353ab6a5637b0c52af5539a9fa0435688aa639c4f443c208d09c947",
+    "frontend/js/strings.js": "39bc1a915ccb37857fb5bc54d8a0c8ac3cc0200a6c2f4d64cba16005b7afcd99"
+  }
+}

@@ -37,7 +37,7 @@ const FALLBACK_DICTIONARIES = {
       title: "Professional Referral Dossier",
       subtitle:
         "Structured dossier prepared for consultation with an AYUSH regulatory consultant, registered patent agent, or legal counsel.",
-      download_btn: "Download Referral Packet (JSON/PDF)",
+      download_btn: "Download Referral Packet (JSON)",
       unresolved_issues_title: "Unresolved Factual & Regulatory Points",
       suggested_practitioners_title: "Official Facilitation & Regulatory Contact Points",
       practitioners_list: {
@@ -73,7 +73,7 @@ const FALLBACK_DICTIONARIES = {
       title: "मानव विशेषज्ञ परामर्श पैकेट (Referral Dossier)",
       subtitle:
         "आयुष (AYUSH) विनियामक सलाहकार, पंजीकृत पेटेंट एजेंट, या कानूनी वकील के साथ परामर्श के लिए तैयार किया गया संरचित डोजियर।",
-      download_btn: "परामर्श पैकेट डाउनलोड करें (JSON/PDF)",
+      download_btn: "परामर्श पैकेट डाउनलोड करें (JSON)",
       unresolved_issues_title: "अनसुलझे तथ्यात्मक एवं विनियामक मुद्दे (Unresolved Issues)",
       suggested_practitioners_title: "आधिकारिक सुविधा केंद्र और विनियामक संपर्क बिंदु",
       practitioners_list: {
@@ -109,7 +109,7 @@ const FALLBACK_DICTIONARIES = {
       title: "నిపుణుల సంప్రదింపు నివేదిక (Referral Dossier)",
       subtitle:
         "AYUSH నియంత్రణ సలహాదారు, నమోదిత పేటెంట్ ఏజెంట్ లేదా న్యాయవాదితో సంప్రదించడానికి సిద్ధం చేసిన నిర్మాణాత్మక నివేదిక.",
-      download_btn: "సంప్రదింపు నివేదిక డౌన్‌లోడ్ చేయండి (JSON/PDF)",
+      download_btn: "సంప్రదింపు నివేదిక డౌన్‌లోడ్ చేయండి (JSON)",
       unresolved_issues_title: "పరిష్కారం కాని వాస్తవ & నియంత్రణ అంశాలు",
       suggested_practitioners_title: "అధికారిక సహాయక కేంద్రాలు మరియు నియంత్రణ సంప్రదింపు వివరాలు",
       practitioners_list: {
