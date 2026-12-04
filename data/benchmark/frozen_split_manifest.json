@@ -6,7 +6,7 @@
     "total_cases": 120,
     "reviewed_cases": 0,
     "provisional_unreviewed_cases": 120,
-    "holdout_isolation_policy": "Holdout prompts and expected answers must remain strictly excluded from model prompts, tuning data, and retrieval indexes."
+    "holdout_isolation_policy": "Holdout prompts, holdout expected answers, and reviewer gold-label files must remain strictly excluded from runtime corpus (data/corpus/), rules (data/rules/), backend/app/, backend/fixtures/, frontend/mocks/, and tuning inputs. Approved reviewer audit tables belong strictly under data/benchmark/reviews/."
   },
   "split_counts": {
     "development": 60,
@@ -21,7 +21,8 @@
   },
   "artifact_sha256_lf": {
     "data/benchmark/canonical_scenarios.csv": "0f9f90cb7a9017a0b628147ad5107b9e4ffb555791a6cc22e958fe2463f7daf7",
-    "data/benchmark/results_template.csv": "05ff94c2504270b1dafb3d23b30a95c682bd892dc4d253ec8759b1e2cfc6e75c"
+    "data/benchmark/results_template.csv": "05ff94c2504270b1dafb3d23b30a95c682bd892dc4d253ec8759b1e2cfc6e75c",
+    "data/benchmark/safety_test_matrix.csv": "9a4e545ebcdcebb980a3439f6ccb6f7cd63725d5ce73cd35c67ad23f10dadbac"
   },
   "frozen_cases": {
     "SYN-CASE-001": {

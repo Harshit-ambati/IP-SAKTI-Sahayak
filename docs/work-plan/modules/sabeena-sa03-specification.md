@@ -59,10 +59,12 @@ All 69 rows carry `execution_status = pending_corpus_activation_and_domain_revie
 
 ---
 
-## 4. Holdout Isolation & Blocker Disclosure
+## 4. Holdout Isolation, Audit Boundary & Blocker Disclosure
 
-- **Holdout Prompt/Index Separation:** Holdout cases (`60`) are strictly isolated from model prompts, rule configs, backend fixtures, and retrieval indexes (`validate_sa03.py` `[6/8]` passes with 0 leaks).
+- **Holdout Prompt/Index Separation:** Holdout cases (`60`), holdout expected labels, and `data/benchmark/` assets are strictly isolated from `backend/app/`, `backend/fixtures/`, `data/corpus/`, `data/rules/`, `frontend/mocks/`, `data/corpus/corpus_manifest.json`, and tuning scripts (`scripts/validate_sa03.py` `[6/8]` + `scripts/test_sa03_guards.py`).
+- **Agreed Reviewer Metadata Boundary:** Reviewer gold-label files (such as `T-04`'s Sa-01 evidence labels) belong strictly under `data/benchmark/reviews/`—never inside `data/corpus/`—and must preserve frozen split assignments.
 - **Explicit Blockers & Dependencies:**
   - All 120 scenarios remain `provisional_unreviewed` (`reviewed: 0`, `unreviewed: 120`) awaiting Thulasi's authoritative domain review and Deepshika's prompt review.
   - On `main`, only `PASS-002`, `PASS-003`, and `PASS-004` are activated in the H-02 SQLite script (`activate_h02.py`); full 120-case RAG evaluation awaits corpus activation and `T-04` (`PR #33`) integration.
+  - **`T-04` (`PR #33`) Merge-Order Conflict (`data/corpus/benchmark_evidence_labels.csv`):** PR #33 currently places Sa-01 gold labels (including holdout IDs starting at `SYN-CASE-002`) inside `data/corpus/` and `data/corpus/corpus_manifest.json`, which intentionally fails `validate_sa03.py` `[6/8]`. Before `T-04` and `Sa-03` coexist on `main`, coordinate with Thulasi to relocate `benchmark_evidence_labels.csv` to `data/benchmark/reviews/` and exclude it from runtime corpus manifests/loaders, in addition to syncing refined passage locators.
   - Bilingual 30-case / 60-variant prompt rendering (`en`/`hi`/`te`) stays coordinated with Deepshika (`D-04`/`D-05`) and `Sa-05`.

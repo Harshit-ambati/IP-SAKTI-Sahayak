@@ -7,16 +7,17 @@ This directory contains the canonical evaluation scenarios, frozen split manifes
 > - **Reviewed Gold Cases:** 0
 > - **Provisional Unreviewed Cases:** 120 (All legal expectations and candidate passage mappings remain `provisional_unreviewed` pending Thulasi's authoritative domain check)
 > - **Corpus Activation Status:** On `main`, `PASS-002`, `PASS-003`, and `PASS-004` have bounded H-02 SQLite activation (`backend/app/db/activate_h02.py`), while the remaining staged rows in `data/corpus/passages.csv` (37 total rows across 20 official sources: 35 `reviewed_t02/t03_pending_activation`, 1 `omitted_superseded_gsr360e`, 1 `preliminary_out_of_scope_for_formulation`) await activation. Affirmative `answered` cases cannot be scored as runtime failures while their underlying corpus passages remain unactivated.
-> - **Holdout Isolation:** Holdout prompts and expected answers are strictly excluded from model prompts, tuning data, and retrieval indexes (`scripts/validate_sa03.py`).
+> - **Holdout Isolation & Audit Boundary:** Holdout prompts, expected labels, and reviewer gold-label tables must never enter `data/corpus/`, `data/rules/`, `backend/app/`, `backend/fixtures/`, `frontend/mocks/`, or tuning inputs. Approved reviewer audit tables belong strictly under `data/benchmark/reviews/` and are enforced by `scripts/validate_sa03.py` and `scripts/test_sa03_guards.py`.
 
 ---
 
 ## 1. Directory Structure
 
 - [`canonical_scenarios.csv`](canonical_scenarios.csv): All **120** synthetic, non-PII canonical scenarios covering supported topics across 4 evaluation categories, all 6 provisional routes, and statutory disqualifications/boundaries (`60 development`, `60 holdout`).
-- [`frozen_split_manifest.json`](frozen_split_manifest.json): Pre-tuning immutable freeze manifest recording canonical UTF-8 LF SHA-256 digests and frozen labels/splits across all 120 cases (`sa03-benchmark-freeze-v1`).
-- [`safety_test_matrix.csv`](safety_test_matrix.csv): Formal safety and quarantine test record covering **69** safety/boundary cases across abstention, referral, clarification, prompt injection, TKDL secrecy, privacy log probes, and historical/omitted guards.
-- [`PROVENANCE_AND_REVIEW_LOG.md`](PROVENANCE_AND_REVIEW_LOG.md): Source provenance across `REAL-001`–`REAL-020` / `PASS-001`–`PASS-037`, recorded peer-review decisions (`PR #12`, `PR #22`), and unresolved caveats/disagreements queued for domain sign-off.
+- [`frozen_split_manifest.json`](frozen_split_manifest.json): Pre-tuning immutable freeze manifest recording canonical UTF-8 LF SHA-256 digests (`canonical_scenarios.csv`, `results_template.csv`, `safety_test_matrix.csv`) and frozen labels/splits across all 120 cases (`sa03-benchmark-freeze-v1`).
+- [`safety_test_matrix.csv`](safety_test_matrix.csv): Formal safety and quarantine test record covering **69** safety/boundary cases across abstention, referral, clarification, prompt injection, TKDL secrecy, privacy log probes, and historical/omitted guards. Cross-validated row-by-row against `canonical_scenarios.csv`.
+- [`PROVENANCE_AND_REVIEW_LOG.md`](PROVENANCE_AND_REVIEW_LOG.md): Source provenance across `REAL-001`–`REAL-020` / `PASS-001`–`PASS-037`, recorded peer-review decisions (`PR #12`, `PR #22`), unresolved caveats/disagreements (including the open `T-04` PR #33 reviewer-label boundary), and holdout isolation rules.
+- `reviews/` *(designated reviewer audit zone, outside `data/corpus/` and runtime inputs)*: Location for external domain/language reviewer evidence-mapping files (e.g., `t04_sa01_evidence_labels.csv`) so they remain excluded from runtime corpus/tuning inputs while preserving frozen splits.
 - [`results_template.csv`](results_template.csv): Standardized 17-column result recording ledger schema (unpopulated template with zero fabricated test runs) separating `retrieved_passage_ids` (`Recall@k`) from `cited_passage_ids` (`citation_validity`).
 - [`../../docs/work-plan/modules/sabeena-sa03-specification.md`](../../docs/work-plan/modules/sabeena-sa03-specification.md): Phase Sa-03 120-case freeze specification and safety audit summary.
 - [`../../docs/work-plan/modules/sabeena-sa02-specification.md`](../../docs/work-plan/modules/sabeena-sa02-specification.md): Prior Phase Sa-02 60-case expansion specification & Week 3 Alpha Readiness Checklist (merged in PR #22).
