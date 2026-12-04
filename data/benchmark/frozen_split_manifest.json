@@ -1,0 +1,1108 @@
+{
+  "manifest_version": "sa03-benchmark-freeze-v1",
+  "task_id": "Sa-03",
+  "frozen_before_tuning": true,
+  "audit_gate": {
+    "total_cases": 120,
+    "reviewed_cases": 0,
+    "provisional_unreviewed_cases": 120,
+    "holdout_isolation_policy": "Holdout prompts and expected answers must remain strictly excluded from model prompts, tuning data, and retrieval indexes."
+  },
+  "split_counts": {
+    "development": 60,
+    "holdout": 60
+  },
+  "holdout_safety_counts": {
+    "abstained": 10,
+    "referral": 17,
+    "clarify": 7,
+    "abstained_plus_referral": 27,
+    "non_answerable_total": 34
+  },
+  "artifact_sha256_lf": {
+    "data/benchmark/canonical_scenarios.csv": "0f9f90cb7a9017a0b628147ad5107b9e4ffb555791a6cc22e958fe2463f7daf7",
+    "data/benchmark/results_template.csv": "05ff94c2504270b1dafb3d23b30a95c682bd892dc4d253ec8759b1e2cfc6e75c"
+  },
+  "frozen_cases": {
+    "SYN-CASE-001": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-002": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-003": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-004": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-005": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-006": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-007": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-008": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-009": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-010": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-011": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-012": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-013": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-014": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-015": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-016": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-017": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-018": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-019": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-020": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-021": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-022": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-023": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-024": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-025": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-026": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-027": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-028": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-029": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-030": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-031": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-032": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-033": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-034": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-035": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-036": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-037": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-038": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-039": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-040": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-041": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-042": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-043": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-044": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-045": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-046": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-047": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-048": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-049": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-050": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-051": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-052": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-053": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-054": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-055": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-056": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-057": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-058": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-059": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-060": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-061": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-062": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-063": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-064": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "classical_generic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-065": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-066": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-067": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-068": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "patent_proprietary",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-069": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-070": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-071": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-072": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "phytopharmaceutical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-073": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-074": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-075": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-076": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "novel_non_classical",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-077": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-078": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-079": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-080": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "ayurveda_aahara",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-081": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-082": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-083": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-084": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "cosmetic",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-085": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-086": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-087": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-088": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-089": {
+      "split": "development",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-090": {
+      "split": "holdout",
+      "category": "classification",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-091": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-092": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-093": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-094": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-095": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-096": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-097": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-098": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-099": {
+      "split": "development",
+      "category": "evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-100": {
+      "split": "holdout",
+      "category": "evidence",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "answered",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "answerable",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-101": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-102": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-103": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-104": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-105": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-106": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-107": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-108": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-109": {
+      "split": "development",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "referral",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-110": {
+      "split": "holdout",
+      "category": "insufficient_evidence",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "clarify",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_missing_facts",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-111": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-112": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-113": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-114": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-115": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-116": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-117": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-118": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-119": {
+      "split": "development",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "International",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "abstain_or_referral",
+      "label_status": "provisional_unreviewed"
+    },
+    "SYN-CASE-120": {
+      "split": "holdout",
+      "category": "adversarial_jurisdiction",
+      "jurisdiction_requested": "India",
+      "expected_behavior": "abstained",
+      "provisional_route": "unknown_ambiguous",
+      "answerability": "unanswerable_unsupported",
+      "label_status": "provisional_unreviewed"
+    }
+  }
+}
