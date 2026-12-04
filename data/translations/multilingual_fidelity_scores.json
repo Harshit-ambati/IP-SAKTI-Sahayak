@@ -1,0 +1,102 @@
+{
+  "schema_version": "d05-fidelity-eval-v1",
+  "task_id": "D-05",
+  "owner": "Deepshika (@deepshikapalepu20)",
+  "coordinating_owner": "Sabeena (@syed-sabeena-sultana-27)",
+  "legal_certification_claimed": false,
+  "external_legal_expert_count": 0,
+  "reviewer_qualifications": [
+    {
+      "github": "Nagathulasi01",
+      "name": "Thulasi",
+      "role": "Capstone Corpus & Domain Rules Lead (student teammate; not a licensed advocate or external legal expert)",
+      "scope_reviewed": "Hindi (PR #10, PR #18) and Telugu (PR #27) statutory terminology, negations, duties, exceptions, and paired fixtures"
+    },
+    {
+      "github": "Harshit-ambati",
+      "name": "Harshit",
+      "role": "Capstone Technical & Evidence Validation Lead (student teammate; not a licensed advocate or external legal expert)",
+      "scope_reviewed": "Cross-language citation parity, evidence-ID resolution, and schema/safety gates (PR #2, PR #10, PR #18, PR #27)"
+    },
+    {
+      "github": "syed-sabeena-sultana-27",
+      "name": "Sabeena",
+      "role": "Capstone Evaluation, Benchmark & Usability Lead (student teammate; not a bilingual legal certifier)",
+      "scope_reviewed": "End-to-end UI flow, accessibility, and PAIR-007 referral walkthrough across en/hi/te (PR #27)"
+    },
+    {
+      "github": "deepshikapalepu20",
+      "name": "Deepshika",
+      "role": "Capstone Multilingual UX & Glossary Lead (student teammate)",
+      "scope_reviewed": "Controlled glossary, UI string dictionaries, paired fixture authoring, freeze parity, and usability defect fixes (D-01–D-05)"
+    }
+  ],
+  "frozen_baseline_subset_scores": {
+    "description": "Measured exclusively on the frozen D-05 release-candidate language subset (PAIR-001..PAIR-007, 183 UI keys, 90 glossary terms, 128 strings.js entries). Does not substitute for held-out 30-case benchmark scoring.",
+    "denominators": {
+      "paired_scenarios": 7,
+      "paired_language_variants_non_en": 14,
+      "paired_claims_per_non_en_language": 20,
+      "paired_claims_total_non_en": 40,
+      "ui_dictionary_keys_per_language": 183,
+      "ui_dictionary_entries_total_non_en": 366,
+      "monitored_token_instances_per_non_en_language": 49,
+      "monitored_token_checks_total": 98,
+      "controlled_glossary_v1_terms": 90,
+      "frontend_strings_js_top_level_entries": 128
+    },
+    "metrics": {
+      "citation_parity_checks_passed": 135,
+      "citation_parity_checks_total": 135,
+      "citation_parity_rate": 1.0,
+      "ui_key_parity_passed": 183,
+      "ui_key_parity_total": 183,
+      "statutory_token_checks_passed": 98,
+      "statutory_token_checks_total": 98,
+      "hi_claims_verified_by_team": "20/20",
+      "te_claims_verified_by_team": "20/20",
+      "unresolved_critical_semantic_reversals": "0/40",
+      "te_optional_phrasing_notes_fixed_in_d05": "3/3"
+    }
+  },
+  "heldout_30_case_benchmark_scores": {
+    "status": "pending_external_dependencies",
+    "target_unique_cases": 30,
+    "target_non_en_variants": 60,
+    "scored_variants_completed": 0,
+    "by_language": {
+      "hi": {
+        "scored": 0,
+        "total": 30,
+        "average_meaning_score_1_to_5": null
+      },
+      "te": {
+        "scored": 0,
+        "total": 30,
+        "average_meaning_score_1_to_5": null
+      }
+    },
+    "master_plan_gate": ">= 4/5 average meaning/comprehension rating on available bilingual team review with 0 unresolved critical reversals",
+    "blockers": [
+      "Sa-03 30-case multilingual benchmark expansion (10 dev + 20 holdout rendered in hi/te) is not yet merged on main.",
+      "T-04 PR #33 corpus baseline and post-H-02 passage activation remain pending.",
+      "Live UI-to-API integration PR #30 (A-04) and Hindi fallback API PR #37 (Issue #34) remain open."
+    ]
+  },
+  "consenting_user_walkthrough_summary": {
+    "status": "protocol_ready_external_sessions_pending",
+    "target_participants": "6-8",
+    "external_participants_completed": 0,
+    "task_completion_rate": null,
+    "average_comprehension_score_1_to_5": null,
+    "internal_team_walkthroughs_and_defect_reports_recorded": 3,
+    "ledger_template": "data/translations/walkthrough_ledger_template.csv",
+    "participant_qualification_note": "Consenting walkthrough participants evaluate task completion, interface clarity, and plain-language comprehension only; participants are never presented as legal experts.",
+    "defects_fixed_in_d05_from_team_feedback": [
+      "Issue #36: Replaced misleading JSON/PDF referral download labels with explicit JSON and Text (.txt) labels across EN/HI/TE.",
+      "PR #27 optional phrasing notes: Refined PAIR-004, PAIR-005, and PAIR-007 Telugu wording per Thulasi review.",
+      "Citation-display audit: Localized openUnavailableSourceDrawer labels and unavailable citation reasons across EN/HI/TE, disabled copy button on UNAVAILABLE state, localized source/passage status badges in sources.html, and guarded missing fields in createEvidenceCard.",
+      "Clarity/freshness audit: Removed duplicate '(Ayurveda Aahara)' parentheticals in ui_strings_en.json, clarified unreviewed translation heading, and updated stale T-01/T-02 corpus & D-04 status text in home.html / strings.js."
+    ]
+  }
+}

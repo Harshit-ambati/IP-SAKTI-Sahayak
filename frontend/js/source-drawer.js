@@ -172,8 +172,9 @@ function ensureDrawerDom() {
     const locator = overlay.querySelector("#drawer-locator").textContent;
     const text = `${srcId} | ${passId} | ${locator}`;
     const statusEl = overlay.querySelector("#drawer-copy-status");
-    const isHi = document.documentElement.lang === "hi";
-    const isTe = document.documentElement.lang === "te";
+    const activeLang = overlay.dataset.drawerLang || document.documentElement.lang || "en";
+    const isHi = activeLang === "hi";
+    const isTe = activeLang === "te";
     try {
       await navigator.clipboard.writeText(text);
       statusEl.textContent = isHi
@@ -189,6 +190,76 @@ function ensureDrawerDom() {
   return overlay;
 }
 
+function getDrawerLabels(lang = "en") {
+  const isHi = lang === "hi";
+  const isTe = lang === "te";
+  return {
+    effLang: isHi ? "hi" : isTe ? "te" : "en",
+    isHi,
+    isTe,
+    closeAria: isHi
+      ? "वैधानिक स्रोत पैनल बंद करें"
+      : isTe
+        ? "చట్టపరమైన మూల ప్యానెల్ మూసివేయండి"
+        : "Close statutory source reference panel",
+    locator: isHi
+      ? "प्रावधान स्थान (Locator)"
+      : isTe
+        ? "నిబంధన స్థానం (Provision Locator)"
+        : "Provision Locator",
+    passage: isHi
+      ? "पैराग्राफ़ ID"
+      : isTe
+        ? "పేరా గుర్తింపు (Passage ID)"
+        : "Passage ID",
+    jurisdiction: isHi
+      ? "न्यायक्षेत्र (Jurisdiction)"
+      : isTe
+        ? "చట్టపరమైన అధికార పరిధి (Jurisdiction)"
+        : "Jurisdiction",
+    corpus: isHi
+      ? "कॉर्पस संस्करण"
+      : isTe
+        ? "కార్పస్ వెర్షన్ (Corpus Version)"
+        : "Corpus Version",
+    status: isHi
+      ? "समीक्षा स्थिति"
+      : isTe
+        ? "సమీక్ష స్థితి (Review Status)"
+        : "Review Status",
+    excerpt: isHi
+      ? "उद्धृत अंश"
+      : isTe
+        ? "కార్పస్ పాఠ్య సారాంశం"
+        : "Passage Excerpt",
+    copyBtn: isHi
+      ? "उद्धरण कॉपी करें"
+      : isTe
+        ? "సైటేషన్ లొకేటర్ కాపీ చేయండి"
+        : "Copy Citation Locator",
+    portalBtn: isHi
+      ? "आधिकारिक पोर्टल खोलें ↗"
+      : isTe
+        ? "అధికారిక పోర్టల్ తెరవండి ↗"
+        : "Open Official Portal ↗",
+  };
+}
+
+function applyDrawerLabels(overlay, lang = "en") {
+  const labels = getDrawerLabels(lang);
+  overlay.dataset.drawerLang = labels.effLang;
+  overlay.querySelector("#drawer-close-btn").setAttribute("aria-label", labels.closeAria);
+  overlay.querySelector("#drawer-lbl-locator").textContent = labels.locator;
+  overlay.querySelector("#drawer-lbl-passage").textContent = labels.passage;
+  overlay.querySelector("#drawer-lbl-jurisdiction").textContent = labels.jurisdiction;
+  overlay.querySelector("#drawer-lbl-corpus").textContent = labels.corpus;
+  overlay.querySelector("#drawer-lbl-status").textContent = labels.status;
+  overlay.querySelector("#drawer-lbl-excerpt").textContent = labels.excerpt;
+  overlay.querySelector("#drawer-copy-btn").textContent = labels.copyBtn;
+  overlay.querySelector("#drawer-portal-link").textContent = labels.portalBtn;
+  return labels;
+}
+
 export function isApprovedPublicEvidence(item) {
   const status = item?.review_status || item?.verification_status || "pending";
   return status === "approved" && item?.is_synthetic !== true;
@@ -197,19 +268,18 @@ export function isApprovedPublicEvidence(item) {
 export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode = isMockMode() } = {}) {
   _lastTrigger = triggerEl || document.activeElement;
   const overlay = ensureDrawerDom();
-  const isHi = lang === "hi";
-  const isTe = lang === "te";
+  const { isHi, isTe } = applyDrawerLabels(overlay, lang);
 
   const sourceId = item.source_id || "—";
   const passageId = item.passage_id || "—";
   const title = item.source_title || item.document_title || item.title || "—";
   const locator = item.locator || "—";
-  const jurisdiction = item.jurisdiction || "—";
+  const jurisdiction = item.jurisdiction || (item.topic ? `Topic: ${item.topic}` : "—");
   // Never fabricate a corpus_version when absent on SourceRecord / EvidencePassage
   const corpusVersion = item.corpus_version || "—";
   const reviewStatus = item.review_status || item.verification_status || "pending";
   const rawExcerpt = item.text || item.paraphrased_content || item.review_note || "—";
-  const url = item.source_url || item.official_url || "#";
+  const url = String(item.source_url || item.official_url || "").trim();
 
   const approvedPublic = isApprovedPublicEvidence(item);
   const withholdExcerpt = !mockMode && !approvedPublic;
@@ -228,48 +298,7 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode
           : "Corpus passage pending formal activation review or synthetic; excerpt withheld until approved.")
     : rawExcerpt;
   overlay.querySelector("#drawer-copy-status").textContent = "";
-
-  // Labels EN / HI / TE
-  overlay.querySelector("#drawer-lbl-locator").textContent = isHi
-    ? "प्रावधान स्थान (Locator)"
-    : isTe
-      ? "నిబంధన స్థానం (Provision Locator)"
-      : "Provision Locator";
-  overlay.querySelector("#drawer-lbl-passage").textContent = isHi
-    ? "पैराग्राफ़ ID"
-    : isTe
-      ? "పేరా గుర్తింపు (Passage ID)"
-      : "Passage ID";
-  overlay.querySelector("#drawer-lbl-jurisdiction").textContent = isHi
-    ? "न्यायक्षेत्र (Jurisdiction)"
-    : isTe
-      ? "చట్టపరమైన అధికార పరిధి (Jurisdiction)"
-      : "Jurisdiction";
-  overlay.querySelector("#drawer-lbl-corpus").textContent = isHi
-    ? "कॉर्पस संस्करण"
-    : isTe
-      ? "కార్పస్ వెర్షన్ (Corpus Version)"
-      : "Corpus Version";
-  overlay.querySelector("#drawer-lbl-status").textContent = isHi
-    ? "समीक्षा स्थिति"
-    : isTe
-      ? "సమీక్ష స్థితి (Review Status)"
-      : "Review Status";
-  overlay.querySelector("#drawer-lbl-excerpt").textContent = isHi
-    ? "उद्धृत अंश"
-    : isTe
-      ? "కార్పస్ పాఠ్య సారాంశం"
-      : "Passage Excerpt";
-  overlay.querySelector("#drawer-copy-btn").textContent = isHi
-    ? "उद्धरण कॉपी करें"
-    : isTe
-      ? "సైటేషన్ లొకేటర్ కాపీ చేయండి"
-      : "Copy Citation Locator";
-  overlay.querySelector("#drawer-portal-link").textContent = isHi
-    ? "आधिकारिक पोर्टल खोलें ↗"
-    : isTe
-      ? "అధికారిక పోర్టల్ తెరవండి ↗"
-      : "Open Official Portal ↗";
+  overlay.querySelector("#drawer-copy-btn").disabled = false;
 
   const statusBadge = overlay.querySelector("#drawer-review-status");
   const gateNotice = overlay.querySelector("#drawer-gate-notice");
@@ -304,7 +333,8 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode
 
   const portalLink = overlay.querySelector("#drawer-portal-link");
   const statusEl = overlay.querySelector("#drawer-copy-status");
-  if (withholdExcerpt || !url || url === "#" || url.includes("example.invalid")) {
+  const hasValidPortalUrl = /^https?:\/\//i.test(url) && !url.includes("example.invalid");
+  if (withholdExcerpt || !hasValidPortalUrl) {
     portalLink.setAttribute("aria-disabled", "true");
     portalLink.href = "#";
     portalLink.onclick = (e) => {
@@ -329,8 +359,14 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode
 export function openUnavailableSourceDrawer(passageId, reason, lang = "en", triggerEl = null) {
   _lastTrigger = triggerEl || document.activeElement;
   const overlay = ensureDrawerDom();
-  const isHi = lang === "hi";
-  const isTe = lang === "te";
+  const { isHi, isTe } = applyDrawerLabels(overlay, lang);
+
+  const fallbackReason = isHi
+    ? "उद्धृत पैराग्राफ़ वर्तमान न्यायक्षेत्र में उपलब्ध या सक्रिय नहीं है।"
+    : isTe
+      ? "ఉదహరించబడిన పేరా ప్రస్తుత అధికార పరిధిలో అందుబాటులో లేదా సక్రియంగా లేదు."
+      : "The cited passage could not be resolved within the active answer jurisdiction.";
+  const displayReason = reason || fallbackReason;
 
   overlay.querySelector("#drawer-source-id").textContent = "UNAVAILABLE";
   overlay.querySelector("#drawer-passage-id").textContent = passageId || "—";
@@ -342,11 +378,9 @@ export function openUnavailableSourceDrawer(passageId, reason, lang = "en", trig
   overlay.querySelector("#drawer-locator").textContent = "—";
   overlay.querySelector("#drawer-jurisdiction").textContent = "—";
   overlay.querySelector("#drawer-corpus-version").textContent = "—";
-  overlay.querySelector("#drawer-excerpt").textContent = reason || (isHi
-    ? "उद्धृत पैराग्राफ़ वर्तमान न्यायक्षेत्र में उपलब्ध या सक्रिय नहीं है।"
-    : isTe
-      ? "ఉదహరించబడిన పేరా ప్రస్తుత అధికార పరిధిలో అందుబాటులో లేదా సక్రియంగా లేదు."
-      : "The cited passage could not be resolved within the active answer jurisdiction.");
+  overlay.querySelector("#drawer-excerpt").textContent = displayReason;
+  overlay.querySelector("#drawer-copy-status").textContent = "";
+  overlay.querySelector("#drawer-copy-btn").disabled = true;
 
   const statusBadge = overlay.querySelector("#drawer-review-status");
   statusBadge.textContent = isHi
@@ -358,7 +392,7 @@ export function openUnavailableSourceDrawer(passageId, reason, lang = "en", trig
 
   const gateNotice = overlay.querySelector("#drawer-gate-notice");
   gateNotice.hidden = false;
-  gateNotice.textContent = reason;
+  gateNotice.textContent = displayReason;
 
   const portalLink = overlay.querySelector("#drawer-portal-link");
   portalLink.setAttribute("aria-disabled", "true");

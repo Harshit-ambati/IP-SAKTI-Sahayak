@@ -217,6 +217,31 @@
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function formatStatusBadge(rawStatus, isSynthetic, lang) {
+      const s = String(rawStatus || "pending").toLowerCase();
+      if (isSynthetic || s === "synthetic-fixture") {
+        return lang === "hi"
+          ? "सिंथेटिक नमूना (सक्रिय साक्ष्य नहीं)"
+          : lang === "te"
+            ? "సింథటిక్ నమూనా (యాక్టివ్ సాక్ష్యం కాదు)"
+            : "Synthetic Fixture (Not Approved Evidence)";
+      }
+      if (s === "approved") {
+        return lang === "hi" ? "समीक्षित एवं स्वीकृत" : lang === "te" ? "సమీక్షించి ఆమోదించబడింది" : "Reviewed & Approved";
+      }
+      if (s.includes("superseded") || s.includes("omitted") || s === "stale") {
+        return lang === "hi" ? `संशोधित/निलंबित (${rawStatus})` : lang === "te" ? `రద్దు/నిలిపివేత (${rawStatus})` : `Superseded / Omitted (${rawStatus})`;
+      }
+      if (s === "rejected" || s.includes("404") || s.includes("quarantined")) {
+        return lang === "hi" ? `अवरुद्ध/असत्यापित (${rawStatus})` : lang === "te" ? `నిలిపివేత/ధృవీకరించనిది (${rawStatus})` : `Quarantined / Excluded (${rawStatus})`;
+      }
+      return lang === "hi"
+        ? `समीक्षित — सक्रियण लंबित (${rawStatus})`
+        : lang === "te"
+          ? `సమీక్షించబడింది — యాక్టివేషన్ పెండింగ్ (${rawStatus})`
+          : `Pending Activation (${rawStatus})`;
+    }
+
     function populateTopicFilter() {
       const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
       const sel = document.getElementById("topic-filter");
@@ -290,13 +315,14 @@
         const synthBadge = src.is_synthetic
           ? `<span class="source-not-approved">SYNTHETIC</span>`
           : "";
+        const srcStatusText = formatStatusBadge(src.verification_status, src.is_synthetic, _lang);
         card.innerHTML = `
           <div class="source-card-title">
-            <span class="source-id-badge font-mono">${escHtml(src.source_id)}</span>
-            ${escHtml(src.title)} ${synthBadge}
+            <span class="source-id-badge font-mono">${escHtml(src.source_id || "—")}</span>
+            ${escHtml(src.title || "—")} ${synthBadge}
           </div>
-          <div class="source-meta"><span>${copy.authority}</span> ${escHtml(src.authority)} · <span>${copy.topic}</span> ${escHtml(src.topic)}</div>
-          <div class="source-meta"><span>${copy.status}</span> ${escHtml(src.verification_status)}</div>
+          <div class="source-meta"><span>${copy.authority}</span> ${escHtml(src.authority || "—")} · <span>${copy.topic}</span> ${escHtml(src.topic || "—")}</div>
+          <div class="source-meta"><span>${copy.status}</span> ${escHtml(srcStatusText)}</div>
           <button type="button" class="btn btn-outline btn-sm mt-1">
             ${copy.inspectSource}
           </button>
@@ -341,18 +367,19 @@
           ? copy.withheld
           : pass.paraphrased_content;
 
+        const passStatusText = formatStatusBadge(pass.review_status, pass.is_synthetic, _lang);
         const card = document.createElement("div");
         card.className = "evidence-card";
         card.innerHTML = `
           <div class="evidence-header">
-            <span class="evidence-id-badge">${escHtml(pass.passage_id)}</span>
-            <span class="evidence-source-id">${escHtml(pass.source_id)}</span>
-            <span class="evidence-locator">${escHtml(pass.locator)}</span>
-            <span class="support-badge ${badgeCls}">${escHtml(pass.review_status)}</span>
+            <span class="evidence-id-badge">${escHtml(pass.passage_id || "—")}</span>
+            <span class="evidence-source-id">${escHtml(pass.source_id || "—")}</span>
+            <span class="evidence-locator">${escHtml(pass.locator || "—")}</span>
+            <span class="support-badge ${badgeCls}">${escHtml(passStatusText)}</span>
             ${synthBadge}
           </div>
-          <div class="source-card-title">${escHtml(pass.document_title)} (${escHtml(pass.jurisdiction)})</div>
-          <p class="text-sm text-muted">${escHtml(excerptText)}</p>
+          <div class="source-card-title">${escHtml(pass.document_title || pass.source_id || "—")} (${escHtml(pass.jurisdiction || "—")})</div>
+          <p class="text-sm text-muted">${escHtml(excerptText || "—")}</p>
           <button type="button" class="btn btn-outline btn-sm mt-1">
             ${copy.openDrawer}
           </button>

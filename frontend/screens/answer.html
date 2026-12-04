@@ -422,6 +422,9 @@
       const rawText = ep.text || ep.paraphrased_content || "";
       return {
         ...ep,
+        passage_id: ep.passage_id || "—",
+        source_id: ep.source_id || "—",
+        locator: ep.locator || "—",
         source_title: ep.source_title || ep.document_title || ep.title || "—",
         text: withhold
           ? (lang === "hi"
@@ -487,9 +490,14 @@
             if (matched) {
               openSourceDrawer(matched, responseLang || currentLang, trigger);
             } else {
+              const unavailableReason = isHiLang
+                ? `उद्धरण '${eid}' उपलब्ध नहीं है या सक्रिय '${answerJurisdiction || "India"}' न्यायक्षेत्र से संबंधित नहीं है।`
+                : isTeLang
+                  ? `ఉల్లేఖనం '${eid}' అందుబాటులో లేదు లేదా ప్రస్తుత '${answerJurisdiction || "India"}' అధికార పరిధికి చెందదు.`
+                  : `Citation '${eid}' is unavailable or does not belong to the active '${answerJurisdiction || "India"}' jurisdiction.`;
               openUnavailableSourceDrawer(
                 eid,
-                `Citation '${eid}' is unavailable or does not belong to the active '${answerJurisdiction}' jurisdiction.`,
+                unavailableReason,
                 currentLang,
                 trigger
               );
