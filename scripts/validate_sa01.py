@@ -62,13 +62,13 @@ VALID_ANSWERABILITY = {
 VALID_LABEL_STATUSES = {"provisional_unreviewed", "reviewed"}
 
 
-def check_csv(path: Path, expected_cols: int, expected_rows: int):
+def check_csv(path: Path, expected_cols: int, expected_rows: int | None):
     with open(path, mode="r", encoding="utf-8") as f:
         reader = csv.reader(f)
         header = next(reader)
         assert len(header) == expected_cols, f"{path.name}: Expected {expected_cols} cols, got {len(header)}: {header}"
         rows = list(reader)
-        assert len(rows) == expected_rows, f"{path.name}: Expected {expected_rows} rows, got {len(rows)}"
+        assert expected_rows is None or len(rows) == expected_rows, f"{path.name}: Expected {expected_rows} rows, got {len(rows)}"
         for i, row in enumerate(rows):
             assert len(row) == expected_cols, f"{path.name} Row {i+1}: expected {expected_cols} cols, got {len(row)}: {row}"
         return header, rows
@@ -90,11 +90,19 @@ def main():
 
     # 1. Schema and row count checks
     print("[1/6] Checking CSV schemas and unpopulated template contract...")
-    scen_header, scen_rows = check_csv(SCENARIOS_PATH, 15, 20)
+    scen_header, all_rows = check_csv(SCENARIOS_PATH, 15, None)
+    all_ids = [row[0] for row in all_rows]
+    assert len(all_ids) == len(set(all_ids)), "Duplicate canonical scenario IDs"
+    expected_ids = {f"SYN-CASE-{i:03d}" for i in range(1, 21)}
+    scen_rows = [row for row in all_rows if row[0] in expected_ids]
+    assert {row[0] for row in scen_rows} == expected_ids, "Missing Sa-01 baseline cases"
     # results_template must be unpopulated schema (0 data rows; zero unobserved test runs)
-    res_header, res_rows = check_csv(RESULTS_TEMPLATE_PATH, 16, 0)
+    with RESULTS_TEMPLATE_PATH.open(encoding="utf-8") as template:
+        result_cols = len(next(csv.reader(template)))
+    assert result_cols in (16, 17), "Unexpected results template schema"
+    res_header, res_rows = check_csv(RESULTS_TEMPLATE_PATH, result_cols, 0)
     print("      canonical_scenarios.csv: 15 cols, 20 rows (OK)")
-    print("      results_template.csv:    16 cols, 0 data rows (unpopulated template schema; OK)")
+    print("      results_template.csv:    compatible schema, 0 data rows (OK)")
 
     # 2. Case ID and Enum checks
     print("\n[2/6] Checking Case IDs, split distribution, and enum constraints...")

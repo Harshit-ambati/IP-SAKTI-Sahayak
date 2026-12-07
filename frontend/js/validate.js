@@ -1,27 +1,30 @@
 /**
- * validate.js — intake form validation for A-01 skeleton
+ * validate.js — intake form validation for IP-SAKTI Sahayak
  *
- * Validates form shape only (matching Su-01 Intake & AnswerRequest constraints).
+ * Validates form shape only (matching Su-01 Intake & AnswerRequest constraints)
+ * with trilingual validation feedback ('en', 'hi', 'te').
  * Backend validates all business and legal rules.
  * Do NOT add legal decision rules here.
  */
+import { getStrings } from "./strings.js";
 
-export function validateIntakeForm(fd) {
+export function validateIntakeForm(fd, lang = "en") {
+  const t = getStrings(lang || fd.language || "en");
   const errors = {};
 
   if (!fd.jurisdiction || !["India", "International"].includes(fd.jurisdiction)) {
-    errors.jurisdiction = "Please select a jurisdiction (India or International).";
+    errors.jurisdiction = t.intake_validation_required;
   }
 
   if (!fd.language) {
-    errors.language = "Please select a preferred language.";
+    errors.language = t.intake_validation_required;
   }
 
   const title = (fd.formulation_title || "").trim();
   if (!title || title.length < 2) {
-    errors.formulation_title = "Please provide a formulation title (at least 2 characters).";
+    errors.formulation_title = t.intake_validation_title_min;
   } else if (title.length > 200) {
-    errors.formulation_title = `Title is too long (${title.length}/200 characters).`;
+    errors.formulation_title = t.intake_validation_title_max;
   }
 
   const ingredients = (fd.ingredients_raw || "")
@@ -29,16 +32,16 @@ export function validateIntakeForm(fd) {
     .map((s) => s.trim())
     .filter(Boolean);
   if (ingredients.length === 0) {
-    errors.ingredients = "Please list at least one ingredient.";
+    errors.ingredients = t.intake_validation_ingredients;
   }
 
   const desc = (fd.description || "").trim();
   if (!desc) {
-    errors.description = "Please provide a specific IP or regulatory question.";
+    errors.description = t.intake_validation_description_req;
   } else if (desc.length < 20) {
-    errors.description = "Please provide at least 20 characters.";
+    errors.description = t.intake_validation_description_min;
   } else if (desc.length > 1000) {
-    errors.description = `Too long (${desc.length}/1000 characters). Please shorten it.`;
+    errors.description = t.intake_validation_description_max;
   }
 
   return { valid: Object.keys(errors).length === 0, errors };
