@@ -47,15 +47,17 @@ MODULE_PATH = REPO_ROOT / "docs" / "work-plan" / "modules" / "02-thulasi.md"
 README_PATH = REPO_ROOT / "data" / "corpus" / "README.md"
 
 
-def check_csv(path: Path, expected_cols: int, expected_rows: int):
+def check_csv(path: Path, expected_cols: int, min_rows: int):
     with open(path, mode="r", encoding="utf-8") as f:
         reader = csv.reader(f)
         header = next(reader)
         assert len(header) == expected_cols, f"{path.name}: Expected {expected_cols} cols, got {len(header)}: {header}"
         rows = list(reader)
-        assert len(rows) == expected_rows, f"{path.name}: Expected {expected_rows} rows, got {len(rows)}"
+        assert len(rows) >= min_rows, f"{path.name}: Expected at least {min_rows} rows, got {len(rows)}"
         for i, row in enumerate(rows):
             assert len(row) == expected_cols, f"{path.name} Row {i+1}: expected {expected_cols} cols, got {len(row)}: {row}"
+        ids = [row[0] for row in rows]
+        assert len(ids) == len(set(ids)), f"{path.name}: Duplicate IDs found"
         return header, rows
 
 
@@ -81,15 +83,21 @@ def main():
     reg_header, reg_rows = check_csv(REG_PATH, 16, 20)
     pas_header, pas_rows = check_csv(PASS_PATH, 11, 37)
 
+    required_sources = {f"REAL-{n:03d}" for n in range(1, 21)}
+    required_passages = {f"PASS-{n:03d}" for n in range(1, 38)}
+    assert required_sources <= {r[0] for r in doc_rows}, "Missing T-03 sources in documents.csv"
+    assert required_sources <= {r[0] for r in reg_rows}, "Missing T-03 sources in source_register.csv"
+    assert required_passages <= {r[0] for r in pas_rows}, "Missing T-03 passages in passages.csv"
+
     assert RULES_PATH.exists(), f"Missing decision_rules.json at {RULES_PATH}"
     with open(RULES_PATH, mode="r", encoding="utf-8") as f:
         rules_data = json.load(f)
     rules_list = rules_data.get("rules", [])
     assert len(rules_list) == 14, f"Expected 14 rules in decision_rules.json, got {len(rules_list)}"
 
-    print("      documents.csv:       10 cols, 20 rows (OK)")
-    print("      source_register.csv: 16 cols, 20 rows (OK)")
-    print("      passages.csv:        11 cols, 37 rows (OK)")
+    print(f"      documents.csv:       10 cols, {len(doc_rows)} rows (all T-03 IDs present; OK)")
+    print(f"      source_register.csv: 16 cols, {len(reg_rows)} rows (all T-03 IDs present; OK)")
+    print(f"      passages.csv:        11 cols, {len(pas_rows)} rows (all T-03 IDs present; OK)")
     print(f"      decision_rules.json: 14 rules (OK)")
 
     # 2. Referential integrity
