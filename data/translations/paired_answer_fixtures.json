@@ -14,6 +14,10 @@
         "hi": [
           "पेटेंट योग्यता से बाहर",
           "कोई परिवर्तन नहीं"
+        ],
+        "te": [
+          "పేటెంట్ అర్హత నుండి మినహాయించబడ్డాయి",
+          "ఎటువంటి మార్పు చేయకూడదు"
         ]
       },
       "duties": {
@@ -22,6 +26,9 @@
         ],
         "hi": [
           "अनिवार्य रूप से पालन करते हुए"
+        ],
+        "te": [
+          "తప్పనిసరిగా పాటిస్తూ"
         ]
       },
       "exceptions": {
@@ -30,11 +37,15 @@
         ],
         "hi": [
           "पूरी तरह से"
+        ],
+        "te": [
+          "పూర్తిగా"
         ]
       },
       "jurisdiction_label": {
         "en": "India",
-        "hi": "भारत क्षेत्राधिकार"
+        "hi": "भारत क्षेत्राधिकार",
+        "te": "భారత అధికార పరిధి (India)"
       },
       "immutable_tokens": [
         "Section 3(p)",
@@ -189,6 +200,81 @@
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
+    },
+    "paired_intake_prompts": {
+      "en": "My formulation is a classical Ashwagandha churnam made strictly per a First Schedule Ayurveda text. Can I patent it, and how is it licensed?",
+      "hi": "मेरा सूत्रीकरण प्रथम अनुसूची के आयुर्वेद ग्रंथ के अनुसार सख्ती से तैयार एक शास्त्रीय अश्वगंधा चूर्ण है। क्या मैं इसका पेटेंट करा सकता हूँ, और इसका लाइसेंस कैसे मिलता है?",
+      "te": "నా సమ్మేళనం మొదటి షెడ్యూల్ ఆయుर्వేద గ్రంథం ప్రకారం ఖచ్చితంగా తయారు చేసిన శాస్త్రీయ అశ్వగంధ చూర్ణం. దీనికి పేటెంట్ పొందవచ్చా, మరియు దీనికి లైసెన్స్ ఎలా పొందాలి?"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-001-TE",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "te",
+      "route": "classical_generic",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "ఈ సమ్మేళనం Drugs and Cosmetics Act, 1940 యొక్క మొదటి షెడ్యూల్ (First Schedule) లో జాబితా చేయబడిన అధికారిక గ్రంథంలో వివరించిన విధానాల ప్రకారం పూర్తిగా తయారు చేయబడింది.",
+        "ఇందులో సంప్రదాయేతర సింథటిక్ ఎక్సిపియెంట్లు, నూతన సారం భాగాలు లేదా ఆధునిక రసాయన మూలకాలు ఏవీ కలపబడలేదు."
+      ],
+      "claims": [
+        {
+          "text": "First Schedule అధికారిక గ్రంథాలలో నమోదు చేయబడిన Classical ASU సమ్మేళనాలు Patents Act, 1970 లోని Section 3(p) ప్రకారం సాంప్రదాయ విజ్ఞానం మరియు తెలిసిన లక్షణాల సంకలనంగా పేటెంట్ అర్హత నుండి మినహాయించబడ్డాయి.",
+          "evidence_ids": [
+            "PASS-002",
+            "PASS-023"
+          ]
+        },
+        {
+          "text": "శాస్త్రీయ సమ్మేళనాల తయారీ Drugs and Cosmetics Rules, 1945 లోని Rule 158-B(I) ను తప్పనిసరిగా పాటిస్తూ జరగాలి, ఇందులో అధికారిక గ్రంథాలలో పేర్కొన్న పదార్థాలు లేదా ప్రక్రియలలో ఎటువంటి మార్పు చేయకూడదు.",
+          "evidence_ids": [
+            "PASS-017"
+          ]
+        }
+      ],
+      "limitations": [
+        "ఈ మూల్యాంకనం Patents Act 1970 మరియు Drugs & Cosmetics Act 1940 ప్రకారం దేశీయ భారత అధికార పరిధికి మాత్రమే వర్తిస్తుంది.",
+        "ఇది అధికారిక న్యాయ సలహా లేదా పేటెంట్ కార్యాలయ పరీక్షా అభిప్రాయం కాదు.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0",
+      "evidence": [
+        {
+          "passage_id": "PASS-002",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(p)",
+          "text": "Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-017",
+          "source_id": "REAL-009",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 158-B(I)",
+          "text": "For classical ASU drugs the licensing application must cite authoritative texts listed in the First Schedule to establish ingredient composition and preparation method.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-023",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "First Schedule",
+          "text": "The First Schedule to the Drugs and Cosmetics Act lists 54 authoritative treatises of Ayurveda (e.g. Charaka Samhita Sushruta Samhita AFI API) governing classical formulae.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ]
     }
   },
   {
@@ -206,6 +292,10 @@
         "hi": [
           "रोकथाम, उपचार या निवारण",
           "विटामिन, खनिज या अमीनो एसिड मिलाने पर सख्त प्रतिबंध"
+        ],
+        "te": [
+          "నిరోధిస్తుందని, చికిత్స చేస్తుందని లేదా నయం చేస్తుందని",
+          "కలపడాన్ని కఠినంగా నిషేధిస్తుంది"
         ]
       },
       "duties": {
@@ -214,6 +304,9 @@
         ],
         "hi": [
           "अनिवार्य रूप से"
+        ],
+        "te": [
+          "తప్పనిసరిగా ప్రదర్శించాలి"
         ]
       },
       "exceptions": {
@@ -222,11 +315,15 @@
         ],
         "hi": [
           "आयुर्वेदिक औषधियों, स्वत्वधारी (proprietary) दवाओं और सौंदर्य प्रसाधनों को छोड़कर"
+        ],
+        "te": [
+          "ఆయుర్వేద ఔషధాలు, ప్రొప్రైటరీ మందులు మరియు సౌందర్య సాధనాలను మినహాయించి"
         ]
       },
       "jurisdiction_label": {
         "en": "India",
-        "hi": "भारत क्षेत्राधिकार"
+        "hi": "भारत क्षेत्राधिकार",
+        "te": "భారత అధికార పరిధి (India)"
       },
       "immutable_tokens": [
         "Regulation 2(b)",
@@ -357,6 +454,69 @@
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
+    },
+    "paired_intake_prompts": {
+      "en": "Can I market a traditional herbal food made per Schedule A under FSSAI Ayurveda Aahara, add vitamins, or make disease claims?",
+      "hi": "क्या मैं Schedule A के अनुसार बने पारंपरिक हर्बल खाद्य को FSSAI Ayurveda Aahara के तहत बेच सकता हूँ, इसमें विटामिन मिला सकता हूँ या रोग का दावा कर सकता हूँ?",
+      "te": "Schedule A ప్రకారం తయారు చేసిన సంప్రదాయ ఆహారాన్ని FSSAI Ayurveda Aahara కింద విక్రయించవచ్చా, అందులో విటమిన్లు కలపవచ్చా లేదా వ్యాధి క్లెయిమ్‌లు చేయవచ్చా?"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-002-TE",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "te",
+      "route": "ayurveda_aahara",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "ఉత్పత్తి Schedule A లో జాబితా చేయబడిన అధికారిక గ్రంథాల ప్రకారం తయారు చేయబడింది మరియు ఆహారంగా నోటి ద్వారా తీసుకోవడానికి ఉద్దేశించబడింది.",
+        "సమ్మేళనంలో అదనపు విటమిన్లు, ఖనిజాలు లేదా అమైనో ఆమ్లాలు చేర్చబడలేదు మరియు ఉత్పత్తి ఆయుర్వేద ఔషధం, ప్రొప్రైటరీ మందు లేదా సౌందర్య సాధనం కాదు."
+      ],
+      "claims": [
+        {
+          "text": "FSSAI Regulation 2(b) & Regulation 3(4) ప్రకారం, Ayurveda Aahara అనేది Schedule A లో జాబితా చేయబడిన అధికారిక గ్రంథాల ప్రకారం తయారు చేసిన ఆహారంగా నిర్వచించబడింది, ఇందులో ఆయుర్వేద ఔషధాలు, ప్రొప్రైటరీ మందులు మరియు సౌందర్య సాధనాలను మినహాయించి ఉంచారు, మరియు Regulation 3(4) విటమిన్లు, ఖనిజాలు లేదా అమైనో ఆమ్లాలను కలపడాన్ని కఠినంగా నిషేధిస్తుంది.",
+          "evidence_ids": [
+            "PASS-003"
+          ]
+        },
+        {
+          "text": "FSSAI Regulation 8 & Regulation 13(a) ప్రకారం, Ayurveda Aahara ఉత్పత్తుల లేబుల్, ప్రకటన లేదా ప్రదర్శనలో ఏదైనా మానవ వ్యాధిని నిరోధిస్తుందని, చికిత్స చేస్తుందని లేదా నయం చేస్తుందని క్లెయిమ్ చేయడం కఠినంగా నిషేధించబడింది, మరియు ప్రధాన డిస్‌ప్లే ప్యానెల్‌పై అధికారిక Ayurveda Aahara లోగోను తప్పనిసరిగా ప్రదర్శించాలి.",
+          "evidence_ids": [
+            "PASS-004"
+          ]
+        }
+      ],
+      "limitations": [
+        "Food Safety and Standards (Ayurveda Aahara) Regulations, 2022 కింద దేశీయ భారత ఆహార భద్రతా విధానానికి మాత్రమే వర్తిస్తుంది.",
+        "ఆహార వర్గీకరణ కింద వ్యాధి నివారణ, చికిత్స లేదా నయం చేసే క్లెయిమ్‌లకు అనుమతి లేదు; తప్పనిసరి నోటి వినియోగ హెచ్చరిక ('not for parenteral use') Regulation 13(f) కింద విడిగా నిర్దేశించబడింది.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0",
+      "evidence": [
+        {
+          "passage_id": "PASS-003",
+          "source_id": "REAL-003",
+          "jurisdiction": "India",
+          "source_title": "Food Safety and Standards Ayurveda Aahara Regulations 2022",
+          "source_url": "https://fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
+          "locator": "Regulation 2(b) & Regulation 3(4)",
+          "text": "Regulation 2(b) defines Ayurveda Aahara as food prepared according to authoritative books listed in Schedule A, excluding Ayurvedic drugs, proprietary medicines, and cosmetics; Regulation 3(4) strictly prohibits adding vitamins, minerals or amino acids.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-004",
+          "source_id": "REAL-003",
+          "jurisdiction": "India",
+          "source_title": "Food Safety and Standards Ayurveda Aahara Regulations 2022",
+          "source_url": "https://fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
+          "locator": "Regulation 8 & Regulation 13(a)",
+          "text": "Regulation 8 strictly prohibits labelling, advertising or presentation claiming to prevent, treat or cure any human disease; Regulation 13(a) mandates front-of-pack display of the official Ayurveda Aahara logo on the principal display panel.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ]
     }
   },
   {
@@ -374,6 +534,10 @@
         "hi": [
           "शास्त्रीय एएसयू औषधियों के रूप में योग्य नहीं",
           "शास्त्रीय ग्रंथ संदर्भों के बजाय"
+        ],
+        "te": [
+          "శాస్త్రీయ ASU ఔషధాలుగా అర్హత పొందవు",
+          "శాస్త్రీయ గ్రంథ ప్రస్తావనలకు బదులుగా"
         ]
       },
       "duties": {
@@ -382,21 +546,32 @@
           "must establish clinical safety"
         ],
         "hi": [
-          "वैज्ञानिक लक्षण वर्णन आवश्यक है",
+          "वैज्ञानिक लक्षण वर्णन",
           "अनिवार्य रूप से स्थापित करनी होगी"
+        ],
+        "te": [
+          "శాస్త్రీయ లక్షణ నిర్ధారణ",
+          "తప్పనిసరిగా నిరూపించాలి"
         ]
       },
       "exceptions": {
         "en": [
-          "minimum of four bioactive or analytical marker compounds"
+          "minimum of four bioactive or phytochemical compounds",
+          "qualitatively and quantitatively"
         ],
         "hi": [
-          "न्यूनतम चार बायोएक्टिव या विश्लेषणात्मक मार्कर"
+          "न्यूनतम चार परिभाषित बायोएक्टिव या फाइटोकेमिकल",
+          "गुणात्मक और मात्रात्मक"
+        ],
+        "te": [
+          "కనీసం నాలుగు నిర్దిష్ట బయోయాక్టివ్ లేదా ఫైటోకెమికల్",
+          "గుణాత్మక మరియు పరిమాణాత్మక"
         ]
       },
       "jurisdiction_label": {
         "en": "India",
-        "hi": "भारत क्षेत्राधिकार"
+        "hi": "भारत क्षेत्राधिकार",
+        "te": "భారత అధికార పరిధి (India)"
       },
       "immutable_tokens": [
         "Rule 2(eb)",
@@ -419,12 +594,12 @@
       "route": "phytopharmaceutical",
       "assumptions": [
         "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
-        "The product consists of a purified, standardized fraction of an aqueous or alcoholic extract of a medicinal plant.",
-        "Analytical fingerprints and at least four marker compounds have been quantitatively evaluated."
+        "The product consists of a purified, standardized fraction of an extract of a medicinal plant or its part.",
+        "The fraction has been assessed qualitatively and quantitatively with respect to a defined minimum of four bioactive or phytochemical compounds."
       ],
       "claims": [
         {
-          "text": "A purified and standardized fraction of medicinal plant extract is defined as a Phytopharmaceutical Drug under Rule 2(eb) of the Drugs and Cosmetics Rules, 1945, requiring scientific characterization with a minimum of four bioactive or analytical marker compounds.",
+          "text": "A purified and standardized fraction of an extract of a medicinal plant or its part is defined as a Phytopharmaceutical Drug under Rule 2(eb) of the Drugs and Cosmetics Rules, 1945, requiring scientific characterization and qualitative and quantitative assessment with respect to a defined minimum of four bioactive or phytochemical compounds.",
           "evidence_ids": [
             "PASS-012"
           ]
@@ -477,12 +652,12 @@
       "route": "phytopharmaceutical",
       "assumptions": [
         "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
-        "उत्पाद में एक औषधीय पौधे के जलीय या मादक अर्क का शुद्ध, मानकीकृत अंश शामिल है।",
-        "विश्लेषणात्मक फिंगरप्रिंट और कम से कम चार मार्कर यौगिकों का मात्रात्मक मूल्यांकन किया गया है।"
+        "उत्पाद में एक औषधीय पौधे या उसके भाग के अर्क का शुद्ध, मानकीकृत अंश शामिल है।",
+        "न्यूनतम चार परिभाषित बायोएक्टिव या फाइटोकेमिकल यौगिकों के संदर्भ में अंश का गुणात्मक और मात्रात्मक मूल्यांकन किया गया है।"
       ],
       "claims": [
         {
-          "text": "औषधीय पौधे के अर्क का एक शुद्ध और मानकीकृत अंश औषधि एवं प्रसाधन सामग्री नियम, 1945 के Rule 2(eb) के तहत फाइटोफार्मास्युटिकल औषधि (Phytopharmaceutical Drug) के रूप में परिभाषित है, जिसके लिए न्यूनतम चार बायोएक्टिव या विश्लेषणात्मक मार्कर यौगिकों के साथ वैज्ञानिक लक्षण वर्णन आवश्यक है।",
+          "text": "औषधीय पौधे या उसके भाग के अर्क का एक शुद्ध और मानकीकृत अंश औषधि एवं प्रसाधन सामग्री नियम, 1945 के Rule 2(eb) के तहत फाइटोफार्मास्युटिकल औषधि (Phytopharmaceutical Drug) के रूप में परिभाषित है, जिसके लिए न्यूनतम चार परिभाषित बायोएक्टिव या फाइटोकेमिकल यौगिकों के संदर्भ में वैज्ञानिक लक्षण वर्णन और गुणात्मक और मात्रात्मक मूल्यांकन आवश्यक है।",
           "evidence_ids": [
             "PASS-012"
           ]
@@ -525,6 +700,69 @@
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
+    },
+    "paired_intake_prompts": {
+      "en": "We extracted a purified, standardized plant fraction assessed for four bioactive or phytochemical compounds. Is this licensed as classical ASU or a Phytopharmaceutical Drug?",
+      "hi": "हमने चार बायोएक्टिव या फाइटोकेमिकल यौगिकों के लिए मूल्यांकित एक शुद्ध, मानकीकृत पादप अंश निकाला है। क्या यह शास्त्रीय एएसयू के रूप में लाइसेंस प्राप्त होगा या Phytopharmaceutical Drug के रूप में?",
+      "te": "మేము నాలుగు బయోయాక్టివ్ లేదా ఫైటోకెమికల్ సమ్మేళనాల కోసం మూల్యాంకనం చేయబడిన శుద్ధి చేసిన, ప్రామాణిక మొక్కల భాగాన్ని తయారు చేశాము. దీనికి శాస్త్రీయ ASU గా లైసెన్స్ వస్తుందా లేక Phytopharmaceutical Drug గా వస్తుందా?"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-003-TE",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "te",
+      "route": "phytopharmaceutical",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "ఉత్పత్తిలో ఒక ఔషధ మొక్క లేదా దాని భాగపు సారం యొక్క శుద్ధి చేయబడిన, ప్రామాణిక భాగం ఉంది.",
+        "కనీసం నాలుగు నిర్దిష్ట బయోయాక్టివ్ లేదా ఫైటోకెమికల్ సమ్మేళనాల పరంగా ఈ భాగం గుణాత్మకంగా మరియు పరిమాణాత్మకంగా మూల్యాంకనం చేయబడింది."
+      ],
+      "claims": [
+        {
+          "text": "ఔషధ మొక్క లేదా దాని భాగపు సారం యొక్క శుద్ధి చేయబడిన మరియు ప్రామాణిక భాగం Drugs and Cosmetics Rules, 1945 లోని Rule 2(eb) కింద Phytopharmaceutical Drug గా నిర్వచించబడింది, దీనికి కనీసం నాలుగు నిర్దిష్ట బయోయాక్టివ్ లేదా ఫైటోకెమికల్ సమ్మేళనాల పరంగా శాస్త్రీయ లక్షణ నిర్ధారణ మరియు గుణాత్మక మరియు పరిమాణాత్మక అంచనా అవసరం.",
+          "evidence_ids": [
+            "PASS-012"
+          ]
+        },
+        {
+          "text": "ఫైటోఫార్మాస్యూటికల్ ఔషధాలు Rule 158-B(I) కింద శాస్త్రీయ ASU ఔషధాలుగా అర్హత పొందవు మరియు శాస్త్రీయ గ్రంథ ప్రస్తావనలకు బదులుగా నియంత్రణ కొత్త ఔషధ నిబంధనల కింద క్లినికల్ భద్రత మరియు ప్రభావాన్ని తప్పనిసరిగా నిరూపించాలి.",
+          "evidence_ids": [
+            "PASS-018"
+          ]
+        }
+      ],
+      "limitations": [
+        "నియంత్రణ ఆమోదం కోసం రాష్ట్ర లైసెన్సింగ్ అథారిటీ AYUSH మార్గానికి బదులుగా CDSCO కింద న్యూ డ్రగ్ విభాగం మూల్యాంకనం అవసరం.",
+        "పేటెంట్ అర్హత Section 3(d) మరియు Section 3(p) ప్రమాణాలను విడిగా పూర్తి చేయాలి.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0",
+      "evidence": [
+        {
+          "passage_id": "PASS-012",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 2(eb)",
+          "text": "Phytopharmaceutical drug means purified and standardized fraction with defined minimum four bioactive or phytochemical compounds of an extract of a medicinal plant or its part non-parenteral regulated under CDSCO framework.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-018",
+          "source_id": "REAL-009",
+          "jurisdiction": "India",
+          "source_title": "Drugs Rules 1945",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Rule 158-B(II)",
+          "text": "For patent or proprietary ASU medicines the licensing applicant must furnish published scientific literature safety data and proof of effectiveness before license grant.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ]
     }
   },
   {
@@ -538,40 +776,61 @@
         "en": [
           "not an invention",
           "excluded from patentability",
-          "unless synergistic"
+          "no express synergy exception",
+          "not as an automatic statutory exception"
         ],
         "hi": [
           "कोई आविष्कार नहीं है",
           "पेटेंट योग्यता से बाहर है",
-          "जब तक कि"
+          "कोई स्पष्ट सिनर्जी (synergy) अपवाद प्रदान नहीं करती",
+          "स्वचालित वैधानिक अपवाद नहीं है"
+        ],
+        "te": [
+          "ఒక ఆవిష్కరణ కాదు",
+          "పేటెంట్ అర్హత నుండి మినహాయించబడింది",
+          "ఎటువంటి స్పష్టమైన సినర్జీ (synergy) మినహాయింపును అందించదు",
+          "స్వయంచాలక చట్టపరమైన మినహాయింపు కాదు"
         ]
       },
       "duties": {
         "en": [
-          "bars patent grant unless"
+          "examiners consider comparative experimental data"
         ],
         "hi": [
-          "प्रतिबंधित करती है"
+          "परीक्षक तुलनात्मक प्रयोगात्मक डेटा पर विचार करते हैं"
+        ],
+        "te": [
+          "పరీక్షకులు తులనాత్మక ప్రయోగాత్మక డేటాను"
         ]
       },
       "exceptions": {
         "en": [
-          "unless synergistic non-obvious technical effect"
+          "no express synergy exception",
+          "examination factor"
         ],
         "hi": [
-          "जब तक कि सिनर्जिस्टिक गैर-स्पष्ट तकनीकी प्रभाव"
+          "कोई स्पष्ट सिनर्जी (synergy) अपवाद प्रदान नहीं करती",
+          "परीक्षा कारक"
+        ],
+        "te": [
+          "ఎటువంటి స్పష్టమైన సినర్జీ (synergy) మినహాయింపును అందించదు",
+          "పరీక్షా అంశంగా"
         ]
       },
       "jurisdiction_label": {
         "en": "India",
-        "hi": "भारत क्षेत्राधिकार"
+        "hi": "भारत क्षेत्राधिकार",
+        "te": "భారత అధికార పరిధి (India)"
       },
       "immutable_tokens": [
         "Section 3(e)",
         "Section 3(p)",
+        "Paragraph 4.1",
         "PASS-002",
         "PASS-013",
-        "REAL-001"
+        "PASS-019",
+        "REAL-001",
+        "REAL-010"
       ],
       "unreviewed_fallback": true
     },
@@ -595,9 +854,15 @@
           ]
         },
         {
-          "text": "Where the components involve traditional medicinal knowledge, Section 3(p) further bars patent grant unless synergistic non-obvious technical effect is conclusively demonstrated.",
+          "text": "Where the components involve traditional medicinal knowledge, Section 3(p) of the Patents Act, 1970 excludes from patentability any invention which in effect is traditional knowledge or an aggregation or duplication of known properties of traditionally known components; Section 3(p) provides no express synergy exception.",
           "evidence_ids": [
             "PASS-002"
+          ]
+        },
+        {
+          "text": "Separately from the statute, under Paragraph 4.1 of the Guidelines for Examination of Patent Applications on Traditional Knowledge (2012), examiners consider comparative experimental data demonstrating synergistic effect as an examination factor when assessing aggregation under Section 3(p) and Section 3(e), not as an automatic statutory exception.",
+          "evidence_ids": [
+            "PASS-019"
           ]
         }
       ],
@@ -623,11 +888,22 @@
           "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-019",
+          "source_id": "REAL-010",
+          "jurisdiction": "India",
+          "source_title": "Guidelines for Examination of Patent Applications on Traditional Knowledge 2012",
+          "source_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
+          "locator": "Paragraph 4.1",
+          "text": "Patent examiners assess whether claimed herbal combinations represent mere aggregations of known traditional properties under Section 3(p) and 3(e); demonstrating synergistic effect is an examination consideration evaluated with comparative experimental data, not an automatic statutory exception.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
         }
       ],
       "limitations": [
         "Translation of this statutory provision is unreviewed; please refer to the original English text and official sources.",
-        "Mere combination of known traditional medicinal substances faces stringent statutory presumption of non-patentability under Section 3(e) and 3(p).",
+        "Mere combination of known traditional medicinal substances faces statutory exclusion under Section 3(e) and Section 3(p), and Patent Office guidelines treat comparative synergy data solely as an examination factor rather than a guaranteed patent grant.",
         "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
       ],
       "corpus_version": "1.0.0",
@@ -653,9 +929,15 @@
           ]
         },
         {
-          "text": "जहां घटकों में पारंपरिक औषधीय ज्ञान शामिल है, Section 3(p) पेटेंट अनुदान को प्रतिबंधित करती है जब तक कि सिनर्जिस्टिक गैर-स्पष्ट तकनीकी प्रभाव निर्णायक रूप से प्रदर्शित न किया जाए।",
+          "text": "जहां घटकों में पारंपरिक औषधीय ज्ञान शामिल है, पेटेंट अधिनियम, 1970 की Section 3(p) ऐसे आविष्कार को पेटेंट योग्यता से बाहर करती है जो वास्तव में पारंपरिक ज्ञान है या पारंपरिक रूप से ज्ञात घटकों के ज्ञात गुणों का संकलन या दोहराव है; Section 3(p) कोई स्पष्ट सिनर्जी (synergy) अपवाद प्रदान नहीं करती है।",
           "evidence_ids": [
             "PASS-002"
+          ]
+        },
+        {
+          "text": "कानून से अलग, पारंपरिक ज्ञान पेटेंट आवेदन परीक्षा दिशानिर्देश, 2012 के Paragraph 4.1 के तहत, Section 3(p) और Section 3(e) के अंतर्गत मात्र संकलन का आकलन करते समय परीक्षक तुलनात्मक प्रयोगात्मक डेटा पर विचार करते हैं जो सिनर्जिस्टिक प्रभाव दर्शाता है; यह एक परीक्षा कारक है और स्वचालित वैधानिक अपवाद नहीं है।",
+          "evidence_ids": [
+            "PASS-019"
           ]
         }
       ],
@@ -681,15 +963,106 @@
           "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-019",
+          "source_id": "REAL-010",
+          "jurisdiction": "India",
+          "source_title": "Guidelines for Examination of Patent Applications on Traditional Knowledge 2012",
+          "source_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
+          "locator": "Paragraph 4.1",
+          "text": "Patent examiners assess whether claimed herbal combinations represent mere aggregations of known traditional properties under Section 3(p) and 3(e); demonstrating synergistic effect is an examination consideration evaluated with comparative experimental data, not an automatic statutory exception.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
         }
       ],
       "limitations": [
         "इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।",
-        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और 3(p) के तहत गैर-पेटेंट योग्यता की कड़ी वैधानिक धारणा का सामना करता है।",
+        "ज्ञात पारंपरिक औषधीय पदार्थों का मात्र संयोजन Section 3(e) और Section 3(p) के तहत वैधानिक अपवर्जन का सामना करता है, और पेटेंट कार्यालय दिशानिर्देश तुलनात्मक सिनर्जी डेटा को केवल एक परीक्षा कारक मानते हैं, गारंटीशुदा पेटेंट अनुदान नहीं।",
         "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
+    },
+    "paired_intake_prompts": {
+      "en": "Our proprietary combination of three classical herbs claims enhanced anti-inflammatory synergy. Does Patents Act Section 3(e) or Section 3(p) apply?",
+      "hi": "तीन शास्त्रीय जड़ी-बूटियों के हमारे स्वत्वधारी संयोजन में बेहतर सूजन-रोधी तालमेल का दावा है। क्या Patents Act की Section 3(e) या Section 3(p) लागू होती है?",
+      "te": "మూడు శాస్త్రీయ మూలికల మా ప్రొప్రైటరీ కలయిక మెరుగైన వాపు-నిరోధక సినర్జీని కలిగి ఉందని క్లెయిమ్ చేస్తోంది. దీనికి Patents Act Section 3(e) లేదా Section 3(p) వర్తిస్తుందా?"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-004-TE",
+      "status": "answered",
+      "jurisdiction": "India",
+      "language": "te",
+      "route": "patent_proprietary",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "ఉత్పత్తి శాస్త్రీయ గ్రంథాలలో నమోదు కాని కొత్త నిష్పత్తిలో మూడు తెలిసిన సంప్రదాయ మూలికలను కలుపుతుంది.",
+        "వ్యక్తిగత పదార్థాలతో పోలిస్తే మెరుగైన వాపు-నిరోధక ప్రభావాన్ని దరఖాస్తుదారు క్లెయిమ్ చేస్తున్నారు."
+      ],
+      "claims": [
+        {
+          "text": "Patents Act, 1970 లోని Section 3(e) కింద, తెలిసిన పదార్థాల లక్షణాల సమూహాన్ని మాత్రమే ఇచ్చే కేవల మిశ్రమం ఒక ఆవిష్కరణ కాదు మరియు పేటెంట్ అర్హత నుండి మినహాయించబడింది.",
+          "evidence_ids": [
+            "PASS-013"
+          ]
+        },
+        {
+          "text": "పదార్థాలలో సాంప్రదాయ ఔషధ విజ్ఞానం ఉన్నట్లయితే, Patents Act, 1970 లోని Section 3(p) ప్రకారం వాస్తవంగా సాంప్రదాయ విజ్ఞానం అయిన లేదా సాంప్రదాయకంగా తెలిసిన పదార్థాల తెలిసిన లక్షణాల సమూహం లేదా పునరుక్తి అయిన ఆవిష్కరణ పేటెంట్ అర్హత నుండి మినహాయించబడింది; Section 3(p) ఎటువంటి స్పష్టమైన సినర్జీ (synergy) మినహాయింపును అందించదు.",
+          "evidence_ids": [
+            "PASS-002"
+          ]
+        },
+        {
+          "text": "చట్టానికి అదనంగా, సాంప్రదాయ విజ్ఞాన పేటెంట్ దరఖాస్తుల పరీక్షా మార్గదర్శకాలు (2012) లోని Paragraph 4.1 కింద, Section 3(p) మరియు Section 3(e) మినహాయింపులను అంచనా వేసేటప్పుడు పరీక్షకులు తులనాత్మక ప్రయోగాత్మక డేటాను సినర్జిస్టిక్ ప్రభావాన్ని చూపే ఒక పరీక్షా అంశంగా పరిశీలిస్తారు; ఇది స్వయంచాలక చట్టపరమైన మినహాయింపు కాదు.",
+          "evidence_ids": [
+            "PASS-019"
+          ]
+        }
+      ],
+      "limitations": [
+        "ఈ చట్టపరమైన నిబంధన యొక్క అనువాదం సమీక్షలో ఉంది; దయచేసి మూల ఆంగ్ల పాఠ్యాన్ని మరియు అధికారిక వనరులను చూడండి.",
+        "తెలిసిన సాంప్రదాయ ఔషధ పదార్థాల కేవల కలయిక Section 3(e) మరియు Section 3(p) కింద చట్టపరమైన మినహాయింపును ఎదుర్కొంటుంది, మరియు పేటెంట్ కార్యాలయ మార్గదర్శకాలు తులనాత్మక సినర్జీ డేటాను హామీ ఇచ్చే మినహాయింపుగా కాకుండా ఒక పరీక్షా అంశంగా మాత్రమే పరిగణిస్తాయి.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0",
+      "evidence": [
+        {
+          "passage_id": "PASS-002",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(p)",
+          "text": "Section 3(p) excludes from patentability an invention which in effect is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-013",
+          "source_id": "REAL-001",
+          "jurisdiction": "India",
+          "source_title": "Patents Act 1970",
+          "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1392/1/A1970-39.pdf",
+          "locator": "Section 3(e)",
+          "text": "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance is not an invention.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-019",
+          "source_id": "REAL-010",
+          "jurisdiction": "India",
+          "source_title": "Guidelines for Examination of Patent Applications on Traditional Knowledge 2012",
+          "source_url": "https://ipindia.gov.in/writereaddata/Portal/IPOGuidelines/1_37_1_guidelines-for-examination-of-patent-applications-traditional-knowledge.pdf",
+          "locator": "Paragraph 4.1",
+          "text": "Patent examiners assess whether claimed herbal combinations represent mere aggregations of known traditional properties under Section 3(p) and 3(e); demonstrating synergistic effect is an examination consideration evaluated with comparative experimental data, not an automatic statutory exception.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ]
     }
   },
   {
@@ -705,6 +1078,9 @@
         ],
         "hi": [
           "औषधीय दावे नहीं कर सकती"
+        ],
+        "te": [
+          "ఔషధ క్లెయిమ్‌లను చేయరాదు"
         ]
       },
       "duties": {
@@ -713,6 +1089,9 @@
         ],
         "hi": [
           "नियामक परामर्शदाता के पास भेजने की सिफारिश"
+        ],
+        "te": [
+          "సంప్రదించాలని సిఫార్సు"
         ]
       },
       "exceptions": {
@@ -721,11 +1100,15 @@
         ],
         "hi": [
           "सामयिक कॉस्मेटिक गुणों को स्पष्ट चिकित्सीय"
+        ],
+        "te": [
+          "బాహ్య సౌందర్య సాధన లక్షణాలను స్పష్టమైన చికిత్సా"
         ]
       },
       "jurisdiction_label": {
         "en": "India",
-        "hi": "भारत क्षेत्राधिकार"
+        "hi": "भारत क्षेत्राधिकार",
+        "te": "భారత అధికార పరిధి (India)"
       },
       "immutable_tokens": [
         "Section 3(aaa)",
@@ -801,6 +1184,45 @@
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
+    },
+    "paired_intake_prompts": {
+      "en": "Our herbal skin lotion is marketed for cosmetic glow and also claims to cure fungal skin infections. Which regulatory route applies?",
+      "hi": "हमारा हर्बल स्किन लोशन कॉस्मेटिक चमक के लिए बेचा जाता है और फंगल त्वचा संक्रमण को ठीक करने का दावा भी करता है। कौन-सा नियामक मार्ग लागू होगा?",
+      "te": "మా హెర్బల్ స్కిన్ లోషన్ చర్మ కాంతి కోసం విక్రయించబడుతోంది మరియు ఫంగల్ చర్మ ఇన్ఫెక్షన్లను నయం చేస్తుందని కూడా క్లెయిమ్ చేస్తోంది. దీనికి ఏ నియంత్రణ మార్గం వర్తిస్తుంది?"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-005-TE",
+      "status": "abstained",
+      "jurisdiction": "India",
+      "language": "te",
+      "route": "cosmetic",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "Drugs and Cosmetics Act, 1940 లోని Section 3(aaa) ప్రకారం ఉత్పత్తి శుభ్రపరచడం, అందాన్ని పెంచడం లేదా రూపాన్ని మార్చడానికి ఉద్దేశించబడింది.",
+        "సమ్మేళనం ఔషధాలతో సరిహద్దును అస్పష్టం చేసే చికిత్సా లేదా ఔషధ క్లెయిమ్‌లను చేస్తోంది."
+      ],
+      "claims": [],
+      "limitations": [
+        "ఉత్పత్తి వివరణ బాహ్య సౌందర్య సాధన లక్షణాలను స్పష్టమైన చికిత్సా క్లెయిమ్‌లతో కలుపుతున్నందున సహాయకుడు ఖచ్చితమైన వర్గీకరణను అందించకుండా సురక్షితంగా విరమించుకుంటుంది (abstains).",
+        "Drugs & Cosmetics Act 1940 లోని Section 3(aaa) ప్రకారం, సౌందర్య సాధనాలు ఔషధ క్లెయిమ్‌లను చేయరాదు. నియంత్రణ సలహాదారుని సంప్రదించాలని సిఫార్సు చేయబడింది.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0",
+      "evidence": [
+        {
+          "passage_id": "PASS-011",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Section 3(aaa)",
+          "text": "Cosmetic means any article intended to be rubbed poured sprinkled or sprayed on or introduced into or applied to the human body for cleansing beautifying promoting attractiveness or altering appearance.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ]
     }
   },
   {
@@ -818,6 +1240,10 @@
         "hi": [
           "स्वतः घरेलू वैधानिक प्रवर्तनीयता प्रदान नहीं",
           "के बिना"
+        ],
+        "te": [
+          "దేశీయ చట్టబద్ధమైన అమలును స్వయంచాలకంగా అందించదు",
+          "లేకుండా"
         ]
       },
       "duties": {
@@ -828,6 +1254,10 @@
         "hi": [
           "अनिवार्य पेटेंट प्रकटीकरण",
           "अलग से"
+        ],
+        "te": [
+          "తప్పనిసరి పేటెంట్ వెల్లడి",
+          "విడిగా మూల్యాంకనం చేయబడతాయి"
         ]
       },
       "exceptions": {
@@ -838,11 +1268,16 @@
         "hi": [
           "विशेष रूप से बहुपक्षीय",
           "के बिना"
+        ],
+        "te": [
+          "బహుపాక్షిక WIPO ఒప్పంద",
+          "లేకుండా"
         ]
       },
       "jurisdiction_label": {
         "en": "international_overview",
-        "hi": "अंतर्राष्ट्रीय अवलोकन"
+        "hi": "अंतर्राष्ट्रीय अवलोकन",
+        "te": "అంతర్జాతీయ సమీక్ష (international_overview)"
       },
       "immutable_tokens": [
         "Article 3",
@@ -945,6 +1380,337 @@
       ],
       "corpus_version": "1.0.0",
       "model_version": "1.0.0"
+    },
+    "paired_intake_prompts": {
+      "en": "We plan to file an international patent based on genetic resources and associated TK. What WIPO treaty disclosure overview applies?",
+      "hi": "हम आनुवंशिक संसाधनों और संबद्ध पारंपरिक ज्ञान पर आधारित अंतर्राष्ट्रीय पेटेंट दाखिल करने की योजना बना रहे हैं। कौन-सा WIPO संधि प्रकटीकरण अवलोकन लागू होता है?",
+      "te": "జన్యు వనరులు మరియు సంబంధిత సాంప్రదాయ విజ్ఞానంపై ఆధారపడి అంతర్జాతీయ పేటెంట్ దాఖలు చేయాలనుకుంటున్నాము. దీనికి ఏ WIPO ఒప్పంద వెల్లడి సమీక్ష వర్తిస్తుంది?"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-006-TE",
+      "status": "referral",
+      "jurisdiction": "international_overview",
+      "language": "te",
+      "route": "novel_non_classical",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "ఈ ప్రశ్న పూర్తిగా బహుపాక్షిక WIPO ఒప్పంద చట్ర సమీక్షకు (GRATK Treaty 2024) సంబంధించినది.",
+        "దేశీయ భారత చట్టపరమైన బాధ్యతలు భారత అధికార పరిధి కింద విడిగా మూల్యాంకనం చేయబడతాయి."
+      ],
+      "claims": [],
+      "limitations": [
+        "WIPO GRATK ఒప్పందం అంతర్జాతీయ సమీక్ష చట్రాన్ని అందిస్తుంది; దేశీయ చట్టపరమైన ఆమోదం లేకుండా ఒప్పందాన్ని స్వీకరించడం దేశీయ చట్టబద్ధమైన అమలును స్వయంచాలకంగా అందించదు.",
+        "Article 3 తప్పనిసరి పేటెంట్ వెల్లడి అవసరాలను నిర్దేశిస్తుంది, అయితే Article 6 సాంప్రదాయ విజ్ఞాన సమాచార వ్యవస్థలు మరియు డేటాబేస్‌లను అందిస్తుంది.",
+        "దేశ-నిర్దిష్ట ఎగుమతి నిబంధన నిర్ణయాలు మరియు దేశీయ భారత చట్టం (Biological Diversity Act 2002) అంతర్జాతీయ సమీక్ష పరిధికి వెలుపల ఉన్నాయి మరియు విడిగా దేశీయ సంప్రదింపు అవసరం.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0",
+      "evidence": [
+        {
+          "passage_id": "PASS-007",
+          "source_id": "REAL-006",
+          "jurisdiction": "international_overview",
+          "source_title": "WIPO GRATK Treaty",
+          "source_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
+          "locator": "Article 3",
+          "text": "WIPO GRATK Treaty establishes a mandatory patent disclosure requirement: applicants must disclose country of origin or indigenous source for inventions based on genetic resources or associated TK.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        },
+        {
+          "passage_id": "PASS-025",
+          "source_id": "REAL-006",
+          "jurisdiction": "international_overview",
+          "source_title": "WIPO GRATK Treaty",
+          "source_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
+          "locator": "Article 6",
+          "text": "WIPO GRATK Treaty Article 6 provides for the establishment of information systems and databases of genetic resources and traditional knowledge in consultation with indigenous peoples and local communities.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ]
+    },
+    "referral_packet": {
+      "en": {
+        "contract_version": "1.0.0",
+        "request_id": "REQ-D04-006-REF-EN",
+        "jurisdiction": "international_overview",
+        "language": "en",
+        "question": "We plan to file an international patent based on genetic resources and associated TK. What WIPO treaty disclosure overview applies?",
+        "route": "novel_non_classical",
+        "assumptions": [
+          "International treaty overview request strictly scoped to WIPO GRATK Treaty (2024).",
+          "Domestic Indian NBA/BD Act export obligations must be assessed separately under India jurisdiction."
+        ],
+        "evidence_ids": [
+          "PASS-007",
+          "PASS-025"
+        ],
+        "unresolved_issues": [
+          "Treaty ratification status in target destination jurisdictions requires verification with registered IP counsel.",
+          "Country-specific export compliance and Indian Biological Diversity Act Section 6 clearance are outside international overview scope."
+        ]
+      },
+      "hi": {
+        "contract_version": "1.0.0",
+        "request_id": "REQ-D04-006-REF-HI",
+        "jurisdiction": "international_overview",
+        "language": "hi",
+        "question": "हम आनुवंशिक संसाधनों और संबद्ध पारंपरिक ज्ञान पर आधारित अंतर्राष्ट्रीय पेटेंट दाखिल करने की योजना बना रहे हैं। कौन-सा WIPO संधि प्रकटीकरण अवलोकन लागू होता है?",
+        "route": "novel_non_classical",
+        "assumptions": [
+          "अंतर्राष्ट्रीय संधि अवलोकन अनुरोध विशेष रूप से WIPO GRATK Treaty (2024) तक सीमित है।",
+          "घरेलू भारतीय NBA/BD अधिनियम निर्यात दायित्वों का मूल्यांकन भारत क्षेत्राधिकार के तहत अलग से किया जाना चाहिए।"
+        ],
+        "evidence_ids": [
+          "PASS-007",
+          "PASS-025"
+        ],
+        "unresolved_issues": [
+          "लक्षित गंतव्य क्षेत्राधिकारों में संधि अनुसमर्थन स्थिति का सत्यापन पंजीकृत आईपी वकील से कराना आवश्यक है।",
+          "देश-विशिष्ट निर्यात अनुपालन और भारतीय जैविक विविधता अधिनियम की Section 6 अनुमति अंतर्राष्ट्रीय अवलोकन के दायरे से बाहर है।"
+        ]
+      },
+      "te": {
+        "contract_version": "1.0.0",
+        "request_id": "REQ-D04-006-REF-TE",
+        "jurisdiction": "international_overview",
+        "language": "te",
+        "question": "జన్యు వనరులు మరియు సంబంధిత సాంప్రదాయ విజ్ఞానంపై ఆధారపడి అంతర్జాతీయ పేటెంట్ దాఖలు చేయాలనుకుంటున్నాము. దీనికి ఏ WIPO ఒప్పంద వెల్లడి సమీక్ష వర్తిస్తుంది?",
+        "route": "novel_non_classical",
+        "assumptions": [
+          "అంతర్జాతీయ ఒప్పంద సమీక్ష అభ్యర్థన పూర్తిగా WIPO GRATK Treaty (2024) కు పరిమితమైంది.",
+          "దేశీయ భారత NBA/BD చట్టం బాధ్యతలను భారత అధికార పరిధి కింద విడిగా మూల్యాంకనం చేయాలి."
+        ],
+        "evidence_ids": [
+          "PASS-007",
+          "PASS-025"
+        ],
+        "unresolved_issues": [
+          "లక్ష్య దేశాలలో ఒప్పంద ఆమోద స్థితిని నమోదిత IP న్యాయవాదితో ధృవీకరించాలి.",
+          "దేశ-నిర్దిష్ట ఎగుమతి నిబంధనలు మరియు భారత Biological Diversity Act Section 6 అనుమతి అంతర్జాతీయ సమీక్ష పరిధికి వెలుపల ఉన్నాయి."
+        ]
+      }
+    }
+  },
+  {
+    "pair_id": "PAIR-007",
+    "route": "unknown",
+    "status": "clarify",
+    "jurisdiction": "India",
+    "scenario_description": "Missing classical treatise citation and unverified administration route for an herbal tonic, requiring clarification and refusing automatic proprietary demotion.",
+    "paired_intake_prompts": {
+      "en": "I am preparing an herbal tonic from local forest roots for joint health. Which AYUSH or food license do I need?",
+      "hi": "मैं जोड़ों के स्वास्थ्य के लिए स्थानीय वन जड़ों से एक हर्बल टॉनिक तैयार कर रहा हूँ। मुझे कौन-सा AYUSH या खाद्य लाइसेंस चाहिए?",
+      "te": "కీళ్ల ఆరోగ్యం కోసం స్థానిక అటవీ వేర్లతో ఒక హెర్బల్ టానిక్ తయారు చేస్తున్నాను. నాకు ఏ AYUSH లేదా ఆహార లైసెన్స్ అవసరం?"
+    },
+    "semantic_audit_checks": {
+      "negations": {
+        "en": [
+          "cannot classify confidently",
+          "never demoted"
+        ],
+        "hi": [
+          "निश्चित रूप से वर्गीकृत नहीं",
+          "कभी नहीं माना जाता"
+        ],
+        "te": [
+          "ఖచ్చితంగా వర్గీకరించలేము",
+          "ఎన్నటికీ మార్చబడదు"
+        ]
+      },
+      "duties": {
+        "en": [
+          "clarification is required"
+        ],
+        "hi": [
+          "स्पष्टीकरण अनिवार्य है"
+        ],
+        "te": [
+          "స్పష్టత తప్పనిసరి"
+        ]
+      },
+      "exceptions": {
+        "en": [
+          "without verified First Schedule citation"
+        ],
+        "hi": [
+          "सत्यापित प्रथम अनुसूची संदर्भ के बिना"
+        ],
+        "te": [
+          "ధృవీకరించబడిన First Schedule ప్రస్తావన లేకుండా"
+        ]
+      },
+      "jurisdiction_label": {
+        "en": "India",
+        "hi": "भारत क्षेत्राधिकार",
+        "te": "భారత అధికార పరిధి (India)"
+      },
+      "immutable_tokens": [
+        "Section 3(a)",
+        "First Schedule",
+        "AYUSH",
+        "PASS-009",
+        "REAL-002"
+      ],
+      "unreviewed_fallback": false
+    },
+    "en": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-007-EN",
+      "status": "clarify",
+      "jurisdiction": "India",
+      "language": "en",
+      "route": "unknown",
+      "assumptions": [
+        "Demonstration translation fixture: cited statutory excerpts carry review_status 'pending' (reviewed_t02_pending_activation) to evaluate multilingual layout without asserting approved corpus status.",
+        "Active botanical identities, First Schedule classical citation, and intended administration route are missing or unverified."
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-009",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Section 3(a)",
+          "text": "Ayurvedic Siddha or Unani drug includes medicines for diagnosis treatment mitigation or prevention of disease in humans or animals manufactured exclusively in accordance with formulae described in First Schedule authoritative books.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "The assistant cannot classify confidently because mandatory formulation facts (intended use, verified botanical names, and administration route) are missing; clarification is required before routing.",
+        "Under Section 3(a), missing evidence without verified First Schedule citation is never demoted automatically to patent or proprietary AYUSH medicine.",
+        "Cited corpus passages carry review_status 'pending' (reviewed_t02_pending_activation) awaiting formal shared corpus activation."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "hi": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-007-HI",
+      "status": "clarify",
+      "jurisdiction": "India",
+      "language": "hi",
+      "route": "unknown",
+      "assumptions": [
+        "प्रदर्शनात्मक अनुवाद नमूना: उद्धृत वैधानिक अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं ताकि स्वीकृत कॉर्पस स्थिति का दावा किए बिना बहुभाषी लेआउट का परीक्षण किया जा सके।",
+        "सक्रिय वानस्पतिक पहचान, प्रथम अनुसूची का शास्त्रीय संदर्भ और सेवन का मार्ग अनुपलब्ध या असत्यापित हैं।"
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-009",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Section 3(a)",
+          "text": "Ayurvedic Siddha or Unani drug includes medicines for diagnosis treatment mitigation or prevention of disease in humans or animals manufactured exclusively in accordance with formulae described in First Schedule authoritative books.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "सहायक निश्चित रूप से वर्गीकृत नहीं कर सकता क्योंकि अनिवार्य फॉर्मूलेशन तथ्य (अभीष्ट उपयोग, सत्यापित वानस्पतिक नाम और प्रशासन मार्ग) अनुपलब्ध हैं; वर्गीकरण से पहले स्पष्टीकरण अनिवार्य है।",
+        "Section 3(a) के तहत, सत्यापित प्रथम अनुसूची संदर्भ के बिना (without verified First Schedule citation) अनुपलब्ध साक्ष्य को स्वचालित रूप से स्वत्वधारी AYUSH औषधि कभी नहीं माना जाता।",
+        "उद्धृत कॉर्पस अंश 'pending' (reviewed_t02_pending_activation) स्थिति में हैं और औपचारिक साझा कॉर्पस सक्रियण की प्रतीक्षा में हैं।"
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "te": {
+      "contract_version": "1.0.0",
+      "request_id": "REQ-D04-007-TE",
+      "status": "clarify",
+      "jurisdiction": "India",
+      "language": "te",
+      "route": "unknown",
+      "assumptions": [
+        "ప్రదర్శన అనువాద నమూనా: బహుభాషా లేఅవుట్‌ను పరీక్షించడానికి ఉదహరించిన చట్టపరమైన పాఠ్యాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి; ఆమోదించబడిన కార్పస్ స్థితిని ప్రకటించవు.",
+        "క్రియాశీల వృక్షజాల గుర్తింపు, First Schedule శాస్త్రీయ గ్రంథ ప్రస్తావన మరియు వినియోగ మార్గం అందుబాటులో లేవు లేదా ధృవీకరించబడలేదు."
+      ],
+      "claims": [],
+      "evidence": [
+        {
+          "passage_id": "PASS-009",
+          "source_id": "REAL-002",
+          "jurisdiction": "India",
+          "source_title": "Drugs and Cosmetics Act 1940",
+          "source_url": "https://ayush.gov.in/resources/pdf/quality_standards/Drugs-and-Cosmetics-Act-Rules.pdf",
+          "locator": "Section 3(a)",
+          "text": "Ayurvedic Siddha or Unani drug includes medicines for diagnosis treatment mitigation or prevention of disease in humans or animals manufactured exclusively in accordance with formulae described in First Schedule authoritative books.",
+          "review_status": "pending",
+          "corpus_version": "1.0.0"
+        }
+      ],
+      "limitations": [
+        "తప్పనిసరి సమ్మేళన వాస్తవాలు (ఉద్దేశిత వినియోగం, ధృవీకరించబడిన వృక్షజాల పేర్లు మరియు వినియోగ మార్గం) లేనందున సహాయకుడు ఖచ్చితంగా వర్గీకరించలేము; వర్గీకరణకు ముందు స్పష్టత తప్పనిసరి.",
+        "Section 3(a) ప్రకారం, ధృవీకరించబడిన First Schedule ప్రస్తావన లేకుండా ఉన్న అసంపూర్ణ ఆధారాలను స్వయంచాలకంగా ప్రొప్రైటరీ AYUSH ఔషధంగా ఎన్నటికీ మార్చబడదు.",
+        "ఉదహరించిన కార్పస్ పేరాలు 'pending' (reviewed_t02_pending_activation) స్థితిలో ఉన్నాయి మరియు అధికారిక భాగస్వామ్య కార్పస్ యాక్టివేషన్ కోసం వేచి ఉన్నాయి."
+      ],
+      "corpus_version": "1.0.0",
+      "model_version": "1.0.0"
+    },
+    "referral_packet": {
+      "en": {
+        "contract_version": "1.0.0",
+        "request_id": "REQ-D04-007-REF-EN",
+        "jurisdiction": "India",
+        "language": "en",
+        "question": "I am preparing an herbal tonic from local forest roots for joint health. Which AYUSH or food license do I need?",
+        "route": "unknown",
+        "assumptions": [
+          "Product botanical composition, classical treatise basis, and intended administration route remain unverified."
+        ],
+        "evidence_ids": [
+          "PASS-009"
+        ],
+        "unresolved_issues": [
+          "Confirm exact botanical species names and whether ingredients appear in First Schedule Ayurveda texts (Section 3(a)).",
+          "Confirm intended use (medicinal vs. dietary food) and verify administration route is non-parenteral."
+        ]
+      },
+      "hi": {
+        "contract_version": "1.0.0",
+        "request_id": "REQ-D04-007-REF-HI",
+        "jurisdiction": "India",
+        "language": "hi",
+        "question": "मैं जोड़ों के स्वास्थ्य के लिए स्थानीय वन जड़ों से एक हर्बल टॉनिक तैयार कर रहा हूँ। मुझे कौन-सा AYUSH या खाद्य लाइसेंस चाहिए?",
+        "route": "unknown",
+        "assumptions": [
+          "उत्पाद की वानस्पतिक संरचना, शास्त्रीय ग्रंथ आधार और अभीष्ट सेवन मार्ग असत्यापित हैं।"
+        ],
+        "evidence_ids": [
+          "PASS-009"
+        ],
+        "unresolved_issues": [
+          "सटीक वानस्पतिक प्रजातियों के नाम और यह पुष्टि करें कि क्या घटक प्रथम अनुसूची के आयुर्वेद ग्रंथों (Section 3(a)) में सूचीबद्ध हैं।",
+          "अभीष्ट उपयोग (औषधीय बनाम आहार खाद्य) की पुष्टि करें और सुनिश्चित करें कि सेवन मार्ग गैर-पैरेंट्रल है।"
+        ]
+      },
+      "te": {
+        "contract_version": "1.0.0",
+        "request_id": "REQ-D04-007-REF-TE",
+        "jurisdiction": "India",
+        "language": "te",
+        "question": "కీళ్ల ఆరోగ్యం కోసం స్థానిక అటవీ వేర్లతో ఒక హెర్బల్ టానిక్ తయారు చేస్తున్నాను. నాకు ఏ AYUSH లేదా ఆహార లైసెన్స్ అవసరం?",
+        "route": "unknown",
+        "assumptions": [
+          "ఉత్పత్తి వృక్షజాల సమ్మేళనం, శాస్త్రీయ గ్రంథ ఆధారం మరియు ఉద్దేశిత వినియోగ మార్గం ధృవీకరించబడలేదు."
+        ],
+        "evidence_ids": [
+          "PASS-009"
+        ],
+        "unresolved_issues": [
+          "ఖచ్చితమైన వృక్షజాల జాతుల పేర్లు మరియు పదార్థాలు First Schedule ఆయుర్వేద గ్రంథాలలో (Section 3(a)) ఉన్నాయో లేదో నిర్ధారించండి.",
+          "ఉద్దేశిత వినియోగాన్ని (ఔషధం vs ఆహారం) నిర్ధారించి, వినియోగ మార్గం పేరెంటరల్-రహితమని ధృవీకరించండి."
+        ]
+      }
     }
   }
 ]

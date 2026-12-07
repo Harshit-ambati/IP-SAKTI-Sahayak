@@ -2,7 +2,7 @@
   "brand": {
     "title": "IP-SAKTI Sahayak (आईपी-शक्ति सहायक)",
     "subtitle": "आयुर्वेद में बौद्धिक संपदा और विनियामक जानकारी के लिए बहुभाषी, स्रोत-उद्धृत सहायक",
-    "version_tag": "v1.0.0-phase2",
+    "version_tag": "v1.0.0-rc-d05",
     "scope_badge": "सीमित विनियामक दायरा (Bounded Regulatory Scope)"
   },
   "nav": {
@@ -234,13 +234,13 @@
     "out_of_scope_desc": "विदेशी देश-विशिष्ट निर्यात अनुपालन (उदा. US FDA, EU EMA) और वाणिज्यिक पेटेंट मंजूरी (Freedom-to-Operate) प्रणाली के सत्यापित दायरे से बाहर हैं।",
     "clarification_title": "अनिवार्य फॉर्मूलेशन तथ्यों का अभाव (Missing Mandatory Facts)",
     "clarification_desc": "आवश्यक वैधानिक मानदंडों का मूल्यांकन नहीं किया जा सका क्योंकि अनिवार्य फॉर्मूलेशन तथ्य छूट गए थे या अस्पष्ट थे। कृपया नीचे आवश्यक जानकारी प्रदान करें।",
-    "unverified_translation_title": "असत्यापित अनुवाद सुरक्षा चेतावनी (Unverified Translation Banner)",
+    "unverified_translation_title": "समीक्षाधीन अनुवाद सूचना",
     "unverified_translation_desc": "इस तकनीकी प्रावधान के गतिशील अनुवाद ने दोहरी-समीक्षक स्वीकृति पूर्ण नहीं की है। कानूनी सटीकता बनाए रखने के लिए स्वीकृत अंग्रेजी वैधानिक पाठ प्रदर्शित किया जा रहा है।"
   },
   "referral": {
     "title": "मानव विशेषज्ञ परामर्श पैकेट (Referral Dossier)",
     "subtitle": "आयुष (AYUSH) विनियामक सलाहकार, पंजीकृत पेटेंट एजेंट, या कानूनी वकील के साथ परामर्श के लिए तैयार किया गया संरचित डोजियर।",
-    "download_btn": "परामर्श पैकेट डाउनलोड करें (JSON/PDF)",
+    "download_btn": "परामर्श पैकेट डाउनलोड करें (JSON)",
     "unresolved_issues_title": "अनसुलझे तथ्यात्मक एवं विनियामक मुद्दे (Unresolved Issues)",
     "suggested_practitioners_title": "आधिकारिक सुविधा केंद्र और विनियामक संपर्क बिंदु",
     "practitioners_list": {

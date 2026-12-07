@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
   IP-SAKTI Sahayak — Knowledge Sources & Passage Browser Screen
-  Task: A-03 (Complete source/referral screens and core UI states)
+  Tasks: A-03 (topic/jurisdiction/search filters & exact source lookup) + D-04 (EN/HI/TE URL persistence)
   SYNTHETIC SAMPLE DATA — MOCK_MODE=true.
 -->
 <head>
@@ -13,8 +13,10 @@
 </head>
 <body>
 
-  <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-03 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
+  <a class="skip-link" href="#main" id="skip-link" data-i18n="accessibility.skip_to_content">Skip to main content</a>
+
+  <div class="synthetic-banner" id="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-03/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.
   </div>
 
   <header class="site-header" role="banner">
@@ -29,7 +31,7 @@
         <select id="lang-select" aria-label="Select interface language">
           <option value="en">English</option>
           <option value="hi">हिंदी (Hindi)</option>
-          <option value="regional" disabled>Regional (TBD)</option>
+          <option value="te">తెలుగు (Telugu)</option>
         </select>
       </div>
     </div>
@@ -43,7 +45,12 @@
     <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
   </nav>
 
-  <main class="main-content" id="main" role="main">
+  <main class="main-content" id="main" role="main" tabindex="-1">
+
+    <aside id="regional-review-notice" class="regional-review-notice" role="status" aria-live="polite" hidden>
+      <span aria-hidden="true">ℹ️</span>
+      <strong id="regional-review-notice-text"></strong>
+    </aside>
 
     <div class="card">
       <h2 class="card-title" id="sources-heading">Knowledge Sources &amp; Passages</h2>
@@ -110,7 +117,7 @@
     <p data-i18n="disclaimer.footer_full">
       IP-SAKTI Sahayak provides information, not legal advice. Consult a qualified professional for specific decisions.
     </p>
-    <p class="mt-1">SIH26045 · A-03 · Informational only, not legal advice · Synthetic fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-03/D-04 · Informational only, not legal advice · SYNTHETIC fixture mode.</p>
   </footer>
 
   <script type="module">
@@ -123,17 +130,124 @@
     let _passages = [];
     let _lang = getSavedLanguage();
 
+    const SOURCES_COPY = {
+      en: {
+        syntheticBanner: "⚠ A-03/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — Public UI Availability Gate active.",
+        heading: "Knowledge Sources & Passages",
+        subtitle: "Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.",
+        jurLabel: "Jurisdiction",
+        allOption: "All",
+        topicLabel: "Topic",
+        allTopics: "All topics",
+        searchLabel: "Search",
+        searchPlaceholder: "Filter by ID, title, or locator…",
+        loading: "Loading sources and passages…",
+        errorHeading: "Could not load sources",
+        retry: "Retry",
+        empty: "No matching sources or passages found for this filter.",
+        clearFilters: "Clear filters",
+        sourcesHeading: "Source Documents",
+        passagesHeading: "Evidence Passages",
+        authority: "Authority:",
+        topic: "Topic:",
+        status: "Status:",
+        inspectSource: "Inspect Source",
+        openDrawer: "Open Source Drawer",
+        withheld: "Excerpt withheld until formal activation review.",
+        sourceMissing: (id) => `Source detail for '${id}' was missing or mismatched.`,
+        sourceLoadFailed: (id, msg) => `Failed to load source '${id}': ${msg}`,
+      },
+      hi: {
+        syntheticBanner: "⚠ A-03/D-04 फ़िक्स्चर मोड — सिंथेटिक नमूना डेटा (SYNTHETIC SAMPLE DATA) — सार्वजनिक UI उपलब्धता गेट सक्रिय है।",
+        heading: "ज्ञान स्रोत और प्रावधान अंश",
+        subtitle: "स्रोत रिकॉर्ड और प्रावधान अंश देखें। असक्रिय या सिंथेटिक रिकॉर्ड स्पष्ट रूप से चिह्नित और गेट किए गए हैं।",
+        jurLabel: "न्यायक्षेत्र",
+        allOption: "सभी (All)",
+        topicLabel: "विषय",
+        allTopics: "सभी विषय (All)",
+        searchLabel: "खोजें",
+        searchPlaceholder: "ID, शीर्षक या स्थान से खोजें…",
+        loading: "स्रोत और अंश लोड हो रहे हैं…",
+        errorHeading: "स्रोत लोड नहीं हो सके",
+        retry: "पुनः प्रयास करें",
+        empty: "इस फ़िल्टर के लिए कोई स्रोत या अंश नहीं मिला।",
+        clearFilters: "फ़िल्टर साफ़ करें",
+        sourcesHeading: "स्रोत दस्तावेज़",
+        passagesHeading: "साक्ष्य अंश",
+        authority: "प्राधिकरण:",
+        topic: "विषय:",
+        status: "स्थिति:",
+        inspectSource: "स्रोत विवरण देखें",
+        openDrawer: "उद्धरण पैनल खोलें",
+        withheld: "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।",
+        sourceMissing: (id) => `स्रोत '${id}' का विवरण मेल नहीं खाता या उपलब्ध नहीं है।`,
+        sourceLoadFailed: (id, msg) => `स्रोत '${id}' लोड नहीं हो सका: ${msg}`,
+      },
+      te: {
+        syntheticBanner: "⚠ A-03/D-04 ఫిక్స్చర్ మోడ్ — సింథటిక్ నమూనా డేటా (SYNTHETIC SAMPLE DATA) — పబ్లిక్ UI లభ్యత గేట్ సక్రియంగా ఉంది.",
+        heading: "అధికారిక వనరులు & పాఠ్య భాగాలు (Knowledge Sources)",
+        subtitle: "మూల పత్రాల వివరాలు మరియు పేరాగ్రాఫ్ సారాంశాలను పరిశీలించండి. యాక్టివేట్ కాని లేదా సింథటిక్ రికార్డులు స్పష్టంగా గుర్తించబడి పరిమితం చేయబడ్డాయి.",
+        jurLabel: "అధికార పరిధి",
+        allOption: "అన్నీ (All)",
+        topicLabel: "అంశం (Topic)",
+        allTopics: "అన్ని అంశాలు (All)",
+        searchLabel: "వెతకండి",
+        searchPlaceholder: "ID, శీర్షిక లేదా స్థానం ద్వారా వెతకండి…",
+        loading: "వనరులు మరియు పాఠ్య భాగాలు లోడ్ అవుతున్నాయి…",
+        errorHeading: "వనరులను లోడ్ చేయలేకపోయాము",
+        retry: "మళ్లీ ప్రయత్నించండి",
+        empty: "ఈ ఫిల్టర్‌కు సరిపోయే వనరులు లేదా పాఠ్య భాగాలు కనుగొనబడలేదు.",
+        clearFilters: "ఫిల్టర్లను తొలగించండి",
+        sourcesHeading: "మూల పత్రాలు (Source Documents)",
+        passagesHeading: "సాక్ష్యాధార పాఠ్య భాగాలు (Evidence Passages)",
+        authority: "అధికార సంస్థ:",
+        topic: "అంశం:",
+        status: "స్థితి:",
+        inspectSource: "మూల వివరాలు చూడండి",
+        openDrawer: "సోర్స్ డ్రాయర్ తెరవండి",
+        withheld: "కార్పస్ పాఠ్యం అధికారిక ఆమోద సమీక్ష వరకు నిలిపివేయబడింది.",
+        sourceMissing: (id) => `మూలం '${id}' వివరాలు లేవు లేదా సరిపోలలేదు.`,
+        sourceLoadFailed: (id, msg) => `మూలం '${id}' లోడ్ చేయడంలో విఫలమైంది: ${msg}`,
+      },
+    };
+
     function escHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function formatStatusBadge(rawStatus, isSynthetic, lang) {
+      const s = String(rawStatus || "pending").toLowerCase();
+      if (isSynthetic || s === "synthetic-fixture") {
+        return lang === "hi"
+          ? "सिंथेटिक नमूना (सक्रिय साक्ष्य नहीं)"
+          : lang === "te"
+            ? "సింథటిక్ నమూనా (యాక్టివ్ సాక్ష్యం కాదు)"
+            : "Synthetic Fixture (Not Approved Evidence)";
+      }
+      if (s === "approved") {
+        return lang === "hi" ? "समीक्षित एवं स्वीकृत" : lang === "te" ? "సమీక్షించి ఆమోదించబడింది" : "Reviewed & Approved";
+      }
+      if (s.includes("superseded") || s.includes("omitted") || s === "stale") {
+        return lang === "hi" ? `संशोधित/निलंबित (${rawStatus})` : lang === "te" ? `రద్దు/నిలిపివేత (${rawStatus})` : `Superseded / Omitted (${rawStatus})`;
+      }
+      if (s === "rejected" || s.includes("404") || s.includes("quarantined")) {
+        return lang === "hi" ? `अवरुद्ध/असत्यापित (${rawStatus})` : lang === "te" ? `నిలిపివేత/ధృవీకరించనిది (${rawStatus})` : `Quarantined / Excluded (${rawStatus})`;
+      }
+      return lang === "hi"
+        ? `समीक्षित — सक्रियण लंबित (${rawStatus})`
+        : lang === "te"
+          ? `సమీక్షించబడింది — యాక్టివేషన్ పెండింగ్ (${rawStatus})`
+          : `Pending Activation (${rawStatus})`;
+    }
+
     function populateTopicFilter() {
+      const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
       const sel = document.getElementById("topic-filter");
       const current = sel.value || "ALL";
       const topics = [...new Set(_sources.map(s => s.topic).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="ALL">${_lang === "hi" ? "सभी विषय (All)" : "All topics"}</option>`;
+      sel.innerHTML = `<option value="ALL">${escHtml(copy.allTopics)}</option>`;
       for (const topic of topics) {
         const opt = document.createElement("option");
         opt.value = topic;
@@ -144,36 +258,35 @@
     }
 
     function applyStaticLabels() {
-      const isHi = _lang === "hi";
-      document.getElementById("sources-heading").textContent = isHi ? "ज्ञान स्रोत और प्रावधान अंश" : "Knowledge Sources & Passages";
-      document.getElementById("sources-subtitle").textContent = isHi
-        ? "स्रोत रिकॉर्ड और प्रावधान अंश देखें। असक्रिय या सिंथेटिक रिकॉर्ड स्पष्ट रूप से चिह्नित और गेट किए गए हैं।"
-        : "Inspect source records and passage excerpts. Unactivated or synthetic records are clearly marked and gated.";
-      document.getElementById("lbl-jur-filter").textContent = isHi ? "न्यायक्षेत्र" : "Jurisdiction";
-      document.getElementById("lbl-topic-filter").textContent = isHi ? "विषय" : "Topic";
-      document.getElementById("lbl-source-search").textContent = isHi ? "खोजें" : "Search";
-      document.getElementById("source-search").placeholder = isHi ? "ID, शीर्षक या स्थान से खोजें…" : "Filter by ID, title, or locator…";
-      document.getElementById("loading-msg").textContent = isHi ? "स्रोत और अंश लोड हो रहे हैं…" : "Loading sources and passages…";
-      document.getElementById("error-heading").textContent = isHi ? "स्रोत लोड नहीं हो सके" : "Could not load sources";
-      document.getElementById("retry-btn").textContent = isHi ? "पुनः प्रयास करें" : "Retry";
-      document.getElementById("empty-msg").textContent = isHi ? "इस फ़िल्टर के लिए कोई स्रोत या अंश नहीं मिला।" : "No matching sources or passages found for this filter.";
-      document.getElementById("btn-clear-filters").textContent = isHi ? "फ़िल्टर साफ़ करें" : "Clear filters";
-      document.getElementById("sources-list-heading").textContent = isHi ? "स्रोत दस्तावेज़" : "Source Documents";
-      document.getElementById("passages-list-heading").textContent = isHi ? "साक्ष्य अंश" : "Evidence Passages";
+      const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
+      document.getElementById("synthetic-banner").textContent = copy.syntheticBanner;
+      document.getElementById("sources-heading").textContent = copy.heading;
+      document.getElementById("sources-subtitle").textContent = copy.subtitle;
+      document.getElementById("lbl-jur-filter").textContent = copy.jurLabel;
+      document.getElementById("lbl-topic-filter").textContent = copy.topicLabel;
+      document.getElementById("lbl-source-search").textContent = copy.searchLabel;
+      document.getElementById("source-search").placeholder = copy.searchPlaceholder;
+      document.getElementById("loading-msg").textContent = copy.loading;
+      document.getElementById("error-heading").textContent = copy.errorHeading;
+      document.getElementById("retry-btn").textContent = copy.retry;
+      document.getElementById("empty-msg").textContent = copy.empty;
+      document.getElementById("btn-clear-filters").textContent = copy.clearFilters;
+      document.getElementById("sources-list-heading").textContent = copy.sourcesHeading;
+      document.getElementById("passages-list-heading").textContent = copy.passagesHeading;
     }
 
     function renderAll() {
       applyStaticLabels();
-      const isHi = _lang === "hi";
+      const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
       const jurSelect = document.getElementById("jur-filter");
       const allOpt = jurSelect.querySelector('option[value="ALL"]');
-      if (allOpt) allOpt.textContent = isHi ? "सभी (All)" : "All";
+      if (allOpt) allOpt.textContent = copy.allOption;
       const jur = jurSelect.value;
       const topic = document.getElementById("topic-filter").value;
       const query = (document.getElementById("source-search").value || "").trim().toLowerCase();
 
       const jurBadge = document.getElementById("jurisdiction-badge");
-      jurBadge.textContent = jur === "ALL" ? (isHi ? "सभी" : "All") : jur;
+      jurBadge.textContent = jur === "ALL" ? copy.allOption : jur;
       jurBadge.classList.toggle("international", jur === "International");
 
       const { filteredSources, filteredPassages } = filterSourcesAndPassages(_sources, _passages, {
@@ -202,15 +315,16 @@
         const synthBadge = src.is_synthetic
           ? `<span class="source-not-approved">SYNTHETIC</span>`
           : "";
+        const srcStatusText = formatStatusBadge(src.verification_status, src.is_synthetic, _lang);
         card.innerHTML = `
           <div class="source-card-title">
-            <span class="source-id-badge font-mono">${escHtml(src.source_id)}</span>
-            ${escHtml(src.title)} ${synthBadge}
+            <span class="source-id-badge font-mono">${escHtml(src.source_id || "—")}</span>
+            ${escHtml(src.title || "—")} ${synthBadge}
           </div>
-          <div class="source-meta"><span>${isHi ? "प्राधिकरण:" : "Authority:"}</span> ${escHtml(src.authority)} · <span>${isHi ? "विषय:" : "Topic:"}</span> ${escHtml(src.topic)}</div>
-          <div class="source-meta"><span>${isHi ? "स्थिति:" : "Status:"}</span> ${escHtml(src.verification_status)}</div>
+          <div class="source-meta"><span>${copy.authority}</span> ${escHtml(src.authority || "—")} · <span>${copy.topic}</span> ${escHtml(src.topic || "—")}</div>
+          <div class="source-meta"><span>${copy.status}</span> ${escHtml(srcStatusText)}</div>
           <button type="button" class="btn btn-outline btn-sm mt-1">
-            ${isHi ? "स्रोत विवरण देखें" : "Inspect Source"}
+            ${copy.inspectSource}
           </button>
         `;
         card.querySelector("button").addEventListener("click", async (e) => {
@@ -222,7 +336,7 @@
             } else {
               openUnavailableSourceDrawer(
                 src.source_id,
-                isHi ? `स्रोत '${src.source_id}' का विवरण मेल नहीं खाता या उपलब्ध नहीं है।` : `Source detail for '${src.source_id}' was missing or mismatched.`,
+                copy.sourceMissing(src.source_id),
                 _lang,
                 trigger
               );
@@ -230,7 +344,7 @@
           } catch (err) {
             openUnavailableSourceDrawer(
               src.source_id,
-              isHi ? `स्रोत '${src.source_id}' लोड नहीं हो सका: ${err.message}` : `Failed to load source '${src.source_id}': ${err.message}`,
+              copy.sourceLoadFailed(src.source_id, err.message),
               _lang,
               trigger
             );
@@ -250,25 +364,24 @@
           ? `<span class="source-not-approved">SYNTHETIC</span>`
           : "";
         const excerptText = (!mockActive && !approvedPublic)
-          ? (isHi
-              ? "कॉर्पस अंश औपचारिक सक्रियण समीक्षा तक रोक दिया गया है।"
-              : "Excerpt withheld until formal activation review.")
+          ? copy.withheld
           : pass.paraphrased_content;
 
+        const passStatusText = formatStatusBadge(pass.review_status, pass.is_synthetic, _lang);
         const card = document.createElement("div");
         card.className = "evidence-card";
         card.innerHTML = `
           <div class="evidence-header">
-            <span class="evidence-id-badge">${escHtml(pass.passage_id)}</span>
-            <span class="evidence-source-id">${escHtml(pass.source_id)}</span>
-            <span class="evidence-locator">${escHtml(pass.locator)}</span>
-            <span class="support-badge ${badgeCls}">${escHtml(pass.review_status)}</span>
+            <span class="evidence-id-badge">${escHtml(pass.passage_id || "—")}</span>
+            <span class="evidence-source-id">${escHtml(pass.source_id || "—")}</span>
+            <span class="evidence-locator">${escHtml(pass.locator || "—")}</span>
+            <span class="support-badge ${badgeCls}">${escHtml(passStatusText)}</span>
             ${synthBadge}
           </div>
-          <div class="source-card-title">${escHtml(pass.document_title)} (${escHtml(pass.jurisdiction)})</div>
-          <p class="text-sm text-muted">${escHtml(excerptText)}</p>
+          <div class="source-card-title">${escHtml(pass.document_title || pass.source_id || "—")} (${escHtml(pass.jurisdiction || "—")})</div>
+          <p class="text-sm text-muted">${escHtml(excerptText || "—")}</p>
           <button type="button" class="btn btn-outline btn-sm mt-1">
-            ${isHi ? "उद्धरण पैनल खोलें" : "Open Source Drawer"}
+            ${copy.openDrawer}
           </button>
         `;
         card.querySelector("button").addEventListener("click", (e) => openSourceDrawer(pass, _lang, e.currentTarget));
@@ -311,6 +424,7 @@
 
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
+    applyStaticLabels();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
       populateTopicFilter();
