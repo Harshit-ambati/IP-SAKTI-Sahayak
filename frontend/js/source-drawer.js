@@ -310,6 +310,21 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode
         : "Reviewed & Approved";
     statusBadge.className = "support-badge supported";
     gateNotice.hidden = true;
+  } else if (
+    /out_of_scope|quarantined|404|superseded|omitted|excluded|rejected|stale/i.test(String(reviewStatus))
+  ) {
+    statusBadge.textContent = isHi
+      ? `बहिष्कृत / संगरोधित / संशोधित (${reviewStatus})`
+      : isTe
+        ? `మినహాయించబడింది / క్వారంటైన్ / రద్దు (${reviewStatus})`
+        : `Excluded / Quarantined / Superseded (${reviewStatus})`;
+    statusBadge.className = "support-badge insufficient";
+    gateNotice.hidden = false;
+    gateNotice.textContent = isHi
+      ? "कॉर्पस नियामक सीमा: यह अभिलेख सक्रिय उत्तर सूचकांक से बहिष्कृत, संगरोधित या संशोधित है।"
+      : isTe
+        ? "కార్పస్ పరిమితి గమనిక: ఈ రికార్డు చురుకైన సమాధాన సూచిక నుండి మినహాయించబడింది, క్వారంటైన్ చేయబడింది లేదా రద్దు చేయబడింది."
+        : "Corpus Safety Gate: this record is excluded, quarantined, unverified, or superseded and must not be served as current-law answer evidence.";
   } else {
     statusBadge.textContent = isHi
       ? `सक्रियण लंबित / सिंथेटिक (${reviewStatus})`

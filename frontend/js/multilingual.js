@@ -215,9 +215,18 @@ export function createEvidenceCard(passage, lang = 'en') {
   const sid = passage?.source_id || '—';
   const loc = passage?.locator || '—';
   const revStatus = passage?.review_status || 'pending';
+  const rawStatusLower = String(revStatus || "").toLowerCase();
   const mappedStatusKey = revStatus.startsWith('reviewed_') && revStatus.endsWith('_pending_activation')
     ? 'pending'
-    : (revStatus.includes('superseded') || revStatus === 'omitted_superseded_gsr360e' ? 'stale' : revStatus);
+    : (rawStatusLower.includes('superseded') || rawStatusLower.includes('omitted') || rawStatusLower === 'stale'
+      ? 'stale'
+      : (rawStatusLower.includes('out_of_scope') ||
+         rawStatusLower.includes('404') ||
+         rawStatusLower.includes('quarantined') ||
+         rawStatusLower.includes('excluded') ||
+         rawStatusLower === 'rejected'
+        ? 'rejected'
+        : revStatus));
 
   const card = document.createElement('div');
   card.className = 'evidence-card';

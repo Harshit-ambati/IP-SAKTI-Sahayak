@@ -69,13 +69,13 @@ const STRINGS = {
       "English, Hindi (हिंदी), and Telugu (తెలుగు) core experience with identical citation IDs",
     ],
     home_corpus_note:
-      "Corpus baseline (T-01–T-03 merged; T-04 in review): 20 source records and 37 staged passages in data/corpus/; H-02 enables 3 passages in SQLite (frontend currently runs in MOCK_MODE=true unless connected to local backend).",
+      "Corpus baseline (T-01–T-04 merged): 21 official-source records and 39 passages in data/corpus/; H-02 activates 3 passages in SQLite with manifest-driven refresh (Issue #35 merged), while quarantined/unverified records remain excluded (frontend currently runs in MOCK_MODE=true unless connected to local backend).",
     home_status_heading: "System status",
     home_status_corpus_label: "Corpus version:",
     home_status_model_label: "Model version:",
     home_status_lang_label: "Active language:",
     home_status_lang_review_note:
-      "English, Hindi & Telugu core UI strings (D-01–D-04) team-reviewed (not external legal certification); unreviewed dynamic responses fall back to English.",
+      "English, Hindi & Telugu core UI strings (D-01–D-05 merged; D-06 verified) are team-reviewed (not external legal certification); unreviewed dynamic responses fall back to English.",
 
     // Scope screen
     scope_heading: "What this system can and cannot do",
@@ -280,12 +280,12 @@ const STRINGS = {
       "अंग्रेज़ी, हिंदी और तेलुगु (తెలుగు) में समान उद्धरण पहचान (Passage IDs) के साथ सहायता",
     ],
     home_corpus_note:
-      "कॉर्पस आधारभूत स्थिति (T-01–T-03 मर्ज; T-04 समीक्षाधीन): data/corpus/ में 20 स्रोत रिकॉर्ड और 37 अनुच्छेद संकलित हैं; H-02 द्वारा SQLite में 3 अनुच्छेद सक्रिय हैं (फ़्रंटएंड MOCK_MODE=true में चल रहा है)।",
+      "कॉर्पस आधारभूत स्थिति (T-01–T-04 मर्ज): data/corpus/ में 21 आधिकारिक स्रोत रिकॉर्ड और 39 अनुच्छेद संकलित हैं; H-02 द्वारा SQLite में 3 अनुच्छेद सक्रिय हैं और संगरोधित/असत्यापित रिकॉर्ड बहिष्कृत हैं (फ़्रंटएंड MOCK_MODE=true में चल रहा है)।",
     home_status_heading: "सिस्टम स्थिति",
     home_status_corpus_label: "कॉर्पस संस्करण:",
     home_status_model_label: "मॉडल संस्करण:",
     home_status_lang_label: "सक्रिय भाषा:",
-    home_status_lang_review_note: "अंग्रेज़ी, हिंदी और तेलुगु मुख्य UI स्ट्रिंग्स (D-01–D-04) टीम द्वारा समीक्षित हैं (बाहरी कानूनी प्रमाणन नहीं); असमीक्षित गतिशील उत्तर अंग्रेज़ी में दिखते हैं।",
+    home_status_lang_review_note: "अंग्रेज़ी, हिंदी और तेलुगु मुख्य UI स्ट्रिंग्स (D-01–D-05 मर्ज; D-06 सत्यापित) टीम द्वारा समीक्षित हैं (बाहरी कानूनी प्रमाणन नहीं); असमीक्षित गतिशील उत्तर अंग्रेज़ी में दिखते हैं।",
 
     scope_heading: "यह प्रणाली क्या कर सकती है और क्या नहीं कर सकती",
     scope_subtitle: "अपना प्रश्न जमा करने से पहले कृपया इसे पढ़ें।",
@@ -484,12 +484,12 @@ const STRINGS = {
       "ఆంగ్లం, హిందీ (हिंदी) మరియు తెలుగు (తెలుగు) భాషలలో ఒకే విధమైన సైటేషన్ ID లతో మార్గదర్శనం",
     ],
     home_corpus_note:
-      "కార్పస్ ప్రాథమిక స్థితి (T-01–T-03 విలీనం; T-04 సమీక్షలో): data/corpus/ లో 20 వనరుల రికార్డులు మరియు 37 పేరాలు ఉన్నాయి; H-02 ద్వారా SQLite లో 3 పేరాలు సక్రియంగా ఉన్నాయి (ఫ్రంటెండ్ MOCK_MODE=true లో ఉంది).",
+      "కార్పస్ ప్రాథమిక స్థితి (T-01–T-04 విలీనం): data/corpus/ లో 21 అధికారిక వనరుల రికార్డులు మరియు 39 పేరాలు ఉన్నాయి; H-02 ద్వారా SQLite లో 3 పేరాలు సక్రియంగా ఉండగా, క్వారంటైన్/ధృవీకరించని రికార్డులు మినహాయించబడ్డాయి (ఫ్రంటెండ్ MOCK_MODE=true లో ఉంది).",
     home_status_heading: "సిస్టమ్ స్థితి",
     home_status_corpus_label: "కార్పస్ వెర్షన్:",
     home_status_model_label: "మోడల్ వెర్షన్:",
     home_status_lang_label: "సక్రియ భాష:",
-    home_status_lang_review_note: "ఆంగ్లం, హిందీ & తెలుగు కోర్ UI స్ట్రింగ్స్ (D-01–D-04) టీమ్ ద్వారా సమీక్షించబడ్డాయి (బాహ్య చట్టపరమైన ధృవీకరణ కాదు); సమీక్షించని డైనమిక్ సమాధానాలు ఆంగ్లంలో చూపబడతాయి.",
+    home_status_lang_review_note: "ఆంగ్లం, హిందీ & తెలుగు కోర్ UI స్ట్రింగ్స్ (D-01–D-05 విలీనం; D-06 ధృవీకరించబడింది) టీమ్ ద్వారా సమీక్షించబడ్డాయి (బాహ్య చట్టపరమైన ధృవీకరణ కాదు); సమీక్షించని డైనమిక్ సమాధానాలు ఆంగ్లంలో చూపబడతాయి.",
 
     scope_heading: "ఈ వ్యవస్థ ఏమి చేయగలదు మరియు ఏమి చేయలేదు",
     scope_subtitle: "మీ ప్రశ్నను సమర్పించే ముందు దయచేసి దీన్ని చదవండి.",

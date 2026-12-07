@@ -1,6 +1,6 @@
 {
-  "schema_version": "d05-fidelity-eval-v1",
-  "task_id": "D-05",
+  "schema_version": "d06-fidelity-eval-v1",
+  "task_id": "D-06",
   "owner": "Deepshika (@deepshikapalepu20)",
   "coordinating_owner": "Sabeena (@syed-sabeena-sultana-27)",
   "legal_certification_claimed": false,
@@ -28,11 +28,11 @@
       "github": "deepshikapalepu20",
       "name": "Deepshika",
       "role": "Capstone Multilingual UX & Glossary Lead (student teammate)",
-      "scope_reviewed": "Controlled glossary, UI string dictionaries, paired fixture authoring, freeze parity, and usability defect fixes (D-01–D-05)"
+      "scope_reviewed": "Controlled glossary, UI string dictionaries, paired fixture authoring, freeze parity, usability defect fixes, and D-06 trilingual regression verification (D-01–D-06)"
     }
   ],
   "frozen_baseline_subset_scores": {
-    "description": "Measured exclusively on the frozen D-05 release-candidate language subset (PAIR-001..PAIR-007, 183 UI keys, 90 glossary terms, 128 strings.js entries). Does not substitute for held-out 30-case benchmark scoring.",
+    "description": "Measured exclusively on the frozen D-06 post-T-04 language subset (PAIR-001..PAIR-007, 183 UI keys, 90 glossary terms, 128 strings.js entries). Does not substitute for held-out 30-case benchmark scoring.",
     "denominators": {
       "paired_scenarios": 7,
       "paired_language_variants_non_en": 14,
@@ -56,7 +56,8 @@
       "hi_claims_verified_by_team": "20/20",
       "te_claims_verified_by_team": "20/20",
       "unresolved_critical_semantic_reversals": "0/40",
-      "te_optional_phrasing_notes_fixed_in_d05": "3/3"
+      "te_optional_phrasing_notes_fixed_in_d05": "3/3",
+      "t04_corpus_sync_items_resolved_in_d06": "PASS-019, PASS-022, PASS-023, source URLs & out_of_scope badge mapping"
     }
   },
   "heldout_30_case_benchmark_scores": {
@@ -78,9 +79,9 @@
     },
     "master_plan_gate": ">= 4/5 average meaning/comprehension rating on available bilingual team review with 0 unresolved critical reversals",
     "blockers": [
-      "Sa-03 30-case multilingual benchmark expansion (10 dev + 20 holdout rendered in hi/te) is not yet merged on main.",
-      "T-04 PR #33 corpus baseline and post-H-02 passage activation remain pending.",
-      "Live UI-to-API integration PR #30 (A-04) and Hindi fallback API PR #37 (Issue #34) remain open."
+      "Sa-03 PR #42 merged 120 English-only canonical cases (language=en); the 30-case Hindi/Telugu paired variants (60 non-EN outputs) scheduled under Sa-05 are not yet generated or scored on main.",
+      "T-04 PR #33 (c7bb99b) and Issue #35 (e93a614) merged corpus refresh, but only 3 passages (PASS-002, PASS-003, PASS-004) are SQLite-activated on main; remaining reviewed T-04 passages await activation.",
+      "Live UI-to-API integration PR #30 (A-04) and live Hindi fallback / non-Latin FTS5 boundary PR #37 (Issue #34) remain open draft PRs."
     ]
   },
   "consenting_user_walkthrough_summary": {
@@ -97,6 +98,11 @@
       "PR #27 optional phrasing notes: Refined PAIR-004, PAIR-005, and PAIR-007 Telugu wording per Thulasi review.",
       "Citation-display audit: Localized openUnavailableSourceDrawer labels and unavailable citation reasons across EN/HI/TE, disabled copy button on UNAVAILABLE state, localized source/passage status badges in sources.html, and guarded missing fields in createEvidenceCard.",
       "Clarity/freshness audit: Removed duplicate '(Ayurveda Aahara)' parentheticals in ui_strings_en.json, clarified unreviewed translation heading, and updated stale T-01/T-02 corpus & D-04 status text in home.html / strings.js."
+    ],
+    "regression_and_sync_fixes_in_d06": [
+      "Post-T-04 PR #33 synchronization: Updated PASS-019 (2012 TK Guidelines title + Paragraph 14 Guiding Principles 2 3 & 6 & Paragraph 15), PASS-022 (Schedule Y Appendix I B), PASS-023 (First Schedule items 1-54 plus 54A-54D), and verified source URLs across paired_answer_fixtures.json and ui_strings_{en,hi,te}.json.",
+      "Quarantined & out-of-scope badge handling: Added localized 'Out of Scope / Excluded' mapping in sources.html, mapped excluded/404/quarantined statuses to 'rejected' in multilingual.js createEvidenceCard, and added insufficient-badge localization in source-drawer.js.",
+      "Home corpus disclosure refresh: Updated home_corpus_note in home.html and strings.js across en/hi/te to reflect merged T-01–T-04 (21 sources, 39 passages, 3 H-02 SQLite active, manifest refresh merged)."
     ]
   }
 }

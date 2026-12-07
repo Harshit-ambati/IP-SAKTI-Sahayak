@@ -40,10 +40,10 @@ def verify_frozen_manifest(repo_root: Path = REPO_ROOT, manifest: dict | None = 
         manifest_path = repo_root / "data" / "translations" / "frozen_language_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    assert manifest.get("manifest_version") == "d05-rc-language-freeze-v1"
-    assert manifest.get("freeze_status") == "frozen_for_release_candidate_d05"
+    assert manifest.get("manifest_version") == "d06-final-language-freeze-v1"
+    assert manifest.get("freeze_status") == "frozen_for_submission_d06"
     assert manifest.get("artifact_byte_normalization") == "utf-8-lf"
-    assert manifest.get("prior_merged_phase", {}).get("merge_commit") == "54c6457b9b6939687e9959f4e6819f560ef3f878"
+    assert manifest.get("prior_merged_phase", {}).get("merge_commit") == "998f0251bea700b26c8725f4d3e5a880535189a1"
 
     digests = manifest.get("artifact_sha256")
     assert isinstance(digests, dict), "Manifest artifact_sha256 must be a mapping"
@@ -89,7 +89,7 @@ def main() -> int:
         dl_label = d["referral"]["download_btn"]
         assert "PDF" not in dl_label, f"ui_strings_{locale}.json still advertises PDF: {dl_label}"
         assert "JSON" in dl_label, f"ui_strings_{locale}.json missing JSON label: {dl_label}"
-        assert d["brand"]["version_tag"] == "v1.0.0-rc-d05", f"Unexpected version_tag in {locale}"
+        assert d["brand"]["version_tag"] == "v1.0.0-d06", f"Unexpected version_tag in {locale}"
 
     en_dict = json.loads((TRANS_DIR / "ui_strings_en.json").read_text(encoding="utf-8"))
     assert "(Ayurveda Aahara)" not in en_dict["intake"]["questions"]["q_food_claim"]["help_text"]
@@ -107,8 +107,8 @@ def main() -> int:
 
     strings_js = (REPO_ROOT / "frontend" / "js" / "strings.js").read_text(encoding="utf-8")
     home_html = (REPO_ROOT / "frontend" / "screens" / "home.html").read_text(encoding="utf-8")
-    assert "T-03 in review" not in strings_js and "12 official-source" not in strings_js
-    assert "T-03 in review" not in home_html and "12 official-source" not in home_html
+    assert "T-04 in review" not in strings_js and "12 official-source" not in strings_js
+    assert "T-04 in review" not in home_html and "12 official-source" not in home_html
     print("[PASS] Verified Issue #36 (JSON/.txt labels), jargon cleanup, and updated corpus/status disclosures")
 
     # 3. Verify Thulasi PR #27 optional Telugu phrasing fixes in paired_answer_fixtures.json
