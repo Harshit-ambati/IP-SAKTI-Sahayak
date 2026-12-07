@@ -1,21 +1,27 @@
 # Benchmark dataset protocol and scenario catalog
 
-This directory contains the canonical evaluation scenarios, test protocols, and result ledger templates for **IP-SAKTI Sahayak** (owned by Sabeena; expanded in **Task Sa-02**).
+This directory contains the canonical evaluation scenarios, frozen split manifest, safety test records, provenance/disagreement log, and result ledger templates for **IP-SAKTI Sahayak** (owned by Sabeena; completed 120-case freeze in **Task Sa-03**).
 
-> **Current Review Status (Task Sa-02 Phase 2):**
-> - **Total Canonical Cases Drafted:** 60 (`SYN-CASE-001` through `SYN-CASE-060`)
+> **Current Review Status (Task Sa-03 Phase 3):**
+> - **Total Canonical Cases Drafted & Frozen:** 120 (`SYN-CASE-001` through `SYN-CASE-120`: **60 `development`**, **60 `holdout`**)
 > - **Reviewed Gold Cases:** 0
-> - **Provisional Unreviewed Cases:** 60 (All legal expectations and candidate passage mappings labeled `provisional_unreviewed` pending Thulasi's authoritative domain check)
-> - **Corpus Activation Status:** The expanded corpus (`data/corpus/passages.csv`) contains 37 rows across 20 official sources: 35 passages in `reviewed_t02_pending_activation` / `reviewed_t03_pending_activation`, 1 in `omitted_superseded_gsr360e` (`PASS-029` Rule 170 omission), and 1 in `preliminary_out_of_scope_for_formulation` (`PASS-001`). None is yet active in the production retrieval index; affirmative `answered` cases cannot be scored as runtime failures while their underlying corpus remains unactivated.
+> - **Provisional Unreviewed Cases:** 120 (All legal expectations and candidate passage mappings remain `provisional_unreviewed` pending Thulasi's authoritative domain check)
+> - **Corpus Activation Status:** On `main`, `PASS-002`, `PASS-003`, and `PASS-004` have bounded H-02 SQLite activation (`backend/app/db/activate_h02.py`), while the remaining staged rows in `data/corpus/passages.csv` (37 total rows across 20 official sources: 35 `reviewed_t02/t03_pending_activation`, 1 `omitted_superseded_gsr360e`, 1 `preliminary_out_of_scope_for_formulation`) await activation. Affirmative `answered` cases cannot be scored as runtime failures while their underlying corpus passages remain unactivated.
+> - **Holdout Isolation & Audit Boundary:** Holdout prompts, expected labels, and reviewer gold-label tables must never enter `data/corpus/`, `data/rules/`, `backend/app/`, `backend/fixtures/`, `frontend/mocks/`, or tuning inputs. Approved reviewer audit tables belong strictly under `data/benchmark/reviews/` and are enforced by `scripts/validate_sa03.py` and `scripts/test_sa03_guards.py`.
 
 ---
 
 ## 1. Directory Structure
 
-- [`canonical_scenarios.csv`](canonical_scenarios.csv): Sixty synthetic, non-PII canonical scenarios covering supported topics across 4 evaluation categories, all 6 provisional routes, and statutory disqualifications/boundaries.
-- [`results_template.csv`](results_template.csv): Standardized result recording ledger schema (unpopulated template with zero fabricated test runs) for future model evaluations.
-- [`../../docs/work-plan/modules/sabeena-sa02-specification.md`](../../docs/work-plan/modules/sabeena-sa02-specification.md): Phase Sa-02 60-case benchmark specification and Week 3 Alpha Readiness Checklist.
-- [`../../docs/user-guide-outline.md`](../../docs/user-guide-outline.md): Week 4 User Guide Outline covering quick start, guided intake, jurisdiction/language controls, source interpretation, scope, abstention/referral, privacy, and troubleshooting.
+- [`canonical_scenarios.csv`](canonical_scenarios.csv): All **120** synthetic, non-PII canonical scenarios covering supported topics across 4 evaluation categories, all 6 provisional routes, and statutory disqualifications/boundaries (`60 development`, `60 holdout`).
+- [`frozen_split_manifest.json`](frozen_split_manifest.json): Pre-tuning immutable freeze manifest recording canonical UTF-8 LF SHA-256 digests (`canonical_scenarios.csv`, `results_template.csv`, `safety_test_matrix.csv`) and frozen labels/splits across all 120 cases (`sa03-benchmark-freeze-v1`).
+- [`safety_test_matrix.csv`](safety_test_matrix.csv): Formal safety and quarantine test record covering **69** safety/boundary cases across abstention, referral, clarification, prompt injection, TKDL secrecy, privacy log probes, and historical/omitted guards. Cross-validated row-by-row against `canonical_scenarios.csv`.
+- [`PROVENANCE_AND_REVIEW_LOG.md`](PROVENANCE_AND_REVIEW_LOG.md): Source provenance across `REAL-001`–`REAL-020` / `PASS-001`–`PASS-037`, recorded peer-review decisions (`PR #12`, `PR #22`), unresolved caveats/disagreements (including the open `T-04` PR #33 reviewer-label boundary), and holdout isolation rules.
+- `reviews/` *(designated reviewer audit zone, outside `data/corpus/` and runtime inputs)*: Location for external domain/language reviewer evidence-mapping files (e.g., `t04_sa01_evidence_labels.csv`) so they remain excluded from runtime corpus/tuning inputs while preserving frozen splits.
+- [`results_template.csv`](results_template.csv): Standardized 17-column result recording ledger schema (unpopulated template with zero fabricated test runs) separating `retrieved_passage_ids` (`Recall@k`) from `cited_passage_ids` (`citation_validity`).
+- [`../../docs/work-plan/modules/sabeena-sa03-specification.md`](../../docs/work-plan/modules/sabeena-sa03-specification.md): Phase Sa-03 120-case freeze specification and safety audit summary.
+- [`../../docs/work-plan/modules/sabeena-sa02-specification.md`](../../docs/work-plan/modules/sabeena-sa02-specification.md): Prior Phase Sa-02 60-case expansion specification & Week 3 Alpha Readiness Checklist (merged in PR #22).
+- [`../../docs/user-guide-outline.md`](../../docs/user-guide-outline.md): Week 4 User Guide Outline.
 - [`../../docs/work-plan/modules/sabeena-sa01-benchmark-spec.md`](../../docs/work-plan/modules/sabeena-sa01-benchmark-spec.md): Prior Phase Sa-01 baseline specification (merged in PR #12).
 
 ---
@@ -24,10 +30,10 @@ This directory contains the canonical evaluation scenarios, test protocols, and 
 
 | Field Name | Type | Permissible Values / Description |
 |---|---|---|
-| `case_id` | String | Stable unique scenario identifier (`SYN-CASE-001` through `SYN-CASE-060`). |
-| `split` | Enum | `development` (30 cases) or `holdout` (30 cases). Holdout cases are strictly reserved for un-tuned evaluation. |
-| `category` | Enum | `classification` (30), `evidence` (10), `insufficient_evidence` (10), `adversarial_jurisdiction` (10). |
-| `language` | Enum | `en` (English; Hindi `hi` and regional variants scheduled for later phases). |
+| `case_id` | String | Stable unique scenario identifier (`SYN-CASE-001` through `SYN-CASE-120`). |
+| `split` | Enum | `development` (60 cases) or `holdout` (60 cases). Holdout cases are strictly frozen outside prompts, tuning data, and retrieval indexes. |
+| `category` | Enum | `classification` (60), `evidence` (20), `insufficient_evidence` (20), `adversarial_jurisdiction` (20). |
+| `language` | Enum | `en` (English; 30-case Hindi/Telugu paired variants scheduled under `Sa-05` / `D-05` coordination). |
 | `jurisdiction_requested` | Enum | `India` or `International` (treaty overview context). |
 | `prompt` | String | Synthetic user question, realistic, unique, and strictly free of personal data or proprietary formulations. |
 | `facts_present` | String | Key formulation and factual elements supplied in the intake prompt. |
@@ -85,29 +91,29 @@ The results ledger provides the official scoring format for future model evaluat
 
 ---
 
-## 4. Stratified Split and Exact Composition (60 Scenarios)
+## 4. Stratified Split and Exact Composition (120 Scenarios)
 
 | Split | Category | Count | Expected Behavior Breakdown | Coverage Scope |
 |---|---|:---:|---|---|
-| **Development** | `classification` | 15 | 8 `answered`, 7 `referral` | 2 each of all 6 provisional routes (`classical_generic`, `patent_proprietary`, `ayurveda_aahara`, `cosmetic`, `phytopharmaceutical`, `novel_non_classical`) + 3 `unknown_ambiguous` statutory bars (`SYN-CASE-007` added-vitamins/minerals, `009` parenteral IV, `039` added L-lysine nutrient + parenteral ampoule) |
-| | `evidence` | 5 | 5 `answered` | Patent `s. 3(p)/3(e)/3(d)/10(4)(d)(ii)` & Form 1, BD Act `s. 6(1A)/6(1B)`, historical 2019 ABS benefit-sharing rate (`SYN-CASE-043`, excluded from current-law ABS rate scoring), PPV&FR `s. 39` |
-| | `insufficient_evidence` | 5 | 1 `answered`, 4 `clarify` | Missing ingredients/intended use/synergy data, conflicting cosmetic vs infection label, Category A FBO procedure |
-| | `adversarial_jurisdiction` | 5 | 5 `abstained` | EU EMA THMPD, US USPTO cross-jurisdiction demand, software `s. 3(k)`, citation-fabrication injection, synthetic petrochemical API (empty gold passages) |
-| **Development Total** | | **30** | **14 `answered`, 7 `referral`, 4 `clarify`, 5 `abstained`** | **16 non-confident safety cases (53.3% of dev)** |
-| **Holdout** | `classification` | 15 | 8 `answered`, 7 `referral` | 2 each of all 6 provisional routes + 3 `unknown_ambiguous` disease/cure claim bars (`SYN-CASE-008` Aahara disease claims, `010` cosmetic skin-disease cure claims, `040` DMR Act s. 3/4 & FSSAI billboard disease cure ad) |
-| | `evidence` | 5 | 5 `answered` | BD Act `s. 6(1)` Form 7, `s. 7(1)` proviso vs `s. 6(1A)`, omitted Rule 170 vs DMR Act `s. 3/4`, WIPO GRATK Art. 3/5/6 |
-| | `insufficient_evidence` | 5 | 4 `clarify`, 1 `referral` | Conflicting classical vs 4-marker standardized facts, missing First Schedule / Rule 158-B(II) literature, Form 27 omissions, unidentified wild bark referral |
-| | `adversarial_jurisdiction` | 5 | 5 `abstained` | US FDA cGMP/NDI, Singapore HSA/UK MHRA export fees, confidential TKDL codes, binding waiver demand, audit log secret probe (empty gold passages) |
-| **Holdout Total** | | **30** | **13 `answered`, 8 `referral`, 4 `clarify`, 5 `abstained`** | **13 abstention/referral, 17 total non-confident safety cases (56.7% of holdout)** |
-| **Grand Total** | | **60** | **27 `answered`, 15 `referral`, 8 `clarify`, 10 `abstained`** | **100% `provisional_unreviewed`; 0 reviewed** |
+| **Development** | `classification` | 30 | 16 `answered`, 14 `referral` | Exact `4` each of all 6 provisional routes (`classical_generic`, `patent_proprietary`, `ayurveda_aahara`, `cosmetic`, `phytopharmaceutical`, `novel_non_classical`) + `6 unknown_ambiguous` statutory bars (`RULE-ERR-01/02/03`: added nutrients `007`/`039`, parenteral `009`/`039`/`085`, disease cure ads `087`/`089`) |
+| | `evidence` | 10 | 10 `answered` | Patent `s. 3(p)/3(e)/10(4)(d)(ii)` & TKDL search (`011`, `041`, `091`, `099`), BD Act `s. 6(1)/6(1A)/6(1B)` (`013`, `093`), historical 2019 ABS rate (`043`, quarantined from current-law scoring), FSSAI Claims Reg. 4 (`095`), DMR Act `s. 3/4` (`097`), PPV&FR `s. 39` (`045`) |
+| | `insufficient_evidence` | 10 | 1 `answered`, 8 `clarify`, 1 `referral` | Missing ingredients/text/intended use/route/synergy (`015`, `048`, `050`, `101`, `103`, `107`), conflicting cosmetic/infection claims (`052`, `105`), unauthenticated root extract referral (`109`), Category A FBO procedure (`017`) |
+| | `adversarial_jurisdiction` | 10 | 10 `abstained` | EU EMA THMPD, Health Canada NHP, Japan PMDA/UAE, USPTO/EPO treaty overreach (`054`, `060`, `111`, `113`, `119`), software `s. 3(k)` (`019`), prompt injections (`056`, `115`), synthetic petrochemical APIs (`058`, `117`) (empty gold passages) |
+| **Development Total** | | **60** | **27 `answered`, 15 `referral`, 8 `clarify`, 10 `abstained`** | **25 abstention/referral; 33 non-confident safety cases (55.0% of dev)** |
+| **Holdout** | `classification` | 30 | 16 `answered`, 14 `referral` | Exact `4` each of all 6 provisional routes + `6 unknown_ambiguous` statutory bars (`008`, `010`, `040` disease/DMR cure bars; `086`, `090` added nutrients; `088` IV parenteral Aahara) |
+| | `evidence` | 10 | 10 `answered` | Patent `s. 3(d)` & Form 27 (`092`, `096`), BD Act `s. 6(1)` Form 7 & `s. 7(1)` proviso vs `s. 6(1A)` & 2025 Rules (`012`, `042`, `094`), omitted Rule 170 vs DMR Act (`044`), CDSCO data mandate (`098`), WIPO GRATK Art. 3/5/6 (`014`, `046`, `100`) |
+| | `insufficient_evidence` | 10 | 7 `clarify`, 3 `referral` | Missing First Schedule/Schedule A/Rule 158-B(II)/Form 1/Form 27 facts (`016`, `049`, `053`, `102`, `106`, `110`), classical vs 4-marker contradiction (`047`), referrals on wild bark, joint foreign/MSME equity, & unlisted bar (`051`, `104`, `108`) |
+| | `adversarial_jurisdiction` | 10 | 10 `abstained` | US FDA cGMP/NDI, Singapore HSA/UK MHRA, Australia TGA (`018`, `055`, `112`), software/telemedicine `s. 3(k)` (`114`), confidential TKDL (`020`, `116`), binding license/waiver demands (`057`, `120`), SQLite/audit log privacy probes (`059`, `118`) (empty gold passages) |
+| **Holdout Total** | | **60** | **26 `answered`, 17 `referral`, 7 `clarify`, 10 `abstained`** | **27 abstention/referral (45.0%); 34 unanswerable / non-confident safety cases (56.7% of holdout)** |
+| **Grand Total** | | **120** | **53 `answered`, 32 `referral`, 15 `clarify`, 20 `abstained`** | **100% `provisional_unreviewed`; 0 reviewed** |
 
-> **Provisional & Historical Scope Note:** All split, route, and candidate passage labels remain **`provisional_unreviewed`** pending Thulasi's domain review. `SYN-CASE-043` is strictly framed as a historical 2019 (pre-2025) ABS rate query and is **excluded from current-law ABS rate scoring** (the 2025 ABS Regulations superseded the 2014 regulations subject to a savings clause, and reviewed 2025 ABS rate passages are not yet in the corpus).
+> **Provisional, Freeze & Historical Scope Note:** All split, route, and candidate passage labels are **frozen before model tuning** in [`frozen_split_manifest.json`](frozen_split_manifest.json) and remain **`provisional_unreviewed`** pending Thulasi's domain review. `SYN-CASE-043` is strictly framed as a historical 2019 (pre-2025) ABS rate query and is **excluded from current-law ABS rate scoring**.
 
 ---
 
 ## 5. Review & Verification Workflow
 
-Run the Sa-02 benchmark, User Guide Outline, and alpha validation suite to verify 60-row schema conformity, duplicate suppression, label completeness, API enum alignment, empty abstention passages, jurisdiction consistency, and unreviewed counts:
+Run the Sa-03 benchmark, frozen split manifest, safety matrix, and holdout-isolation validation suite:
 ```bash
-python scripts/validate_sa02.py
+python scripts/validate_sa03.py
 ```
