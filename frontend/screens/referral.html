@@ -137,7 +137,7 @@
             Download Referral Packet (JSON)
           </button>
           <button type="button" class="btn btn-outline" id="btn-download-txt">
-            Download Summary (.txt)
+            Download Text Summary (.txt)
           </button>
           <button type="button" class="btn btn-secondary" id="btn-copy-summary">
             Copy Summary
@@ -202,7 +202,8 @@
         provisionsHeading: "Cited Provisions",
         notesLabel: "Optional consultation notes (in-memory only, not saved)",
         notesPlaceholder: "Add any questions you want to ask a consultant before downloading…",
-        downloadTxt: "Download Summary (.txt)",
+        downloadJson: "Download Referral Packet (JSON)",
+        downloadTxt: "Download Text Summary (.txt)",
         copySummary: "Copy Summary",
         startNewQuery: "Start new query",
         noneRecorded: "None recorded",
@@ -228,7 +229,8 @@
         provisionsHeading: "उद्धृत प्रावधान",
         notesLabel: "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में, सहेजा नहीं जाता)",
         notesPlaceholder: "डाउनलोड करने से पहले सलाहकार से पूछने के लिए प्रश्न जोड़ें…",
-        downloadTxt: "सारांश डाउनलोड करें (.txt)",
+        downloadJson: "परामर्श पैकेट डाउनलोड करें (JSON)",
+        downloadTxt: "टेक्स्ट सारांश डाउनलोड करें (.txt)",
         copySummary: "सारांश कॉपी करें",
         startNewQuery: "नया प्रश्न शुरू करें",
         noneRecorded: "कोई दर्ज नहीं",
@@ -254,7 +256,8 @@
         provisionsHeading: "ఉదహరించిన నిబంధనలు",
         notesLabel: "ఐచ్ఛిక సంప్రదింపు గమనికలు (మెమరీలో మాత్రమే, సేవ్ చేయబడవు)",
         notesPlaceholder: "డౌన్‌లోడ్ చేసే ముందు నిపుణుడిని అడగాలనుకునే ప్రశ్నలను జోడించండి…",
-        downloadTxt: "సారాంశాన్ని డౌన్‌లోడ్ చేయండి (.txt)",
+        downloadJson: "సంప్రదింపు నివేదిక డౌన్‌లోడ్ చేయండి (JSON)",
+        downloadTxt: "టెక్స్ట్ సారాంశాన్ని డౌన్‌లోడ్ చేయండి (.txt)",
         copySummary: "సారాంశాన్ని కాపీ చేయండి",
         startNewQuery: "కొత్త ప్రశ్నను ప్రారంభించండి",
         noneRecorded: "ఏవీ నమోదు కాలేదు",
@@ -288,6 +291,7 @@
       document.getElementById("lbl-provisions").textContent = copy.provisionsHeading;
       document.getElementById("lbl-notes").textContent = copy.notesLabel;
       document.getElementById("ref-notes").placeholder = copy.notesPlaceholder;
+      document.getElementById("btn-download-json").textContent = copy.downloadJson;
       document.getElementById("btn-download-txt").textContent = copy.downloadTxt;
       document.getElementById("btn-copy-summary").textContent = copy.copySummary;
       document.getElementById("btn-new-query").textContent = copy.startNewQuery;

@@ -211,11 +211,19 @@ export function createEvidenceCard(passage, lang = 'en') {
   const { lang: effLang } = resolveSupportedLanguage(lang);
   const t = LABELS[effLang];
 
+  const pid = passage?.passage_id || '—';
+  const sid = passage?.source_id || '—';
+  const loc = passage?.locator || '—';
+  const revStatus = passage?.review_status || 'pending';
+  const mappedStatusKey = revStatus.startsWith('reviewed_') && revStatus.endsWith('_pending_activation')
+    ? 'pending'
+    : (revStatus.includes('superseded') || revStatus === 'omitted_superseded_gsr360e' ? 'stale' : revStatus);
+
   const card = document.createElement('div');
   card.className = 'evidence-card';
-  card.id = `evidence-${passage.passage_id}`;
-  card.setAttribute('data-passage-id', passage.passage_id);
-  card.setAttribute('data-source-id', passage.source_id);
+  card.id = `evidence-${pid}`;
+  card.setAttribute('data-passage-id', pid);
+  card.setAttribute('data-source-id', sid);
 
   const header = document.createElement('div');
   header.className = 'evidence-header';
@@ -223,21 +231,21 @@ export function createEvidenceCard(passage, lang = 'en') {
   // ID_IMMUTABLE: passage_id and source_id must remain Latin alphanumeric
   const pidBadge = document.createElement('span');
   pidBadge.className = 'evidence-id-badge';
-  pidBadge.textContent = passage.passage_id;
+  pidBadge.textContent = pid;
 
   const sidBadge = document.createElement('span');
   sidBadge.className = 'evidence-source-id';
-  sidBadge.textContent = passage.source_id;
+  sidBadge.textContent = sid;
 
   // NUMBER_IMMUTABLE: locator (e.g. "Section 3(p)", "Rule 2(eb)")
   const locatorSpan = document.createElement('span');
   locatorSpan.className = 'evidence-locator';
-  locatorSpan.textContent = passage.locator;
+  locatorSpan.textContent = loc;
 
   const statusBadge = document.createElement('span');
-  statusBadge.className = `evidence-status-badge status-${passage.review_status}`;
-  statusBadge.setAttribute('data-status', passage.review_status);
-  statusBadge.textContent = t.status[passage.review_status] || passage.review_status;
+  statusBadge.className = `evidence-status-badge status-${mappedStatusKey}`;
+  statusBadge.setAttribute('data-status', revStatus);
+  statusBadge.textContent = t.status[mappedStatusKey] || revStatus;
 
   header.appendChild(pidBadge);
   header.appendChild(sidBadge);
@@ -249,23 +257,24 @@ export function createEvidenceCard(passage, lang = 'en') {
   const rawUrl = String(passage.source_url || passage.official_url || '').trim();
   const hasValidPortalUrl =
     /^https?:\/\//i.test(rawUrl) && !rawUrl.includes('example.invalid');
+  const sourceTitle = passage?.source_title || passage?.document_title || '—';
   if (hasValidPortalUrl) {
     const link = document.createElement('a');
     link.href = rawUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = passage.source_title;
+    link.textContent = sourceTitle;
     titleEl.appendChild(link);
   } else {
     const titleSpan = document.createElement('span');
-    titleSpan.textContent = passage.source_title || '—';
+    titleSpan.textContent = sourceTitle;
     titleEl.appendChild(titleSpan);
   }
 
   const excerpt = document.createElement('blockquote');
   excerpt.className = 'evidence-excerpt';
   excerpt.setAttribute('lang', 'en'); // Gazette excerpts remain original English text
-  excerpt.textContent = passage.text;
+  excerpt.textContent = passage?.text || passage?.paraphrased_content || '—';
 
   card.appendChild(header);
   card.appendChild(titleEl);
