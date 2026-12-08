@@ -210,18 +210,18 @@ def test_corpus_refresh_preserves_unchanged_stages_changed_withdraws_removed_and
         elif d["source_id"] == "REAL-015":
             d["verification_status"] = "omitted_superseded_gsr360e"
 
-    # Append a brand-new 2025 source
+    # Append a brand-new source and passage not yet in data/corpus/
     docs.append({
-        "source_id": "REAL-021",
+        "source_id": "REAL-901",
         "topic": "biodiversity",
         "authority": "National Biodiversity Authority",
-        "title": "Biological Diversity ABS Regulations 2025",
+        "title": "Synthetic 2026 Biodiversity Supplement",
         "official_url": "https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf",
         "format": "pdf",
         "role": "primary",
         "priority": "required",
         "verification_status": "reviewed_t04_pending_activation",
-        "review_note": "New 2025 ABS Gazette",
+        "review_note": "New staged supplement source",
     })
 
     for p in passages:
@@ -238,17 +238,17 @@ def test_corpus_refresh_preserves_unchanged_stages_changed_withdraws_removed_and
             p["review_status"] = "reviewed_t04_pending_activation"
 
     passages.append({
-        "passage_id": "PASS-038",
-        "source_id": "REAL-021",
+        "passage_id": "PASS-901",
+        "source_id": "REAL-901",
         "jurisdiction": "India",
         "authority": "National Biodiversity Authority",
-        "document_title": "Biological Diversity ABS Regulations 2025",
-        "locator": "Regulation 4(1)",
-        "paraphrased_content": "Turnover slabs under the 2025 ABS Regulations replace the 2014 schedule.",
+        "document_title": "Synthetic 2026 Biodiversity Supplement",
+        "locator": "Supplement Clause 4(1)",
+        "paraphrased_content": "Synthetic 2026 Biodiversity Supplement turnover thresholds await formal review.",
         "source_url": "https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf",
         "source_type": "regulation",
         "review_status": "reviewed_t04_pending_activation",
-        "review_note": "New staged 2025 ABS passage",
+        "review_note": "New staged supplement passage",
     })
 
     manifest_path = _build_manifest_bundle(
@@ -275,11 +275,11 @@ def test_corpus_refresh_preserves_unchanged_stages_changed_withdraws_removed_and
     assert dry_out["dry_run"] is True
     assert "PASS-002" in dry_out["preserved_approved_passages"]
     assert "PASS-015" in dry_out["changed_passages"]
-    assert "PASS-038" in dry_out["staged_passages"]
+    assert "PASS-901" in dry_out["staged_passages"]
     assert "PASS-099" in dry_out["withdrawn_passages"]
     with closing(sqlite3.connect(db_path)) as conn:
         assert conn.execute("SELECT activated FROM passages WHERE passage_id = 'PASS-099'").fetchone()[0] == 1
-        assert conn.execute("SELECT count(*) FROM passages WHERE passage_id = 'PASS-038'").fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM passages WHERE passage_id = 'PASS-901'").fetchone()[0] == 0
 
     # Real run is repeatable (run twice via CLI)
     apply_cmd = [
@@ -292,7 +292,7 @@ def test_corpus_refresh_preserves_unchanged_stages_changed_withdraws_removed_and
 
     assert set(run1["preserved_approved_passages"]) == {"PASS-002", "PASS-003", "PASS-004"}
     assert "PASS-015" in run1["changed_passages"]
-    assert "PASS-038" in run1["staged_passages"]
+    assert "PASS-901" in run1["staged_passages"]
     assert "REAL-099" in run1["withdrawn_sources"]
     assert "PASS-099" in run1["withdrawn_passages"]
     assert "PASS-029" in run1["quarantined_passages"]
@@ -329,22 +329,22 @@ def test_corpus_refresh_preserves_unchanged_stages_changed_withdraws_removed_and
         assert ans_ok.status == AnswerStatusEnum.ANSWERED
         assert any(p.passage_id == "PASS-002" for p in ans_ok.evidence)
 
-        # Changed PASS-015, new PASS-038, quarantined PASS-029, and withdrawn PASS-099 are withheld!
-        for pid in ("PASS-015", "PASS-038", "PASS-029", "PASS-099"):
+        # Changed PASS-015, new PASS-901, quarantined PASS-029, and withdrawn PASS-099 are withheld!
+        for pid in ("PASS-015", "PASS-901", "PASS-029", "PASS-099"):
             row = conn.execute("SELECT activated, review_status FROM passages WHERE passage_id = ?", (pid,)).fetchone()
             assert row["activated"] == 0
             assert lookup(conn, "India", pid)["status"] == "abstained"
         assert conn.execute("SELECT review_status FROM passages WHERE passage_id = 'PASS-099'").fetchone()[0] == "withdrawn"
 
-        # FTS5 index consistency: after explicitly approving new PASS-038, it resolves immediately via FTS5
+        # FTS5 index consistency: after explicitly approving new PASS-901, it resolves immediately via FTS5
         with conn:
-            conn.execute("UPDATE sources SET activated = 1 WHERE source_id = 'REAL-021'")
+            conn.execute("UPDATE sources SET activated = 1 WHERE source_id = 'REAL-901'")
             conn.execute(
-                "UPDATE passages SET activated = 1, review_status = 'approved' WHERE passage_id = 'PASS-038'"
+                "UPDATE passages SET activated = 1, review_status = 'approved' WHERE passage_id = 'PASS-901'"
             )
-        ans_new = lookup(conn, "India", "2025 ABS Regulations")
+        ans_new = lookup(conn, "India", "2026 Biodiversity Supplement")
         assert ans_new["status"] == "answered"
-        assert ans_new["claims"][0]["evidence_ids"] == ["PASS-038"]
+        assert ans_new["claims"][0]["evidence_ids"] == ["PASS-901"]
 
 
 def test_corpus_refresh_rolls_back_on_digest_mismatch_or_rejected_records(tmp_path: Path):
