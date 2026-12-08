@@ -188,8 +188,9 @@ On `frontend/screens/referral.html`, you can:
    - `ENABLE_PERSISTENT_CASE_STORAGE` is **`false` by default** — submitted formulation titles, ingredients, and user questions are never written to persistent storage tables.
    - When `AUDIT_LOG_ENABLED=true`, SQLite table `audit_events` stores only minimal non-identifying telemetry (`audit_id`, `request_id`, `timestamp`, `route`, `jurisdiction`, `evidence_ids`, `versions`, `status`).
 3. **Current Deletion & Retention Status (Honest Milestone Disclosure):**
-   - **Available now:** Automatic browser handoff cleanup (`sessionStorage.removeItem("sakti_answer_ctx")`), zero persistent user-case storage by default, and local SQLite reset (re-initializing local `backend/data/ipsakti_dev.db`).
-   - **Scheduled pending dependency (`Su-03` PR #29 / `Su-04` W7–10):** Server-side `bcrypt` staff RBAC + sanitized `422` error scrubbing are currently open in draft [PR #29](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/29), and automated CLI retention-purge / deletion commands and backup/restore scripts remain scheduled under **`Su-04`**.
+   - **Available now:** Automatic browser handoff cleanup (`sessionStorage.removeItem("sakti_answer_ctx")`) and zero persistent user-case storage by default (`ENABLE_PERSISTENT_CASE_STORAGE = false`).
+   - **Important note on `init_db.py` (no deletion or audit reset):** Running `python backend/app/db/init_db.py` creates missing SQLite tables (`IF NOT EXISTS`) and upserts (`INSERT OR REPLACE`) synthetic fixtures and staged corpus records—it **does not** delete existing `audit_events` rows or wipe `backend/data/ipsakti_dev.db`.
+   - **Scheduled pending dependency (`Su-03` PR #29 / `Su-04` W7–10):** Server-side `bcrypt` staff RBAC + sanitized `422` error scrubbing are currently open in draft [PR #29](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/29), and automated backend retention-purge / deletion CLI commands and backup/restore scripts remain scheduled under **`Su-04`** (not yet implemented on `main`).
 
 ---
 

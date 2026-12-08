@@ -34,7 +34,7 @@ Coordinated with Deepshika (`@deepshikapalepu20`) per `MASTER_PLAN.md` §6 witho
 - **Split Preservation (`10 dev / 20 holdout`):**
   - `development (10)`: `5 classification`, `2 evidence`, `1 insufficient_evidence`, `2 adversarial_jurisdiction` (`4 answered`, `3 referral`, `1 clarify`, `2 abstained`; `9 India`, `1 International`).
   - `holdout (20)`: `10 classification`, `3 evidence`, `3 insufficient_evidence`, `4 adversarial_jurisdiction` (`7 answered`, `7 referral`, `2 clarify`, `4 abstained` -> `11` abstained/referral, `13` non-answerable; `16 India`, `4 International`).
-- **D-05 Alignment:** `10` rows (`MVAR-001`, `002`, `003`, `006`, `008`, `013`, `017`, `018`, `021`, `024`) map directly onto Deepshika's `D-05`-verified `PAIR-001`–`PAIR-007` fixtures in `paired_answer_fixtures.json`; the remaining `20` cases specify required `controlled_glossary_v1.csv` terms and immutable Latin-script statutory tokens (`PASS-xxx`, `Section`/`Rule`/`Regulation` citations) and remain honestly marked `pending_deepshika_hi_te_render_and_review`.
+- **D-05 Alignment:** `7` rows (`MVAR-001`, `003`, `006`, `008`, `018`, `021`, `024`) map cleanly with matching normalized jurisdiction, expected behavior, and route onto Deepshika's `D-05`-verified fixtures (`PAIR-001`, `002`, `004`, `007`) in `paired_answer_fixtures.json`; the remaining `23` rows set `d05_aligned_pair_id = none` and remain `pending_deepshika_hi_te_render_and_review`, using standardized `controlled_glossary_v1.csv` terms, marking quarantined tokens explicitly (`PASS-001 (excluded)`, `PASS-034 (quarantined)`), and preserving immutable Latin-script statutory anchors.
 
 ---
 
