@@ -2,9 +2,9 @@
 <html lang="en">
 <!--
   IP-SAKTI Sahayak — Home / Scope Notice Screen
-  Task: A-01 (Phase 1 skeleton)
-  SYNTHETIC SAMPLE DATA — no real API, no legal content.
-  ALIGNED TO: D-01/D-02 (PR #2, #10), Su-01 (PR #3), H-01 (PR #5). Hindi integration deferred to A-02.
+  Updated for Task D-04: English ('en'), Hindi ('hi'), and Telugu ('te') core UI integration,
+  keyboard accessibility (skip link, :focus-visible, Escape to Home), and honest pending-review notice for Telugu.
+  SYNTHETIC SAMPLE DATA — no real retrieval or legal content.
 -->
 
 <head>
@@ -16,26 +16,28 @@
 
 <body>
 
+  <a class="skip-link" href="#main" id="skip-link">Skip to main content</a>
+
   <!-- Synthetic data notice -->
-  <div class="synthetic-banner" role="status" aria-live="polite">
-    ⚠ A-02 FIXTURE MODE — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
+  <div class="synthetic-banner" id="synthetic-banner" role="status" aria-live="polite">
+    ⚠ A-02/D-04 FIXTURE MODE — SYNTHETIC SAMPLE DATA — No real retrieval. No legal content.
     <a href="../../docs/a-01-dependency-log.md" style="color:#7a4f00;margin-left:0.5rem;">Dependency log</a>
   </div>
 
   <!-- Site header -->
   <header class="site-header" role="banner">
     <div>
-      <h1>IP-SAKTI Sahayak</h1>
-      <div class="tagline">IP and regulatory information for Ayurveda (SIH26045)</div>
+      <h1 id="header-app-name">IP-SAKTI Sahayak</h1>
+      <div class="tagline" id="header-tagline">IP and regulatory information for Ayurveda (SIH26045)</div>
     </div>
     <div class="flex gap-2 flex-wrap" style="align-items:center;">
       <span class="jurisdiction-badge" id="jurisdiction-badge" aria-label="Current jurisdiction: India">India</span>
       <div class="language-selector">
-        <label for="lang-select" class="visually-hidden">Preferred language</label>
-        <select id="lang-select" aria-label="Select language">
-          <option value="en">English</option>
+        <label for="lang-select" id="lang-select-label" class="visually-hidden">Preferred language</label>
+        <select id="lang-select" aria-label="Select interface language">
+          <option value="en" selected>English</option>
           <option value="hi">हिंदी (Hindi)</option>
-          <option value="regional" disabled title="Regional language to be confirmed at kickoff">Regional (TBD)</option>
+          <option value="te">తెలుగు (Telugu)</option>
         </select>
       </div>
     </div>
@@ -49,26 +51,34 @@
     <a href="referral.html" data-i18n="nav.referral">Referral Dossier</a>
   </nav>
 
-  <main class="main-content" id="main" role="main">
+  <main class="main-content" id="main" role="main" tabindex="-1">
+
+    <!-- Telugu / regional reviewer gap disclosure when 'te' is selected -->
+    <aside id="regional-review-notice" class="regional-review-notice" role="status" aria-live="polite" hidden>
+      <span aria-hidden="true">ℹ️</span>
+      <strong id="regional-review-notice-text"></strong>
+    </aside>
 
     <!-- ── SCREEN: Home ─────────────────────────────────────────────── -->
     <section id="screen-home" aria-labelledby="home-heading">
 
       <!-- Hero card -->
       <div class="card">
-        <h2 id="home-heading" class="card-title" style="font-size:1.4rem;">
+        <h2 id="home-heading" class="card-title" style="font-size:1.4rem;" tabindex="-1">
           Welcome to IP-SAKTI Sahayak
         </h2>
-        <p class="card-subtitle">
+        <p class="card-subtitle" id="home-intro">
           Get guided, source-cited information on Ayurvedic IP, biodiversity and product
           regulatory topics — for India and international overview.
         </p>
 
         <div class="disclaimer-box" role="note" aria-label="Scope disclaimer">
-          <strong>Information only, not legal advice.</strong>
-          This system provides publicly available regulatory information.
-          It does not replace a qualified IP or regulatory professional.
-          Evidence coverage or AI confidence is not proof of legal correctness.
+          <strong id="home-disclaimer-strong">Information only, not legal advice.</strong>
+          <span id="home-disclaimer-body">
+            This system provides publicly available regulatory information.
+            It does not replace a qualified IP or regulatory professional.
+            Evidence coverage or AI confidence is not proof of legal correctness.
+          </span>
         </div>
 
         <button class="btn btn-primary" id="btn-start" aria-describedby="scope-note" onclick="showScope()">
@@ -81,39 +91,34 @@
 
       <!-- Feature overview card -->
       <div class="card">
-        <h3 class="card-title">What you can do here</h3>
-        <ul class="scope-list" aria-label="Supported tasks">
+        <h3 class="card-title" id="home-features-heading">What you can do here</h3>
+        <ul class="scope-list" id="home-feature-list" aria-label="Supported tasks">
           <li>Provisional Ayurvedic formulation classification (6 categories + unknown/ambiguous)</li>
           <li>India-focused IP, traditional-knowledge protection, biodiversity and product category questions</li>
           <li>WIPO/treaty overview with official pointers — not country-specific export eligibility</li>
           <li>Cited answers with provision locators, or safe abstention when evidence is missing</li>
           <li>Downloadable referral packet for professional follow-up</li>
-          <li>English, Hindi and one regional language (confirmed at project kickoff)</li>
+          <li>English, Hindi (हिंदी), and Telugu (తెలుగు) core experience with identical citation IDs</li>
         </ul>
 
-        <p class="text-sm text-muted mt-2">
-          <strong>Corpus baseline (T-01/T-02):</strong> 12 official-source document records,
-          25 preliminary passages (activation gate applies; unactivated preliminary rows staged locally).
-          Supported topics and activated corpus coverage are limited; see the scope notice before submitting.
+        <p class="text-sm text-muted mt-2" id="home-corpus-note">
+          Corpus baseline (T-01–T-03 merged; T-04 in review): 20 source records and 37 staged passages in data/corpus/; H-02 enables 3 passages in SQLite (frontend currently runs in MOCK_MODE=true unless connected to local backend).
         </p>
       </div>
 
       <!-- Status / corpus card (probed live via GET /api/v1/health in A-04) -->
       <div class="card" aria-label="System status">
-        <h3 class="card-title" id="status-card-heading">System status</h3>
+        <h3 class="card-title" id="home-status-heading">System status</h3>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;" class="text-sm">
-          <div><strong id="lbl-status-mode">API mode:</strong></div>
-          <div id="status-mode">Checking…</div>
-          <div><strong id="lbl-status-health">Backend health:</strong></div>
-          <div id="status-health">Checking…</div>
-          <div><strong id="lbl-status-version">Backend version:</strong></div>
-          <div id="status-version">—</div>
-          <div><strong id="lbl-status-db">Database / FTS5:</strong></div>
-          <div id="status-db">—</div>
-          <div><strong id="lbl-status-ux">UX strings (D-01/D-02/D-03):</strong></div>
-          <div id="val-status-ux">Merged — EN/HI switcher active</div>
-          <div><strong id="lbl-status-langs">Languages ready:</strong></div>
-          <div id="val-status-langs">English &amp; Hindi</div>
+          <div><strong id="status-corpus-label">Corpus version:</strong></div><div>t04-baseline-v1.1 (manifest)</div>
+          <div><strong id="status-model-label">Model version:</strong></div><div>SQLite FTS5 (retrieval)</div>
+          <div><strong id="lbl-status-mode">API mode:</strong></div><div id="status-mode">Checking…</div>
+          <div><strong id="lbl-status-health">Backend health:</strong></div><div id="status-health">Checking…</div>
+          <div><strong id="lbl-status-version">Backend version:</strong></div><div id="status-version">—</div>
+          <div><strong id="lbl-status-db">Database / FTS5:</strong></div><div id="status-db">—</div>
+          <div><strong>Contracts (H-01):</strong></div><div>Merged PR #5 — contracts/v1/sahayak.schema.json</div>
+          <div><strong>Multilingual (D-01–D-05):</strong></div><div id="status-lang-review-note">English, Hindi &amp; Telugu core UI strings (D-01–D-04) team-reviewed (not external legal certification); unreviewed dynamic responses fall back to English.</div>
+          <div><strong id="status-active-lang-label">Active language:</strong></div><div id="status-active-lang-val">EN</div>
         </div>
       </div>
 
@@ -123,29 +128,30 @@
     <section id="screen-scope" aria-labelledby="scope-heading" hidden>
 
       <div class="card">
-        <!-- FIX-A11Y: tabindex="-1" so .focus() works reliably on programmatic show -->
         <h2 id="scope-heading" class="card-title" tabindex="-1">What this system can and cannot do</h2>
-        <p class="card-subtitle">Please read before submitting your query.</p>
+        <p class="card-subtitle" id="scope-subtitle">Please read before submitting your query.</p>
 
         <div class="disclaimer-box" role="note">
-          This system provides information, not legal advice or regulatory approval.
-          A supported answer means the evidence exists in the corpus — it does not confirm legal
-          correctness, patent eligibility, or compliance.
+          <strong id="scope-warning-strong">Important limitation:</strong>
+          <span id="scope-warning-body">
+            This system provides information, not legal advice or regulatory approval.
+            A supported answer means the evidence exists in the corpus — it does not confirm legal
+            correctness, patent eligibility, or compliance.
+          </span>
         </div>
 
-        <h3 class="scope-can-heading">✓ Within scope</h3>
-        <ul class="scope-list" aria-label="Within scope">
-          <li>Provisional formulation classification: classical/generic; patent-or-proprietary; novel/non-classical;
-            phytopharmaceutical; Ayurveda Aahara; cosmetic; unknown/ambiguous</li>
+        <h3 class="scope-can-heading" id="scope-can-heading">✓ Within scope</h3>
+        <ul class="scope-list" id="scope-can-list" aria-label="Within scope">
+          <li>Provisional formulation classification: classical/generic; patent-or-proprietary; novel/non-classical; phytopharmaceutical; Ayurveda Aahara; cosmetic; unknown/ambiguous</li>
           <li>India-focused patent, TK, ABS and product-category questions backed by official sources</li>
           <li>WIPO/treaty overview and official instrument links</li>
           <li>Cited answers with provision IDs, or safe abstention/referral when evidence is missing or conflicting</li>
           <li>Downloadable referral packet with your query, provisional class, citations and unresolved issues</li>
-          <li>English, Hindi and one regional language (to be confirmed)</li>
+          <li>English, Hindi (हिंदी), and Telugu (తెలుగు) core workflow with invariant citation anchors</li>
         </ul>
 
-        <h3 class="scope-cannot-heading">✗ Outside scope</h3>
-        <ul class="scope-list" aria-label="Outside scope">
+        <h3 class="scope-cannot-heading" id="scope-cannot-heading">✗ Outside scope</h3>
+        <ul class="scope-list" id="scope-cannot-list" aria-label="Outside scope">
           <li>Legal advice, regulatory approval decisions or patentability opinions</li>
           <li>Country-specific export compliance details beyond India / WIPO overview</li>
           <li>Conclusions about patent grant likelihood or legal entitlement</li>
@@ -155,10 +161,10 @@
         </ul>
 
         <div class="mt-3 flex gap-2 flex-wrap">
-          <button class="btn btn-primary" onclick="showIntake()" aria-label="I understand the scope, go to intake form">
+          <button class="btn btn-primary" id="btn-scope-accept" onclick="showIntake()" aria-label="I understand the scope, go to intake form">
             I understand — go to intake
           </button>
-          <button class="btn btn-secondary" onclick="showHome()" aria-label="Go back to home">
+          <button class="btn btn-secondary" id="btn-scope-back" onclick="showHome()" aria-label="Go back to home">
             ← Back to home
           </button>
         </div>
@@ -169,19 +175,128 @@
   </main>
 
   <footer class="site-footer" role="contentinfo">
-    <p>
+    <p id="footer-disclaimer">
       IP-SAKTI Sahayak provides information, not legal advice.
       Consult a qualified professional for specific decisions.
     </p>
     <p class="mt-1">
-      Source corpus: 12 official records, 25 passages (T-01/T-02 baseline; activation gate applies).
-      SIH26045 · A-01 skeleton rev1 · Synthetic data only.
+      SIH26045 · EN / HI / TE · API mode shown above.
     </p>
   </footer>
 
   <script type="module">
     import { healthCheck, isMockMode } from "../js/api.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
+    import { syncModeBanner } from "../js/i18n.js";
+    import { getStrings } from "../js/strings.js";
+    import { getLanguageFromUrl, normalizeLanguage, setState, withLanguageParam } from "../js/state.js";
+
+    let currentLang = getLanguageFromUrl();
+    let healthData = null;
+    let healthError = "";
+
+    function renderHomeStatus() {
+      syncModeBanner(isMockMode(), currentLang);
+      const labels = {
+        en: ["API mode:", "Backend health:", "Backend version:", "Database / FTS5:", "Fixture mode (?mock=1)", "Live API mode", "Checking backend…", "Unavailable", "Connected (live API)"],
+        hi: ["API मोड:", "बैकएंड स्थिति:", "बैकएंड संस्करण:", "डेटाबेस / FTS5:", "फ़िक्स्चर मोड (?mock=1)", "लाइव API मोड", "जाँच हो रही है…", "अनुपलब्ध", "कनेक्टेड (लाइव API)"],
+        te: ["API మోడ్:", "బ్యాకెండ్ స్థితి:", "బ్యాకెండ్ వెర్షన్:", "డేటాబేస్ / FTS5:", "నమూనా మోడ్ (?mock=1)", "లైవ్ API మోడ్", "తనిఖీ చేస్తోంది…", "అందుబాటులో లేదు", "కనెక్ట్ అయింది (లైవ్ API)"],
+      }[currentLang];
+      ["mode", "health", "version", "db"].forEach((key, i) => {
+        document.getElementById(`lbl-status-${key}`).textContent = labels[i];
+      });
+      document.getElementById("status-mode").textContent = isMockMode() ? labels[4] : (healthData ? labels[8] : labels[5]);
+      document.getElementById("status-health").textContent = healthData?.status || (healthError ? labels[7] : labels[6]);
+      document.getElementById("status-version").textContent = healthData?.version || "—";
+      document.getElementById("status-db").textContent = healthData?.database
+        ? `${healthData.database} (FTS5: ${Boolean(healthData.fts5_supported)})`
+        : (healthError || healthData?.note || "—");
+    }
+
+
+    function populateList(el, items) {
+      el.innerHTML = "";
+      for (const txt of items) {
+        const li = document.createElement("li");
+        li.textContent = txt;
+        el.appendChild(li);
+      }
+    }
+
+    function renderLanguage(lang) {
+      currentLang = normalizeLanguage(lang);
+      const t = getStrings(currentLang);
+      document.documentElement.lang = currentLang;
+      renderHomeStatus();
+      setState({ language: currentLang });
+
+      const sel = document.getElementById("lang-select");
+      if (sel.value !== currentLang) sel.value = currentLang;
+
+      document.getElementById("skip-link").textContent = t.skip_to_content;
+      syncModeBanner(isMockMode(), currentLang);
+      document.getElementById("header-app-name").textContent = t.app_name;
+      document.getElementById("header-tagline").textContent = t.app_tagline;
+      document.getElementById("lang-select-label").textContent = t.lang_label;
+
+      document.querySelectorAll(".site-nav a").forEach((a) => {
+        const base = a.getAttribute("href").split("?")[0];
+        a.href = withLanguageParam(base, currentLang);
+        const key = a.getAttribute("data-i18n");
+        if (key === "nav.home") a.textContent = t.nav_home;
+        else if (key === "nav.intake") a.textContent = t.nav_intake;
+        else if (key === "nav.answer") a.textContent = t.nav_answer;
+        else if (key === "nav.sources") a.textContent = t.nav_sources;
+        else if (key === "nav.referral") a.textContent = t.nav_referral;
+      });
+
+      const noticeEl = document.getElementById("regional-review-notice");
+      if (t.regional_review_notice) {
+        document.getElementById("regional-review-notice-text").textContent = t.regional_review_notice;
+        noticeEl.hidden = false;
+      } else {
+        noticeEl.hidden = true;
+      }
+
+      document.getElementById("home-heading").textContent = t.home_heading;
+      document.getElementById("home-intro").textContent = t.home_intro;
+      document.getElementById("home-disclaimer-strong").textContent = t.home_disclaimer_strong;
+      document.getElementById("home-disclaimer-body").textContent = " " + t.home_disclaimer_body;
+      document.getElementById("btn-start").textContent = t.home_start_cta;
+      document.getElementById("scope-note").textContent = t.home_scope_note;
+      document.getElementById("home-features-heading").textContent = t.home_features_heading;
+      populateList(document.getElementById("home-feature-list"), t.home_feature_items);
+      document.getElementById("home-corpus-note").textContent = {
+        en: "T-04 manifest: 21 source records and 39 passages. Only operator-activated, approved passages are eligible for live answers; quarantined records are excluded.",
+        hi: "T-04 मैनिफेस्ट: 21 स्रोत और 39 अंश। लाइव उत्तरों में केवल ऑपरेटर द्वारा सक्रिय और स्वीकृत अंश उपयोग योग्य हैं; संगरोधित अभिलेख बाहर रखे जाते हैं।",
+        te: "T-04 మానిఫెస్ట్: 21 మూలాలు మరియు 39 పేరాలు. ఆపరేటర్ సక్రియం చేసిన, ఆమోదించిన పేరాలు మాత్రమే లైవ్ సమాధానాలకు అర్హం; క్వారంటైన్ రికార్డులు మినహాయించబడతాయి.",
+      }[currentLang];
+
+      document.getElementById("home-status-heading").textContent = t.home_status_heading;
+      document.getElementById("status-corpus-label").textContent = t.home_status_corpus_label;
+      document.getElementById("status-model-label").textContent = t.home_status_model_label;
+      document.getElementById("status-active-lang-label").textContent = t.home_status_lang_label;
+      document.getElementById("status-active-lang-val").textContent = currentLang.toUpperCase();
+      document.getElementById("status-lang-review-note").textContent = t.home_status_lang_review_note;
+
+      document.getElementById("scope-heading").textContent = t.scope_heading;
+      document.getElementById("scope-subtitle").textContent = t.scope_subtitle;
+      document.getElementById("scope-warning-strong").textContent = t.scope_warning_strong;
+      document.getElementById("scope-warning-body").textContent = " " + t.scope_warning_body;
+      document.getElementById("scope-can-heading").textContent = t.scope_can_heading;
+      populateList(document.getElementById("scope-can-list"), t.scope_can_items);
+      document.getElementById("scope-cannot-heading").textContent = t.scope_cannot_heading;
+      populateList(document.getElementById("scope-cannot-list"), t.scope_cannot_items);
+      document.getElementById("btn-scope-accept").textContent = t.scope_accept_cta;
+      document.getElementById("btn-scope-back").textContent = t.scope_back_cta;
+      document.getElementById("footer-disclaimer").textContent = t.footer_disclaimer;
+
+      // Sync URL ?lang= cleanly without storing PII
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("lang", currentLang);
+        window.history.replaceState({}, "", u.toString());
+      } catch (_) {}
+    }
 
     function hideAll() {
       document.getElementById("screen-home").hidden = true;
@@ -192,6 +307,7 @@
       hideAll();
       document.getElementById("screen-home").hidden = false;
       document.title = "IP-SAKTI Sahayak — Home";
+      document.getElementById("home-heading").focus();
     };
 
     window.showScope = function () {
@@ -202,79 +318,25 @@
     };
 
     window.showIntake = function () {
-      window.location.href = "intake.html";
+      window.location.href = withLanguageParam("intake.html", currentLang);
     };
 
-    let _lang = getSavedLanguage();
-    const dict = await loadStrings(_lang);
-    applyI18n(dict, _lang);
-
-    const banner = document.querySelector(".synthetic-banner");
-    const mock = isMockMode();
-    let _healthState = "checking"; // "checking" | "ok" | "error"
-    let _healthData = null;
-    let _healthErr = "";
-
-    function renderHomeStatus() {
-      const isHi = _lang === "hi";
-      syncModeBanner(mock, _lang);
-      document.getElementById("status-card-heading").textContent = isHi ? "सिस्टम स्थिति" : "System status";
-      document.getElementById("lbl-status-mode").textContent = isHi ? "API मोड:" : "API mode:";
-      document.getElementById("lbl-status-health").textContent = isHi ? "बैकएंड स्थिति:" : "Backend health:";
-      document.getElementById("lbl-status-version").textContent = isHi ? "बैकएंड संस्करण:" : "Backend version:";
-      document.getElementById("lbl-status-db").textContent = isHi ? "डेटाबेस / FTS5:" : "Database / FTS5:";
-      document.getElementById("lbl-status-ux").textContent = isHi ? "UX स्ट्रिंग्स (D-01/D-02/D-03):" : "UX strings (D-01/D-02/D-03):";
-      document.getElementById("val-status-ux").textContent = isHi ? "मर्ज — EN/HI स्विचर सक्रिय" : "Merged — EN/HI switcher active";
-      document.getElementById("lbl-status-langs").textContent = isHi ? "उपलब्ध भाषाएं:" : "Languages ready:";
-      document.getElementById("val-status-langs").textContent = isHi ? "अंग्रेज़ी और हिंदी" : "English & Hindi";
-
-      if (_healthState === "checking") {
-        document.getElementById("status-mode").textContent = mock
-          ? (isHi ? "फ़िक्स्चर मोड (?mock=1)" : "Fixture mode (?mock=1)")
-          : (isHi ? "बैकएंड जाँच हो रही है (http://127.0.0.1:8000)…" : "Checking backend (http://127.0.0.1:8000)…");
-        document.getElementById("status-health").textContent = isHi ? "जाँच हो रही है…" : "Checking…";
-      } else if (_healthState === "ok" && _healthData) {
-        document.getElementById("status-mode").textContent = mock
-          ? (isHi ? "फ़िक्स्चर मोड (?mock=1)" : "Fixture mode (?mock=1)")
-          : (isHi ? "कनेक्टेड (http://127.0.0.1:8000)" : "Connected (http://127.0.0.1:8000)");
-        if (!mock && banner) {
-          banner.textContent = isHi
-            ? "ℹ लाइव API मोड — बैकएंड सेवा से कनेक्टेड (केवल सूचनात्मक मार्गदर्शन, कानूनी सलाह नहीं)।"
-            : "ℹ LIVE API MODE — Connected to backend service (informational guidance only, not legal advice).";
-        }
-        document.getElementById("status-health").textContent = _healthData.status || "ok";
-        document.getElementById("status-version").textContent = _healthData.version || "—";
-        document.getElementById("status-db").textContent = _healthData.database
-          ? `${_healthData.database} (FTS5: ${_healthData.fts5_supported ? (isHi ? "हाँ" : "yes") : (isHi ? "नहीं" : "no")})`
-          : (_healthData.note || "mock");
-      } else {
-        document.getElementById("status-mode").textContent = isHi
-          ? "ऑफ़लाइन / अप्राप्य (http://127.0.0.1:8000)"
-          : "Offline / Unreachable (http://127.0.0.1:8000)";
-        if (!mock && banner) {
-          banner.textContent = isHi
-            ? "⚠ लाइव API मोड — बैकएंड अनुपलब्ध; uvicorn शुरू करें या फ़िक्स्चर मोड के लिए ?mock=1 जोड़ें।"
-            : "⚠ LIVE API MODE — Backend unreachable; start uvicorn or append ?mock=1 for fixture mode.";
-        }
-        document.getElementById("status-health").textContent = isHi
-          ? "अप्राप्य — uvicorn शुरू करें या ?mock=1 जोड़ें"
-          : "Unreachable — start uvicorn backend or append ?mock=1";
-        document.getElementById("status-db").textContent = _healthErr;
-      }
-    }
-
-    bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
-      _lang = nextLang;
-      renderHomeStatus();
+    document.getElementById("lang-select").addEventListener("change", function () {
+      renderLanguage(this.value);
     });
 
-    renderHomeStatus();
+    // Keyboard Escape returns from Scope screen back to Home screen
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !document.getElementById("screen-scope").hidden) {
+        window.showHome();
+      }
+    });
+
+    renderLanguage(currentLang);
     try {
-      _healthData = await healthCheck();
-      _healthState = "ok";
+      healthData = await healthCheck();
     } catch (err) {
-      _healthState = "error";
-      _healthErr = err.message;
+      healthError = err.message;
     }
     renderHomeStatus();
   </script>

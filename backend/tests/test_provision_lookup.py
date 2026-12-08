@@ -14,7 +14,7 @@ from app.db.database import get_db, get_db_connection
 from app.main import app
 from backend.app.db.activate_h02 import activate_h02
 from backend.app.db.init_db import seed_fixtures, seed_real_corpus_if_available
-from backend.app.provision_lookup import lookup
+from backend.app.provision_lookup import bind_claim, lookup, retrieve_provisions
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -159,3 +159,74 @@ def test_activation_rolls_back_if_reviewed_record_changes():
 
         assert conn.execute("SELECT count(*) FROM passages WHERE activated = 1").fetchone() == (0,)
         assert conn.execute("SELECT count(*) FROM sources WHERE activated = 1").fetchone() == (0,)
+
+
+def test_h03_semantic_suggestions_cannot_become_claims(monkeypatch, tmp_path):
+    from app.api.routes import provisions
+
+    class TestEncoder:
+        def encode(self, texts):
+            return [(1.0, 0.0)] * len(texts)
+
+        def encode_passages(self, texts):
+            return self.encode(texts)
+
+    path = tmp_path / "h03.sqlite"
+    with closing(get_db_connection(path)) as conn:
+        conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+        seed_real_corpus_if_available(conn)
+        activate_h02(conn)
+        with conn:
+            conn.execute("UPDATE passages SET review_status = 'stale' WHERE passage_id = 'PASS-003'")
+            conn.execute("UPDATE sources SET verification_status = 'superseded' WHERE source_id = 'REAL-001'")
+
+        eligible, matches, _ = retrieve_provisions(conn, "India", "PASS-004")
+        text = matches[0]["paraphrased_content"]
+        assert [row["passage_id"] for row in eligible] == ["PASS-004"]
+        assert bind_claim("A product is guaranteed approval.", "PASS-004", matches, "India", "test") is None
+        assert bind_claim(text, "PASS-999", matches, "India", "test") is None
+        assert bind_claim(text, "PASS-004", matches, "international_overview", "test") is None
+
+    def db_override():
+        with closing(get_db_connection(path)) as conn:
+            yield conn
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, db_override)
+    monkeypatch.setenv("IPSAKTI_EMBEDDER_DIR", str(tmp_path))
+    monkeypatch.setattr(provisions, "load_encoder", lambda _: TestEncoder())
+    with closing(TestClient(app)) as client:
+        def post(phrase, jurisdiction="India", **options):
+            response = client.post(
+                "/api/v1/provisions/lookup",
+                json={"jurisdiction": jurisdiction, "phrase": phrase, "mode": "hybrid", **options},
+            )
+            assert response.status_code == 200
+            return response.json()
+
+        suggestion = post("restrictions on saying food can cure an illness")
+        assert suggestion["status"] == "clarify"
+        assert "PASS-004" in suggestion["limitations"][0]
+        assert "PASS-002" not in suggestion["limitations"][0]
+        assert "PASS-003" not in suggestion["limitations"][0]
+        assert suggestion["claims"] == suggestion["evidence"] == []
+        assert post("PASS-999")["status"] == "abstained"
+        assert post("PASS-004", "international_overview")["status"] == "abstained"
+        assert post("PASS-004", missing_facts=True)["status"] == "clarify"
+        assert post("PASS-004", conflicting_facts=True)["status"] == "referral"
+        assert post("PASS-004")["status"] == "answered"
+
+        with closing(get_db_connection(path)) as conn, conn:
+            conn.execute(
+                """
+                INSERT INTO passages (
+                    passage_id, source_id, jurisdiction, authority, document_title, locator,
+                    paraphrased_content, source_url, review_status, activated
+                )
+                SELECT 'PASS-904', source_id, jurisdiction, authority, document_title, locator,
+                       'Fixture text for a conflicting provision record.', source_url, 'approved', 1
+                FROM passages WHERE passage_id = 'PASS-004'
+                """
+            )
+        conflict = post("PASS-004")
+        assert conflict["status"] == "referral"
+        assert conflict["claims"] == conflict["evidence"] == []

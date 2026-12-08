@@ -168,6 +168,16 @@ globalThis.window = { location: { search: '?mock=0' } };
 if (api.isMockMode() !== false) {
   throw new Error('Expected ?mock=0 to return false when sessionStorage.removeItem throws');
 }
+// Mode and language must survive navigation even when all storage writes fail.
+const { withLanguageParam } = await import('./frontend/js/state.js');
+globalThis.window = { location: { search: '?mock=1&lang=hi', href: 'http://127.0.0.1:3000/frontend/screens/home.html?mock=1&lang=hi' } };
+const nextUrl = new URL(withLanguageParam('intake.html', 'te'), window.location.href);
+if (nextUrl.searchParams.get('mock') !== '1' || nextUrl.searchParams.get('lang') !== 'te') {
+  throw new Error('Explicit fixture mode and selected language must survive navigation with blocked storage');
+}
+const explicitLive = new URL(withLanguageParam('intake.html?mock=0', 'hi'), window.location.href);
+if (explicitLive.searchParams.get('mock') !== '0') throw new Error('Destination mode must take precedence');
+
 delete globalThis.window;
 delete globalThis.sessionStorage;
 

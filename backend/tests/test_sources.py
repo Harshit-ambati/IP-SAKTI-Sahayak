@@ -94,3 +94,44 @@ def test_international_passage_retrievable_by_id(client: TestClient):
     data = response.json()
     assert data["jurisdiction"] == "International"
     assert data["is_synthetic"] is True
+
+
+def test_passage_hidden_when_parent_source_inactive(client: TestClient, test_db_path: Path):
+    """Public /passages and /passages/{id} withhold passages whose parent source has activated=0."""
+    conn = get_db_connection(test_db_path)
+    try:
+        with conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO sources (
+                    source_id, topic, authority, title, official_url,
+                    verification_status, is_synthetic, activated
+                ) VALUES (
+                    'INACT-PARENT-SRC', 'patents', 'IP India', 'Inactive Parent Source',
+                    'https://ipindia.gov.in/inactive.pdf', 'reviewed_t04_pending_activation', 0, 0
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO passages (
+                    passage_id, source_id, jurisdiction, authority, document_title, locator,
+                    paraphrased_content, source_url, source_type, review_status,
+                    is_synthetic, activated
+                ) VALUES (
+                    'ORPHAN-ACTIVE-PASS', 'INACT-PARENT-SRC', 'India', 'IP India',
+                    'Inactive Parent Source', 'Section 99',
+                    'Orphaned child passage under inactive parent source.',
+                    'https://ipindia.gov.in/inactive.pdf', 'statute', 'approved', 0, 1
+                )
+                """
+            )
+        assert client.get("/api/v1/passages/ORPHAN-ACTIVE-PASS").status_code == 404
+        assert client.get("/api/v1/passages?source_id=INACT-PARENT-SRC").json()["total"] == 0
+        public_ids = {item["passage_id"] for item in client.get("/api/v1/passages?limit=100").json()["items"]}
+        assert "ORPHAN-ACTIVE-PASS" not in public_ids
+    finally:
+        with conn:
+            conn.execute("DELETE FROM passages WHERE passage_id = 'ORPHAN-ACTIVE-PASS'")
+            conn.execute("DELETE FROM sources WHERE source_id = 'INACT-PARENT-SRC'")
+        conn.close()

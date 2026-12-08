@@ -91,3 +91,10 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 | A-02 | Merged | PR #20 (`https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/20`), merge commit `90e21b833cc6ae9729194c7defd1351a44fc3b33` | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Merged into `main` on 2026-12-02. |
 | A-03 | Merged | PR #23 (`https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/23`), merge commit `e9f169554657c6170dcea17894960aad6bee46be` | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Merged into `main` on 2026-12-02. |
 | A-04 | In progress (PR open — draft) | Branch `akshay-a04-phase4`; prior merged A-03 PR #23 (`e9f169554657c6170dcea17894960aad6bee46be`) | Deepshika (UX), Suresh (API), Harshit (citation behavior) | Connected real `/api/v1/*` APIs (`MOCK_MODE=false` default with `?mock=1` fallback), wired `home.html` health probe and H-02 `POST /api/v1/provisions/lookup` in `sources.html`, and completed end-to-end interface check. |
+
+
+### A-04 integration repair (8 December 2026)
+
+PR #30 incorporates main at `5a1e49a8c4380f3d6d71f8baffd605d1280db678` (merged PR #43 CI fixture correction). Shared-screen conflicts retain the merged EN/HI/TE navigation, unreviewed-response suppression, source drawer labels and short-lived referral handoff, alongside A-04 live API calls and provision-lookup race guards. Explicit `?mock=0` / `?mock=1` travels with internal navigation even when browser storage is unavailable.
+
+Observed verification: backend pytest 81 passed; A-01–A-04 checks, 135 citation checks, D-04/D-05 guards, frozen language assets, corpus and Sa-03 validators passed. Browser smoke against an isolated temporary SQLite database verified live intake/classification, no-approved-evidence abstention, Hindi English-fallback disclosure, referral packet generation and Telugu live health display without console errors. This is a focused integration smoke test; mobile/device, screen-reader and external-user acceptance remain separate. PR #30 stays draft pending independent re-review; A-05 has not been started. International live referral export remains gated until PR #29 merges.

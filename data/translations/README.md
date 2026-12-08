@@ -1,21 +1,26 @@
-# Translation and UI Localization Assets (Tasks D-02 & D-03)
+# Translation and UI Localization Assets (Tasks D-02, D-03, D-04 & D-05)
 
 - **Module:** Deepshika (`@deepshikapalepu20`)
-- **Phase:** Task D-02 (Weeks 3–4) & Task D-03 (Weeks 5–8)
-- **Status:** Complete for English and Hindi; Telugu regional language strings planned for Task D-04 upon team kickoff confirmation.
+- **Phase:** Tasks D-02 (`W3–4`), D-03 (`W5–8`), D-04 (`W9–10`, PR #27 merged `54c6457`), & D-05 (`W11–14` freeze & usability repairs)
+- **Status:** English (`en`), Hindi (`hi`), and Telugu (`te`, తెలుగు) core UI dictionaries (`183` keys), inline screen strings (`128` entries), glossary v1 (`90` terms), and D-04 paired fixtures (`PAIR-001`–`PAIR-007`) frozen under [`frozen_language_manifest.json`](frozen_language_manifest.json) (`d05-rc-language-freeze-v1`); held-out `Sa-03` 30-case benchmark prompts and external walkthrough sessions remain open dependencies.
 - **Verification Scripts:**
-  - UI Strings Parity: [scripts/verify_strings.py](../../scripts/verify_strings.py)
-  - Citation Parity & Multilingual Answers: [scripts/verify_citation_parity.py](../../scripts/verify_citation_parity.py)
+  - UI Strings Parity (EN/HI/TE): [scripts/verify_strings.py](../../scripts/verify_strings.py)
+  - Trilingual Citation Parity & Schema Compliance: [scripts/verify_citation_parity.py](../../scripts/verify_citation_parity.py)
+  - Frontend Trilingual & Accessibility Check: [scripts/verify_frontend_a11y.mjs](../../scripts/verify_frontend_a11y.mjs)
+  - D-05 Freeze, Labels & Fidelity Verification: [scripts/verify_d05_freeze.py](../../scripts/verify_d05_freeze.py), [scripts/test_d05_guards.py](../../scripts/test_d05_guards.py) & [scripts/test_d05_fixes.mjs](../../scripts/test_d05_fixes.mjs)
   - Controlled Glossary (v0 & v1): [scripts/verify_glossary.py](../../scripts/verify_glossary.py)
 
 ---
 
 ## 1. Directory Overview
 
-This directory contains the authoritative user interface (UI) localization dictionaries, paired multilingual answer fixtures, and translation safety resources for IP-SAKTI Sahayak:
+This directory contains the authoritative user interface (UI) localization dictionaries, trilingual paired answer/referral fixtures, and translation safety resources for IP-SAKTI Sahayak:
 - [`ui_strings_en.json`](ui_strings_en.json): Canonical English UI dictionary (183 keys).
 - [`ui_strings_hi.json`](ui_strings_hi.json): Verified Hindi UI dictionary with 100% key parity and strict statutory preservation rules (183 keys).
-- [`paired_answer_fixtures.json`](paired_answer_fixtures.json): 6 paired English/Hindi `AnswerResult` fixtures across all supported classification routes (`classical_generic`, `ayurveda_aahara`, `phytopharmaceutical`, `patent_proprietary`, `cosmetic`, `novel_non_classical`), enforcing 100% citation parity and dual-script statutory preservation.
+- [`ui_strings_te.json`](ui_strings_te.json): Telugu UI dictionary (`te`) with 100% key parity across 183 keys and strict preservation of all 24 monitored statutory tokens (team-reviewed in D-04 PR #27; Issue #36 & wording clarity updated in D-05).
+- [`paired_answer_fixtures.json`](paired_answer_fixtures.json): 7 trilingual (`en`, `hi`, `te`) `AnswerResult` scenario sets covering all four contract statuses (`answered`, `abstained`, `referral`, `clarify`) across supported classification routes (`classical_generic`, `ayurveda_aahara`, `phytopharmaceutical`, `patent_proprietary`, `cosmetic`, `novel_non_classical`, `unknown`), paired intake prompts (`paired_intake_prompts`), and Draft 2020-12 `ReferralPacket` objects (`PAIR-006`, `PAIR-007`).
+- [`frozen_language_manifest.json`](frozen_language_manifest.json): Canonical UTF-8 LF SHA-256 release-candidate freeze manifest (`d05-rc-language-freeze-v1`).
+- [`multilingual_fidelity_scores.json`](multilingual_fidelity_scores.json) & [`walkthrough_ledger_template.csv`](walkthrough_ledger_template.csv): Transparent fidelity denominator record (team-verified subset vs. pending `Sa-03` 30-case held-out set) and anonymized consenting-user walkthrough template (`0` fabricated sessions).
 
 ---
 
@@ -34,7 +39,7 @@ Both translation files share an identical recursive JSON structure organized acr
 | `answer` | Cited answer presentation | Response status badges (`clarify`, `answered`, `abstained`, `referral`), verified findings card, evidence support levels, assumptions, limitations, cited provisions |
 | `source_drawer` | Accessible source drawer / modal | Source Document Title, Provision Locator, Source ID, Passage ID, Legal Jurisdiction, Corpus Version, official portal link, source-backed passage paraphrase, corpus review status (`approved`, `pending`, `stale`, `rejected`) |
 | `safety` | Uncertainty & safe abstention | Safe abstention banner, out-of-scope notice, missing mandatory facts prompt, unverified translation safety fallback |
-| `referral` | Specialist consultation dossier | Dossier title, download buttons (JSON/PDF), unresolved statutory issues list, official facilitation contact points (IP India, AYUSH SLA, NBA, FSSAI, TKDL) |
+| `referral` | Specialist consultation dossier | Dossier title, download button (JSON), unresolved statutory issues list, official facilitation contact points (IP India, AYUSH SLA, NBA, FSSAI, TKDL) |
 | `accessibility` | Screen-reader & WCAG 2.1 AA | Skip to main content link, modal open/close ARIA announcements, language/jurisdiction change announcements, dynamic `aria-live` status messages |
 
 ---
@@ -85,20 +90,22 @@ Checks:
 
 ---
 
-## 6. Multilingual Answer Contract & Citation Parity (Task D-03)
+## 6. Trilingual Answer Contract, Referral State & Citation Parity (Tasks D-03 & D-04)
 
-In accordance with `contracts/v1/sahayak.schema.json`, multilingual answer outputs in English (`en`) and Hindi (`hi`) are strictly paired:
+In accordance with `contracts/v1/sahayak.schema.json`, multilingual answer outputs and referral packets in English (`en`), Hindi (`hi`), and Telugu (`te`) are strictly paired:
 1. **100% Citation Parity:**
-   - Every cited passage (`passage_id`), source document (`source_id`), and locator is identical across English and Hindi outputs.
-   - Claim-level `evidence_ids` arrays correspond 1:1 between language versions.
+   - Every cited passage (`passage_id`), source document (`source_id`), and locator is identical across English, Hindi, and Telugu outputs.
+   - Claim-level `evidence_ids` and `ReferralPacket.evidence_ids` correspond 1:1 across all three languages.
 2. **Statutory Token Preservation:**
    - Section numbers (`Section 3(p)`, `Section 3(e)`, `Section 3(aaa)`), rule numbers (`Rule 2(eb)`, `Rule 158-B(I)`), regulation numbers (`Regulation 2(b)`, `Regulation 8`), and institutional acronyms (`AYUSH`, `FSSAI`, `NBA`, `TKDL`, `WIPO`) remain in Latin alphanumeric script.
-3. **Safe Unreviewed Dynamic Translation Fallback:**
-   - When dynamic translation is requested for unreviewed or out-of-scope statutory provisions, the system injects a standardized localized warning banner:
-     - Hindi: `"इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।"`
+3. **Safe Unreviewed Dynamic Translation & Missing-Reviewer Uncertainty State:**
+   - Unsupported languages fall back to verified English with an explicit uncertainty warning (`role="alert"`).
+   - When dynamic translation is requested for unreviewed statutory provisions, the system injects a standardized localized warning banner:
      - English: `"Translation of this statutory provision is unreviewed; please refer to the original English text and official sources."`
+     - Hindi: `"इस प्रावधान का अनुवाद समीक्षाधीन है। कृपया मूल अंग्रेज़ी पाठ और आधिकारिक स्रोत देखें।"`
+     - Telugu: `"ఈ చట్టపరమైన నిబంధన యొక్క అనువాదం సమీక్షలో ఉంది; దయచేసి మూల ఆంగ్ల పాఠ్యాన్ని మరియు అధికారిక వనరులను చూడండి."`
 
-Run the multilingual citation parity verification suite:
+Run the trilingual citation parity, prompt, and referral verification suite:
 ```bash
 python scripts/verify_citation_parity.py
 ```
