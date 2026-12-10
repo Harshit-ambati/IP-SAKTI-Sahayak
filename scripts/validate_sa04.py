@@ -232,7 +232,12 @@ def check_sqlite_h02_and_init_non_deletion(repo_root: Path = REPO_ROOT) -> dict:
         "SELECT COUNT(*) FROM passages WHERE is_synthetic = 0 AND activated = 0"
     ).fetchone()[0]
     assert active_real_passages == 3, f"Expected 3 active real passages, got {active_real_passages}"
-    assert staged_real_passages == 36, f"Expected 36 staged/quarantined real passages, got {staged_real_passages}"
+    with (repo_root / "data" / "corpus" / "passages.csv").open(encoding="utf-8", newline="") as handle:
+        total_real_passages = sum(1 for _ in csv.DictReader(handle))
+    expected_staged = total_real_passages - active_real_passages
+    assert staged_real_passages == expected_staged and staged_real_passages >= 36, (
+        f"Expected {expected_staged} staged/quarantined real passages (>=36), got {staged_real_passages}"
+    )
 
     fts_hits = conn.execute(
         "SELECT p.passage_id FROM passages_fts f JOIN passages p ON p.rowid = f.rowid "

@@ -1,8 +1,8 @@
-# Corpus Retrieval & Verification Instructions (Task T-04 Baseline v1)
+# Corpus Retrieval & Verification Instructions (Task T-05 Release-Candidate Freeze v1)
 
-**Version:** `t04-baseline-v1.1`
+**Version:** `t05-rc-v1.0`
 **Owner:** Thulasi (`@Nagathulasi01`) | **Activation Owner:** Harshit (`@Harshit-ambati`)
-**Purpose:** Deterministic instructions to fetch, hash, and verify all 21 official corpus instruments (`REAL-001`–`REAL-021`) outside git without redistributing third-party binaries or accessing restricted databases.
+**Purpose:** Deterministic instructions to fetch, hash, and verify all 21 official corpus instruments (`REAL-001`–`REAL-021`) and 40 reviewed/quarantined provision passages (`PASS-001`–`PASS-040`) outside git without redistributing third-party binaries or accessing restricted databases.
 
 ---
 
@@ -37,7 +37,7 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 | `REAL-005` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/AmendmentBD_Rules.pdf` | `sha256:a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a` (1,913,922 bytes); 2025 amendment schedules. |
 | `REAL-006` | Bounded International only | `https://www.wipo.int/wipolex/en/treaties/textdetails/19849` | `html_sha256:0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17` (30,882 bytes HTML); Articles 3, 5, 6. |
 | `REAL-007` | Bounded public overview only | `https://www.csir.res.in/en/documents/tkdl` | `html_sha256:4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b` (106,427 bytes HTML); public CSIR-TKDL overview only. |
-| `REAL-008` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf` | `sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826` (1,832,857 bytes); s. 6(1), 6(1A), 6(1B), 7(1) proviso (pp. 13–14). |
+| `REAL-008` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf` | `sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826` (1,832,857 bytes); s. 6(1), 6(1A), 6(1B), s. 7(1) proviso (`PASS-040`), s. 40 (pp. 13–14, 33). |
 | `REAL-009` | Staged pending activation | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf` | `sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf` (8,643,659 bytes); Rule 158(B)(I) & (II) (pp. 182–184). |
 | `REAL-010` | Staged pending activation | `https://ipindia.gov.in/storage/uploads/docs-operator/220f0e1c-1301-4f0f-84a0-6709fa66c592.pdf` | `sha256:6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c` (317,122 bytes); Para 13 (p. 4), Para 14 GPs 2, 3, 6 & Para 15 (pp. 4–8). |
 | `REAL-011` | Staged pending activation | `https://www.fssai.gov.in/upload/advisories/2025/07/68835f872eaf4Order%20dated%2025-07-2025%20enclosing%20Ayurveda%20Aahara.pdf` | `sha256:498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc` (9,881,569 bytes); 25 Jul 2025 Category A order. |
@@ -50,7 +50,7 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 | `REAL-018` | Staged pending activation | `https://www.fssai.gov.in/upload/uploadfiles/files/Gazette_Notification_Advertising_Claims_27_11_2018.pdf` | `sha256:58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4` (1,178,339 bytes); Reg 4(1), 4(13) & Reg 10(1) (pp. 22, 25). |
 | `REAL-019` | **Quarantined (`unverified_source_url_404`)** | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/guidance_phytopharmaceutical.pdf` | `unavailable_official_url_404`; exact 2018 CDSCO guidance remains unverified. Keep out of active answer index. |
 | `REAL-020` | Staged pending activation | `https://plantauthority.gov.in/sites/default/files/ppvfract2001.pdf` | `sha256:24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e` (178,955 bytes); PPV&FR Act s. 39(1)(iv) (p. 26). |
-| `REAL-021` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf` | `sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0` (1,512,354 bytes); 2025 ABS Regs (pp. 16–20), Regs 4(1)/5(7) slabs, Regs 4(4)/5(8) special-resource upfront/20% limits, & Regs 7(3)/8(1)/9 IPR slabs; supersedes 2014 ABS Regs. |
+| `REAL-021` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf` | `sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0` (1,512,354 bytes); 2025 ABS Regs (pp. 16–20), Regs 4(1)/5(7) slabs, Reg 5(1) s. 40 & Reg 5(7) MoEFCC provisos, Regs 4(4)/5(8) special-resource limits, & Regs 7(3)/8(1)/9 IPR slabs; supersedes 2014 ABS Regs. |
 
 ---
 
