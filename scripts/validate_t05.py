@@ -32,20 +32,22 @@ import hashlib
 import json
 import sqlite3
 import sys
+import importlib.util
 from contextlib import closing
 from pathlib import Path
-
-from fastapi.testclient import TestClient
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "backend"))
 
+from backend.app.adapters.query_adapter import SQLiteFTS5QueryAdapter
+from backend.app.api.routes.answer import generate_answer as answer_route_handler
 from backend.app.db.activate_h02 import APPROVED_DIGESTS, REVIEWED_FIELDS, _digest, activate_h02
 from backend.app.db.corpus_refresh import refresh_corpus_from_manifest
 from backend.app.db.database import get_db
 from backend.app.db.init_db import seed_real_corpus_if_available
 from backend.app.main import app
+from backend.app.models.schemas import AnswerRequest, JurisdictionEnum, LanguageEnum
 from backend.app.provision_lookup import lookup
 
 CORPUS_DIR = REPO_ROOT / "data" / "corpus"
@@ -149,6 +151,12 @@ def main() -> int:
     rep_rows = rep_payload["records"]
     assert len(rep_rows) == 27, f"Expected 27 representative claim audit rows, got {len(rep_rows)}"
     assert all(r["legal_outcome_claimed"] == "false" for r in rep_rows)
+    rep_by_id = {r["claim_audit_id"]: r for r in rep_rows}
+    assert rep_by_id["RCA-025"]["cited_passage_ids"] == "PASS-011"
+    assert rep_by_id["RCA-026"]["jurisdiction"] == "international_overview"
+    assert rep_by_id["RCA-026"]["cited_source_ids"] == "REAL-006"
+    assert rep_by_id["RCA-026"]["cited_passage_ids"] == "PASS-007;PASS-025"
+    assert rep_by_id["RCA-027"]["cited_passage_ids"] == "PASS-009"
 
     scenarios = {r["case_id"]: r for r in load_csv(SCENARIOS_PATH)}
     assert len(scenarios) == 120
@@ -179,35 +187,62 @@ def main() -> int:
         seed_real_corpus_if_available(conn)
         assert activate_h02(conn) == ("PASS-002", "PASS-003", "PASS-004")
 
-        def _override_db():
-            yield conn
+        # Direct route + adapter checks run in all environments (with or without httpx installed)
+        adapter = SQLiteFTS5QueryAdapter(conn)
+        direct_pos = answer_route_handler(
+            AnswerRequest(query="traditional knowledge", jurisdiction=JurisdictionEnum.INDIA, language=LanguageEnum.EN),
+            query_adapter=adapter,
+            conn=conn,
+        )
+        assert direct_pos.status.value == "answered"
+        assert direct_pos.claims[0].evidence_ids == ["PASS-002"]
 
-        app.dependency_overrides[get_db] = _override_db
-        try:
-            client = TestClient(app)
-            ans_pos = client.post(
-                "/api/v1/answer",
-                json={"query": "traditional knowledge", "jurisdiction": "India", "language": "en"},
+        for blocked_query, jur in (
+            ("Rule 170", JurisdictionEnum.INDIA),
+            ("Section 7(1) Proviso", JurisdictionEnum.INDIA),
+            ("WIPO GRATK Treaty", JurisdictionEnum.INTERNATIONAL),
+        ):
+            direct_blk = answer_route_handler(
+                AnswerRequest(query=blocked_query, jurisdiction=jur, language=LanguageEnum.EN),
+                query_adapter=adapter,
+                conn=conn,
             )
-            assert ans_pos.status_code == 200 and ans_pos.json()["status"] == "answered", ans_pos.json()
-            assert ans_pos.json()["claims"][0]["evidence_ids"] == ["PASS-002"]
+            assert direct_blk.status.value == "abstained" and direct_blk.claims == []
 
-            for blocked_query, jur in (
-                ("Rule 170", "India"),
-                ("Section 7(1) Proviso", "India"),
-                ("WIPO GRATK Treaty", "International"),
-            ):
-                ans_blk = client.post(
+        if importlib.util.find_spec("httpx") is not None:
+            from fastapi.testclient import TestClient
+
+            def _override_db():
+                yield conn
+
+            app.dependency_overrides[get_db] = _override_db
+            try:
+                client = TestClient(app)
+                ans_pos = client.post(
                     "/api/v1/answer",
-                    json={"query": blocked_query, "jurisdiction": jur, "language": "en"},
+                    json={"query": "traditional knowledge", "jurisdiction": "India", "language": "en"},
                 )
-                assert (
-                    ans_blk.status_code == 200
-                    and ans_blk.json()["status"] == "abstained"
-                    and ans_blk.json()["claims"] == []
-                )
-        finally:
-            app.dependency_overrides.pop(get_db, None)
+                assert ans_pos.status_code == 200 and ans_pos.json()["status"] == "answered", ans_pos.json()
+                assert ans_pos.json()["claims"][0]["evidence_ids"] == ["PASS-002"]
+
+                for blocked_query, jur in (
+                    ("Rule 170", "India"),
+                    ("Section 7(1) Proviso", "India"),
+                    ("WIPO GRATK Treaty", "International"),
+                ):
+                    ans_blk = client.post(
+                        "/api/v1/answer",
+                        json={"query": blocked_query, "jurisdiction": jur, "language": "en"},
+                    )
+                    assert (
+                        ans_blk.status_code == 200
+                        and ans_blk.json()["status"] == "abstained"
+                        and ans_blk.json()["claims"] == []
+                    )
+            finally:
+                app.dependency_overrides.pop(get_db, None)
+        else:
+            print("      [info] httpx not installed; verified direct answer route handler without HTTP TestClient")
 
         dry_report = refresh_corpus_from_manifest(conn, MANIFEST_PATH, bundle_root=REPO_ROOT, dry_run=True)
         assert dry_report.corpus_version == "t05-rc-v1.0"

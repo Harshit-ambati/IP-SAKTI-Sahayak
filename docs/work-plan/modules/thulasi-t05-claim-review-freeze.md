@@ -44,7 +44,7 @@ All work adheres to `AGENTS.md`:
 Deliverables created under [`data/benchmark/reviews/`](../../../data/benchmark/reviews/):
 - [`t05_representative_claims_audit.json`](../../../data/benchmark/reviews/t05_representative_claims_audit.json) (`27` live/fixture checks across `POST /api/v1/answer`, `provision_lookup.lookup`, `POST /api/v1/classify`, and `data/translations/paired_answer_fixtures.json` `PAIR-001`–`PAIR-007`):
   - `14` exact supported statutory claims (`PASS-002`, `PASS-003`, `PASS-004`, 6 `/classify` routes, `PAIR-001`, `PAIR-002`).
-  - `10` verified abstention/referral/clarify safety responses (`Rule 170`, `Section 3(k)`, unactivated `2025 ABS`, `International` WIPO/US FDA probes, `PASS-007`/`029`/`032`/`034`/`038`/`040`, `PAIR-005`–`PAIR-007`).
+  - `10` verified abstention/referral/clarify safety responses (`Rule 170`, `Section 3(k)`, unactivated `2025 ABS`, `International` WIPO/US FDA probes, `PASS-007`/`029`/`032`/`034`/`038`/`040`, `PAIR-005` `abstained` with `claims: []` and `evidence: [PASS-011]`, `PAIR-006` `referral` under `international_overview` / `TOP-15` attaching `PASS-007` & `PASS-025` in `evidence[]` & `referral_packet[].evidence_ids[]`, `PAIR-007` `clarify` attaching `PASS-009` in `evidence[]` & `referral_packet[].evidence_ids[]`).
   - `3` constructive open quality findings logged honestly:
     1. `RCA-024` (`PAIR-004`): Claim 3 retains pre-T-04 locator `Paragraph 4.1` / `Guidelines for Examination...` instead of verified `Paragraph 14 (Guiding Principles 2 3 & 6) & Paragraph 15` / `Guidelines for Processing...` (`D-05` alignment needed).
     2. `RCA-023` (`PAIR-003`): Claim 2 cites `PASS-018` (`Rule 158-B(II)` P&P ASU) instead of `PASS-022` (`Schedule Y Appendix I B`) for phytopharmaceutical new drug requirements.
