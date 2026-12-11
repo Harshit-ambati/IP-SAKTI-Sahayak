@@ -1,6 +1,7 @@
-# Corpus Retrieval & Verification Instructions (Task T-05 Release-Candidate Freeze v1)
+# Corpus Retrieval & Verification Instructions (Task T-06 Final Handover v1)
 
-**Version:** `t05-rc-v1.0`
+**Version:** `t06-handover-v1.0`
+**Last Freshness Recheck:** `2026-12-12`
 **Owner:** Thulasi (`@Nagathulasi01`) | **Activation Owner:** Harshit (`@Harshit-ambati`)
 **Purpose:** Deterministic instructions to fetch, hash, and verify all 21 official corpus instruments (`REAL-001`–`REAL-021`) and 40 reviewed/quarantined provision passages (`PASS-001`–`PASS-040`) outside git without redistributing third-party binaries or accessing restricted databases.
 
@@ -17,6 +18,8 @@
 ## 2. Automated Verification of Staged CSV/Rule Artifacts & H-02 Record Digests
 Repository corpus files are checksummed in [`corpus_manifest.json`](corpus_manifest.json) and verified cleanly via:
 ```powershell
+python -B scripts/validate_t06.py
+python -B scripts/validate_t05.py
 python -B scripts/validate_t04.py
 ```
 For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `backend/app/db/activate_h02.py` additionally enforces SHA-256 record digests (`source_id`, `jurisdiction`, `document_title`, `locator`, `paraphrased_content`, `source_url`) before SQLite activation:
@@ -26,7 +29,7 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 
 ---
 
-## 3. Official Instrument Retrieval & Checksum Table (Verified 2026-12-02)
+## 3. Official Instrument Retrieval & Checksum Table (Rechecked 2026-12-12)
 
 | Source ID | Status in Index | Verified Official Portal URL | Recorded Checksum (Byte-for-Byte) & Locator Notes |
 |---|---|---|---|
@@ -35,8 +38,8 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 | `REAL-003` | Partially active (`PASS-003`, `PASS-004` H-02) | `https://stg-old.fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf` | `sha256:1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699` (2,307,105 bytes); Reg 2(b), 3(4), 8, 13(a), 13(f), Sched A (pp. 15–17). |
 | `REAL-004` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/BD_Rules.pdf` | `sha256:33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1` (2,414,630 bytes); Rule 1(2), Form 7, Form 8. |
 | `REAL-005` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-05/AmendmentBD_Rules.pdf` | `sha256:a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a` (1,913,922 bytes); 2025 amendment schedules. |
-| `REAL-006` | Bounded International only | `https://www.wipo.int/wipolex/en/treaties/textdetails/19849` | `html_sha256:0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17` (30,882 bytes HTML); Articles 3, 5, 6. |
-| `REAL-007` | Bounded public overview only | `https://www.csir.res.in/en/documents/tkdl` | `html_sha256:4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b` (106,427 bytes HTML); public CSIR-TKDL overview only. |
+| `REAL-006` | Bounded International only | `https://www.wipo.int/wipolex/en/treaties/textdetails/19849` | `html_sha256:cdd744fb00da47a032e9f036934404f4a77be68875aa753fefaffe43f6fe56ae` (30,856 bytes HTML refreshed `2026-12-12`; treaty text unchanged); Articles 3, 5, 6. |
+| `REAL-007` | Bounded public overview only | `https://www.csir.res.in/en/documents/tkdl` | `html_sha256:33a8d36d38202501b8b83437438d64fd0398218c278dfd8f3cf7b89d9c61e634` (107,338 bytes HTML refreshed `2026-12-12`; TKDL body unchanged); public CSIR-TKDL overview only. |
 | `REAL-008` | Staged pending activation | `https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf` | `sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826` (1,832,857 bytes); s. 6(1), 6(1A), 6(1B), s. 7(1) proviso (`PASS-040`), s. 40 (pp. 13–14, 33). |
 | `REAL-009` | Staged pending activation | `https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf` | `sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf` (8,643,659 bytes); Rule 158(B)(I) & (II) (pp. 182–184). |
 | `REAL-010` | Staged pending activation | `https://ipindia.gov.in/storage/uploads/docs-operator/220f0e1c-1301-4f0f-84a0-6709fa66c592.pdf` | `sha256:6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c` (317,122 bytes); Para 13 (p. 4), Para 14 GPs 2, 3, 6 & Para 15 (pp. 4–8). |
@@ -44,7 +47,7 @@ For the three H-02 approved provisions (`PASS-002`, `PASS-003`, `PASS-004`), `ba
 | `REAL-012` | Staged pending activation | `https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf` | `sha256:add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab` (126,638 bytes); Rule 2(eb) & Schedule Y Appendix I B (pp. 6–10). |
 | `REAL-013` | Staged pending activation | `https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf` | `sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678` (665,996 bytes); s. 10(4)(d)(ii)(D) (p. 13). |
 | `REAL-014` | Staged pending activation | `https://www.ipindia.gov.in/storage/uploads/docs-operator/17e7b633-4b6f-4737-9408-8c8fe72c9cfc.pdf` | `sha256:2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2` (1,876,217 bytes); G.S.R. 211(E) Form 1 Para 12(iii) & r. 131(2) Form 27 (pp. 22–37). |
-| `REAL-015` | **Quarantined (`omitted_superseded_gsr360e`, subjudice)** | `https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148433&reg=48&lang=2` | `html_sha256:3723df81d2d0ba25d51b62d1aea97f2171e9030bfa33574ded4924cab58f4200` (91,283 bytes HTML); PIB release confirming G.S.R. 360(E) omission & 2024-08-27 SC stay (subjudice); quarantined pending legal verification. Do not activate. |
+| `REAL-015` | **Quarantined (`omitted_superseded_gsr360e`, subjudice)** | `https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148433&reg=48&lang=2` | `html_sha256:b0c0f38f87030ba225d5dda410eebfbf1242acefbb072f4edc3b229001e7b98a` (91,279 bytes HTML refreshed `2026-12-12`; release text unchanged); PIB release confirming G.S.R. 360(E) omission & 2024-08-27 SC stay (subjudice); quarantined pending legal verification. Do not activate. |
 | `REAL-016` | Staged pending activation | `https://www.indiacode.nic.in/indiacode/bitstream/123456789/1412/1/A1954-21.pdf` | `sha256:2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630` (314,359 bytes); DMR Act 1954 Sections 3 and 4 (pp. 4–5). |
 | `REAL-017` | **Quarantined (`superseded_quarantined_2014_abs`)** | `https://nbaindia.nic.in/sites/default/files/2026-05/ABS_Regulations_2014.pdf` | `unavailable_official_url_404`; expressly superseded on 2025-04-30 by `REAL-021` (saving prior acts/omissions). Do not activate. |
 | `REAL-018` | Staged pending activation | `https://www.fssai.gov.in/upload/uploadfiles/files/Gazette_Notification_Advertising_Claims_27_11_2018.pdf` | `sha256:58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4` (1,178,339 bytes); Reg 4(1), 4(13) & Reg 10(1) (pp. 22, 25). |

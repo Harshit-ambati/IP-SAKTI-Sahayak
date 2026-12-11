@@ -1,11 +1,11 @@
 {
-  "corpus_version": "t05-rc-v1.0",
-  "phase_task_id": "T-05",
+  "corpus_version": "t06-handover-v1.0",
+  "phase_task_id": "T-06",
   "artifact_byte_normalization": "utf-8-lf",
   "prior_merged_phase": {
-    "task_id": "T-04",
-    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/33",
-    "merge_commit": "c7bb99b3580a252cfa64fc2e30ca9ddc55d71a53"
+    "task_id": "T-05",
+    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/50",
+    "merge_commit": "e8cd8411cc19d64a2a016c5cc373cb5aa52ecc57"
   },
   "owner": "Thulasi (@Nagathulasi01)",
   "requested_reviewers": [
@@ -27,7 +27,7 @@
   },
   "artifact_sha256": {
     "data/corpus/documents.csv": "184fd6253fb3d2e4fa75b343322269931dc3d5ad3fecc48bfb5e280027ca2329",
-    "data/corpus/source_register.csv": "435658cc997e6f7d02d81e7ce4575b79a57ccc4710e7feb7b012e1bf08e5d242",
+    "data/corpus/source_register.csv": "46c1b656385ae89ba59cc88892c9b948655be9e82db1a400bbd817edc1aac54b",
     "data/corpus/passages.csv": "25acd99eb27e38484bea437ac4c02cd7d90a3778881cd58f3c97b2799264050a",
     "data/corpus/topic_coverage_map.csv": "576869b4179fee1e8793f48e3535acca3db0e17e622b885b070ccf179923545f",
     "data/corpus/quarantine_registry.csv": "7a947a718bccc7ed248803386e09e5ff7265403d179bed9cdbcee45db9fd2522",
@@ -43,7 +43,9 @@
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf",
       "checksum_status": "sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678",
-      "source_file_sha256": "d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678"
+      "source_file_sha256": "d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-002",
@@ -52,7 +54,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
       "checksum_status": "sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf",
-      "source_file_sha256": "62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf"
+      "source_file_sha256": "62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-003",
@@ -61,7 +65,9 @@
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://stg-old.fssai.gov.in/upload/notifications/2022/05/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf",
       "checksum_status": "sha256:1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699",
-      "source_file_sha256": "1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699"
+      "source_file_sha256": "1ae8cfc632fad0a775316a84999a48adb6cf4b47d05bd4faa75f5190c511f699",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-004",
@@ -70,7 +76,9 @@
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-05/BD_Rules.pdf",
       "checksum_status": "sha256:33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1",
-      "source_file_sha256": "33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1"
+      "source_file_sha256": "33ec189d783e1124cb9c7f027ea9fabcae850bbb3df1a6753cdebc7fe776f4d1",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-005",
@@ -79,7 +87,9 @@
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-05/AmendmentBD_Rules.pdf",
       "checksum_status": "sha256:a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a",
-      "source_file_sha256": "a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a"
+      "source_file_sha256": "a32a3bcac48955f0285e7a5c589880e6bfa00ac9f5d53c3d969616761d4dc63a",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-006",
@@ -87,8 +97,10 @@
       "version_status": "Adopted treaty text",
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://www.wipo.int/wipolex/en/treaties/textdetails/19849",
-      "checksum_status": "html_sha256:0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17",
-      "source_html_snapshot_sha256": "0a1443c7771b4ed74dcd7dfe315782830cee14a40aec8b1250b16fd810e05d17"
+      "checksum_status": "html_sha256:cdd744fb00da47a032e9f036934404f4a77be68875aa753fefaffe43f6fe56ae",
+      "source_html_snapshot_sha256": "cdd744fb00da47a032e9f036934404f4a77be68875aa753fefaffe43f6fe56ae",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-007",
@@ -96,8 +108,10 @@
       "version_status": "Informational portal",
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://www.csir.res.in/en/documents/tkdl",
-      "checksum_status": "html_sha256:4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b",
-      "source_html_snapshot_sha256": "4e99ebfe43d1f9904c5158dc70ed3e0ca1030c2adbd2ba282f56a90b6548098b"
+      "checksum_status": "html_sha256:33a8d36d38202501b8b83437438d64fd0398218c278dfd8f3cf7b89d9c61e634",
+      "source_html_snapshot_sha256": "33a8d36d38202501b8b83437438d64fd0398218c278dfd8f3cf7b89d9c61e634",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-008",
@@ -106,7 +120,9 @@
       "activation_status": "reviewed_t05_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf",
       "checksum_status": "sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826",
-      "source_file_sha256": "ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826"
+      "source_file_sha256": "ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-009",
@@ -115,7 +131,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
       "checksum_status": "sha256:62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf",
-      "source_file_sha256": "62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf"
+      "source_file_sha256": "62bc0d8fd5f9d0c6be90b2fb86f67f8ed5280ac719a038fbf9f26fc8aa5036bf",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-010",
@@ -124,7 +142,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://ipindia.gov.in/storage/uploads/docs-operator/220f0e1c-1301-4f0f-84a0-6709fa66c592.pdf",
       "checksum_status": "sha256:6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c",
-      "source_file_sha256": "6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c"
+      "source_file_sha256": "6e4945840b00a79f97d9e5d3d42962e0e30eb343f6b0d6a9bb7f0d5971e4652c",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-011",
@@ -133,7 +153,9 @@
       "activation_status": "reviewed_t02_pending_activation",
       "official_url": "https://www.fssai.gov.in/upload/advisories/2025/07/68835f872eaf4Order%20dated%2025-07-2025%20enclosing%20Ayurveda%20Aahara.pdf",
       "checksum_status": "sha256:498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc",
-      "source_file_sha256": "498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc"
+      "source_file_sha256": "498d6f579357e7bb8e8d7b9f7741db5863f6eea8d29ffd559ff9add7d32d7edc",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-012",
@@ -142,7 +164,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf",
       "checksum_status": "sha256:add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab",
-      "source_file_sha256": "add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab"
+      "source_file_sha256": "add09d13877ca9195bf97ee49ed7c20cdad3bb51ff1f1fac3ec26b0f72a3d7ab",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-013",
@@ -151,7 +175,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://www.ipindia.gov.in/frontend/pdf/patents/1_113_1_The_Patents_Act__1970___incorporating_all_amendments_till_1-08-2024.pdf",
       "checksum_status": "sha256:d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678",
-      "source_file_sha256": "d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678"
+      "source_file_sha256": "d57084888c69d70b16ed6a52a612363a526994203effa58880a26faaaa6e0678",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-014",
@@ -160,7 +186,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://www.ipindia.gov.in/storage/uploads/docs-operator/17e7b633-4b6f-4737-9408-8c8fe72c9cfc.pdf",
       "checksum_status": "sha256:2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2",
-      "source_file_sha256": "2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2"
+      "source_file_sha256": "2c7c546b595ce1137f08cbd977f9e17ba1668cbf78e9c2fd124ef8961158abe2",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-015",
@@ -168,8 +196,10 @@
       "version_status": "Subjudice (GSR 360(E) omission stayed by SC 2024-08-27)",
       "activation_status": "omitted_superseded_gsr360e",
       "official_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148433&reg=48&lang=2",
-      "checksum_status": "html_sha256:3723df81d2d0ba25d51b62d1aea97f2171e9030bfa33574ded4924cab58f4200",
-      "source_html_snapshot_sha256": "3723df81d2d0ba25d51b62d1aea97f2171e9030bfa33574ded4924cab58f4200"
+      "checksum_status": "html_sha256:486f5a7342e37af34e2c2c16de096e4e42f1b0fa471d914240968a77e440373c",
+      "source_html_snapshot_sha256": "486f5a7342e37af34e2c2c16de096e4e42f1b0fa471d914240968a77e440373c",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-016",
@@ -178,7 +208,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://www.indiacode.nic.in/indiacode/bitstream/123456789/1412/1/A1954-21.pdf",
       "checksum_status": "sha256:2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630",
-      "source_file_sha256": "2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630"
+      "source_file_sha256": "2140521aae8b7954dc5181f5d541e4431ae0a9dd494c3744bebba2f562bbe630",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-017",
@@ -186,7 +218,9 @@
       "version_status": "Superseded (saving for prior acts or omissions)",
       "activation_status": "superseded_quarantined_2014_abs",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-05/ABS_Regulations_2014.pdf",
-      "checksum_status": "unavailable_official_url_404"
+      "checksum_status": "unavailable_official_url_404",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 404
     },
     {
       "source_id": "REAL-018",
@@ -195,7 +229,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://www.fssai.gov.in/upload/uploadfiles/files/Gazette_Notification_Advertising_Claims_27_11_2018.pdf",
       "checksum_status": "sha256:58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4",
-      "source_file_sha256": "58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4"
+      "source_file_sha256": "58184c716ad254e2ec698e3c4d212dfaacea4bf43cc09dcd48daeb590e94d9f4",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-019",
@@ -203,7 +239,9 @@
       "version_status": "Unverified (official URL HTTP 404)",
       "activation_status": "unverified_source_url_404",
       "official_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/pdf-page/guidance_phytopharmaceutical.pdf",
-      "checksum_status": "unavailable_official_url_404"
+      "checksum_status": "unavailable_official_url_404",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 404
     },
     {
       "source_id": "REAL-020",
@@ -212,7 +250,9 @@
       "activation_status": "reviewed_t04_pending_activation",
       "official_url": "https://plantauthority.gov.in/sites/default/files/ppvfract2001.pdf",
       "checksum_status": "sha256:24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e",
-      "source_file_sha256": "24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e"
+      "source_file_sha256": "24873381a20faead56285b48a7eb898586fd46e90b0cbb77dd515ab38921806e",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     },
     {
       "source_id": "REAL-021",
@@ -221,7 +261,10 @@
       "activation_status": "reviewed_t05_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf",
       "checksum_status": "sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0",
-      "source_file_sha256": "15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0"
+      "source_file_sha256": "15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0",
+      "last_freshness_check": "2026-12-12",
+      "live_http_status": 200
     }
-  ]
+  ],
+  "freshness_recheck_date": "2026-12-12"
 }

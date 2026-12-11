@@ -4,6 +4,17 @@ All corpus versions retain strict separation between `India` and `International`
 
 ---
 
+## `[t06-handover-v1.0]` — 2026-12-12 (Task T-06 Final Freshness Recheck & Handover, Branch `thulasi/t-06-phase-6`)
+**Weeks 15–16 Live Link Verification, Quarantine Reconfirmation & Versioned Handover Package**
+- **21-Source Live URL & SHA-256 Recheck (`2026-12-12`):**
+  - Verified all `16` operative PDF instruments (`REAL-001`–`005`, `008`–`014`, `016`, `018`, `020`, `021`) returned `HTTP 200` with **100% byte-for-byte SHA-256 parity** against `source_register.csv` (zero substantive text changes).
+  - Verified all `3` HTML portals (`REAL-006` WIPO GRATK, `REAL-007` CSIR-TKDL overview, `REAL-015` PIB Rule 170 notice) returned `HTTP 200` with zero substantive statutory text change; refreshed `capture_date = 2026-12-12` and dynamic `html_sha256` snapshot digests across `source_register.csv`, `corpus_manifest.json`, and `RETRIEVAL_INSTRUCTIONS.md`.
+  - Reconfirmed both broken/quarantined URLs (`REAL-017` 2014 ABS Regulations & `REAL-019` 2018 CDSCO Phytopharmaceutical Guidance) continue returning `HTTP 404` and stay strictly excluded from current-law retrieval.
+- **No Unreviewed Approvals / H-02 Preserved:** Zero new features added and zero unreviewed passages marked `approved` (H-02 pinned digests `PASS-002`–`004` preserved; remaining reviewed rows staged `activated = 0` pending Harshit's activation workflow).
+- **Final Handover Documentation:** Published [`T06_SOURCE_FRESHNESS_AND_HANDOVER.md`](T06_SOURCE_FRESHNESS_AND_HANDOVER.md) and updated `corpus_manifest.json` (`t06-handover-v1.0`, prior merged phase `T-05` PR #50 at `e8cd8411cc19d64a2a016c5cc373cb5aa52ecc57`).
+
+---
+
 ## `[t05-rc-v1.0]` — 2026-12-10 (Task T-05 Release-Candidate Freeze, Branch `thulasi/t-05-phase-5`)
 **Claim Review, Amendment/Conflict Resolution & Reproducible Release-Candidate Freeze**
 - **Standalone BD Act Section 7(1) Proviso (`PASS-040`):** Added verified standalone passage `PASS-040` under `REAL-008` (`cleanbdactA5.pdf` PDF p. 14) resolving the Section 7(1) practitioner exemption boundary (`PROVENANCE_AND_REVIEW_LOG.md`): confines the `s. 7(1)` *vaid/hakim/registered AYUSH practitioner (sustenance and livelihood)* and grower exemption strictly to Section 7 commercial-utilisation prior intimation without waiving `Section 6(1A)` Form 8 / `Section 6(1B)` IPR duties.
