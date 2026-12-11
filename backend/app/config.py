@@ -10,7 +10,10 @@ DB_PATH = Path(os.getenv("IPSAKTI_DB_PATH", str(DEFAULT_DB_PATH)))
 # Service Metadata
 API_V1_STR = "/api/v1"
 PROJECT_NAME = "IP-SAKTI Sahayak API"
-VERSION = "0.2.0-su02"
+VERSION = "0.3.0-su03"
+
+# Staff Authentication & Session Controls (Su-03)
+STAFF_SESSION_TTL_MINUTES = max(5, int(os.getenv("IPSAKTI_STAFF_SESSION_TTL_MINUTES", "60")))
 
 # Query Engine Adapter Configuration (Su-02)
 # Supports 'fts5' for local SQLite full-text search adapter.
