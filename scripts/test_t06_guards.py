@@ -111,6 +111,22 @@ class TestT06HandoverGuards(unittest.TestCase):
         with self.assertRaises(AssertionError):
             v6.validate_t06_suite(tmp, verbose=False)
 
+    def test_rejects_malformed_csv_row_width_unquoted_comma(self):
+        """Reproduces Harshit Finding on 326e465: unquoted commas in quarantine_registry create >9 fields."""
+        tmp = self._make_temp_repo()
+        q_path = tmp / "data/corpus/quarantine_registry.csv"
+        lines = q_path.read_text(encoding="utf-8").splitlines()
+        for idx, ln in enumerate(lines):
+            if ln.startswith("REAL-019,"):
+                lines[idx] = ln.replace(
+                    '"Keep quarantined out of active index',
+                    "Keep quarantined out of active index",
+                ).rstrip('"')
+        q_path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+        self._rehash_artifact(tmp, "data/corpus/quarantine_registry.csv")
+        with self.assertRaisesRegex(AssertionError, "expected 9 CSV fields, got 13"):
+            v6.validate_t06_suite(tmp, verbose=False)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

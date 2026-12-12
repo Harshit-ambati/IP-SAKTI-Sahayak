@@ -23,6 +23,7 @@ Verifies:
      CHANGELOG.md, 02-thulasi.md, and corpus_manifest.json have 0 trailing whitespace / EOF blank lines
 """
 
+import csv
 import json
 import re
 import sqlite3
@@ -44,6 +45,32 @@ import validate_t05 as v5  # noqa: E402
 FRESHNESS_DATE = "2026-12-12"
 HTML_SOURCE_IDS = frozenset({"REAL-006", "REAL-007", "REAL-015"})
 DEAD_404_SOURCE_IDS = frozenset({"REAL-017", "REAL-019"})
+EXPECTED_CORPUS_CSV_WIDTHS = {
+    "documents.csv": 10,
+    "source_register.csv": 16,
+    "passages.csv": 11,
+    "topic_coverage_map.csv": 11,
+    "quarantine_registry.csv": 9,
+}
+
+
+def verify_corpus_csv_row_widths(repo_root: Path) -> None:
+    """Enforce exact column counts on every corpus CSV row to catch unquoted commas/truncation."""
+    corpus_dir = repo_root / "data" / "corpus"
+    for filename, expected_cols in EXPECTED_CORPUS_CSV_WIDTHS.items():
+        path = corpus_dir / filename
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.reader(handle))
+        assert rows, f"{filename}: empty CSV file"
+        header = rows[0]
+        assert len(header) == expected_cols, (
+            f"{filename}: expected {expected_cols} header columns, got {len(header)}"
+        )
+        for line_no, raw_row in enumerate(rows[1:], start=2):
+            assert len(raw_row) == len(header), (
+                f"{filename}:{line_no}: expected {len(header)} CSV fields, got {len(raw_row)} "
+                f"(possible unquoted comma or malformed quoting)"
+            )
 
 
 def verify_t06_manifest_and_freshness(
@@ -182,6 +209,7 @@ def validate_t06_suite(repo_root: Path = REPO_ROOT, verbose: bool = True) -> dic
     log("=" * 72)
 
     corpus_dir = repo_root / "data" / "corpus"
+    verify_corpus_csv_row_widths(repo_root)
     docs = {r["source_id"]: r for r in v5.load_csv(corpus_dir / "documents.csv")}
     reg = {r["source_id"]: r for r in v5.load_csv(corpus_dir / "source_register.csv")}
     passages = {r["passage_id"]: r for r in v5.load_csv(corpus_dir / "passages.csv")}
