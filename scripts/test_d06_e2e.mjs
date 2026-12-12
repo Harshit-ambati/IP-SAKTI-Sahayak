@@ -162,7 +162,7 @@ try {
     assert.equal(invalid.errors.ingredients, t.intake_validation_ingredients);
     assert.equal(invalid.errors.description, t.intake_validation_description_min);
   }
-  assert.ok(homeHtml.includes("T-01–T-05 merged") && homeHtml.includes("21 official-source records and 40 passages"));
+  assert.ok(homeHtml.includes("T-01–T-06 merged") && homeHtml.includes("21 official-source records and 40 passages"));
   console.log("[PASS] Intake validation, language notices & home T-04 corpus note verified across EN/HI/TE");
 
   // 2. Answer & Uncertainty across all 7 paired scenarios and 3 languages + invariant passage/source IDs

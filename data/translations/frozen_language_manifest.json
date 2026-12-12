@@ -18,13 +18,13 @@
     "paired_claims_per_non_en_locale": 20,
     "sa03_multilingual_variants_pending": 60
   },
-  "change_control_note": "D-06 post-T-04/T-05 regression freeze for EN/HI/TE UI strings, glossary v1, and paired fixtures synced to T-04/T-05 (PR #33 @ c7bb99b & PR #50 @ e8cd841: PASS-019/022/023 locators, HTTP-200 URLs, First Schedule items 1-54 plus 54A-54D, and RCA-023/RCA-024 resolutions) after D-05 (PR #40 @ 998f025). Sa-04 30-case Hindi/Telugu variants (60 non-EN pairs) remain pending.",
+  "change_control_note": "D-06 post-T-04/T-05/T-06 regression freeze for EN/HI/TE UI strings, glossary v1, and paired fixtures synced to T-04/T-05/T-06 (PR #33 @ c7bb99b, PR #50 @ e8cd841, and PR #52 @ 318e81a t06-handover-v1.1: PASS-019/022/023 locators, canonical HTTP-200 URLs, First Schedule items 1-54 plus 54A-54D, and RCA-023/RCA-024 resolutions) after D-05 (PR #40 @ 998f025). Sa-04 30-case Hindi/Telugu variants (60 non-EN pairs) remain pending.",
   "artifact_sha256": {
     "data/glossary/controlled_glossary_v1.csv": "6c479a2c78b12eaa7fc04b55d422292e524d98f6a50781377918b61b6c730a5d",
     "data/translations/ui_strings_en.json": "a29b44692c7a740ca1c30d3ef53652e5979c26abd7436d70da3a0d0d631a736c",
     "data/translations/ui_strings_hi.json": "29d33a760a69fa3fe0ab55b53c784cb6fa21db3ab53c98417933292b790cdd19",
     "data/translations/ui_strings_te.json": "eed73edb5283012dd99e2506ce5a4aebc10f6663c68d94fbdbf34ce6bd942ca6",
     "data/translations/paired_answer_fixtures.json": "cc72e66baff87b49aafbfed9882e64130b307b9205956d15eee87d3b66e2e37e",
-    "frontend/js/strings.js": "c3aa28be1778b5fc74f4b1fcb727837b4694bccb44eb4348036646d08af9e1e3"
+    "frontend/js/strings.js": "ca0ae754efd654930377a32b1ef41c67f9976f399648f9ad617e0f479ce16c97"
   }
 }

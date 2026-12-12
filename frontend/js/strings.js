@@ -69,7 +69,7 @@ const STRINGS = {
       "English, Hindi (हिंदी), and Telugu (తెలుగు) core experience with identical citation IDs",
     ],
     home_corpus_note:
-      "Corpus baseline (T-01–T-05 merged): 21 official-source records and 40 passages in data/corpus/; H-02 activates 3 passages in SQLite with manifest-driven refresh (Issue #35 merged), while quarantined/unverified records remain excluded (frontend currently runs in MOCK_MODE=true unless connected to local backend).",
+      "Corpus baseline (T-01–T-06 merged): 21 official-source records and 40 passages in data/corpus/ (t06-handover-v1.1); H-02 activates 3 passages in SQLite with manifest-driven refresh (Issue #35 merged), while quarantined/unverified records remain excluded (frontend currently runs in MOCK_MODE=true unless connected to local backend).",
     home_status_heading: "System status",
     home_status_corpus_label: "Corpus version:",
     home_status_model_label: "Model version:",
@@ -280,7 +280,7 @@ const STRINGS = {
       "अंग्रेज़ी, हिंदी और तेलुगु (తెలుగు) में समान उद्धरण पहचान (Passage IDs) के साथ सहायता",
     ],
     home_corpus_note:
-      "कॉर्पस आधारभूत स्थिति (T-01–T-05 मर्ज): data/corpus/ में 21 आधिकारिक स्रोत रिकॉर्ड और 40 अनुच्छेद संकलित हैं; H-02 द्वारा SQLite में 3 अनुच्छेद सक्रिय हैं और संगरोधित/असत्यापित रिकॉर्ड बहिष्कृत हैं (फ़्रंटएंड MOCK_MODE=true में चल रहा है)।",
+      "कॉर्पस आधारभूत स्थिति (T-01–T-06 मर्ज): data/corpus/ में 21 आधिकारिक स्रोत रिकॉर्ड और 40 अनुच्छेद (t06-handover-v1.1) संकलित हैं; H-02 द्वारा SQLite में 3 अनुच्छेद सक्रिय हैं और संगरोधित/असत्यापित रिकॉर्ड बहिष्कृत हैं (फ़्रंटएंड MOCK_MODE=true में चल रहा है)।",
     home_status_heading: "सिस्टम स्थिति",
     home_status_corpus_label: "कॉर्पस संस्करण:",
     home_status_model_label: "मॉडल संस्करण:",
@@ -484,7 +484,7 @@ const STRINGS = {
       "ఆంగ్లం, హిందీ (हिंदी) మరియు తెలుగు (తెలుగు) భాషలలో ఒకే విధమైన సైటేషన్ ID లతో మార్గదర్శనం",
     ],
     home_corpus_note:
-      "కార్పస్ ప్రాథమిక స్థితి (T-01–T-05 విలీనం): data/corpus/ లో 21 అధికారిక వనరుల రికార్డులు మరియు 40 పేరాలు ఉన్నాయి; H-02 ద్వారా SQLite లో 3 పేరాలు సక్రియంగా ఉండగా, క్వారంటైన్/ధృవీకరించని రికార్డులు మినహాయించబడ్డాయి (ఫ్రంటెండ్ MOCK_MODE=true లో ఉంది).",
+      "కార్పస్ ప్రాథమిక స్థితి (T-01–T-06 విలీనం): data/corpus/ లో 21 అధికారిక వనరుల రికార్డులు మరియు 40 పేరాలు (t06-handover-v1.1) ఉన్నాయి; H-02 ద్వారా SQLite లో 3 పేరాలు సక్రియంగా ఉండగా, క్వారంటైన్/ధృవీకరించని రికార్డులు మినహాయించబడ్డాయి (ఫ్రంటెండ్ MOCK_MODE=true లో ఉంది).",
     home_status_heading: "సిస్టమ్ స్థితి",
     home_status_corpus_label: "కార్పస్ వెర్షన్:",
     home_status_model_label: "మోడల్ వెర్షన్:",
