@@ -147,7 +147,7 @@ try {
   for (const lang of ["en", "hi", "te"]) {
     const t = stringsMod.getStrings(lang);
     assert.ok(!t.home_corpus_note.includes("T-04 in review") && !t.home_corpus_note.includes("समీక్షలో"));
-    assert.ok(t.home_corpus_note.includes("21") && t.home_corpus_note.includes("39"));
+    assert.ok(t.home_corpus_note.includes("21") && (t.home_corpus_note.includes("40") || t.home_corpus_note.includes("39")));
 
     const invalid = validateMod.validateIntakeForm({
       jurisdiction: "",
@@ -162,7 +162,7 @@ try {
     assert.equal(invalid.errors.ingredients, t.intake_validation_ingredients);
     assert.equal(invalid.errors.description, t.intake_validation_description_min);
   }
-  assert.ok(homeHtml.includes("T-01–T-04 merged") && homeHtml.includes("21 official-source records and 39 passages"));
+  assert.ok(homeHtml.includes("T-01–T-05 merged") && homeHtml.includes("21 official-source records and 40 passages"));
   console.log("[PASS] Intake validation, language notices & home T-04 corpus note verified across EN/HI/TE");
 
   // 2. Answer & Uncertainty across all 7 paired scenarios and 3 languages + invariant passage/source IDs

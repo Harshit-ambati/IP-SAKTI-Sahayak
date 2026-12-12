@@ -576,12 +576,13 @@
       "immutable_tokens": [
         "Rule 2(eb)",
         "Rule 158-B(I)",
-        "Rule 158-B(II)",
+        "Schedule Y Appendix I B",
+        "CDSCO",
         "Phytopharmaceutical Drug",
         "PASS-012",
-        "PASS-018",
+        "PASS-022",
         "REAL-002",
-        "REAL-009"
+        "REAL-012"
       ],
       "unreviewed_fallback": false
     },
@@ -605,9 +606,9 @@
           ]
         },
         {
-          "text": "Phytopharmaceutical drugs do not qualify as classical ASU drugs under Rule 158-B(I) and must establish clinical safety and efficacy under regulatory new drug provisions rather than classical text references.",
+          "text": "Phytopharmaceutical drugs do not qualify as classical ASU drugs under Rule 158-B(I) and require formal CDSCO submission under Schedule Y Appendix I B, where applicants must establish clinical safety and efficacy, marker assays, and quality specifications rather than classical text references.",
           "evidence_ids": [
-            "PASS-018"
+            "PASS-022"
           ]
         }
       ],
@@ -624,13 +625,13 @@
           "corpus_version": "1.0.0"
         },
         {
-          "passage_id": "PASS-018",
-          "source_id": "REAL-009",
+          "passage_id": "PASS-022",
+          "source_id": "REAL-012",
           "jurisdiction": "India",
-          "source_title": "Drugs Rules 1945",
-          "source_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
-          "locator": "Rule 158-B(II)",
-          "text": "For patent or proprietary ASU medicines the licensing applicant must furnish published scientific literature safety data and proof of effectiveness before license grant.",
+          "source_title": "Drugs Rules 1945 GSR 918(E)",
+          "source_url": "https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf",
+          "locator": "Schedule Y Appendix I B",
+          "text": "Phytopharmaceutical new drug applications require formal CDSCO submission under Schedule Y Appendix I B covering botanical authentication published literature plant source/processing quality specifications marker assays animal toxicity and clinical data.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
         }
@@ -663,9 +664,9 @@
           ]
         },
         {
-          "text": "फाइटोफार्मास्युटिकल औषधियां Rule 158-B(I) के तहत शास्त्रीय एएसयू औषधियों के रूप में योग्य नहीं हैं और इन्हें शास्त्रीय ग्रंथ संदर्भों के बजाय नियामक नए ड्रग प्रावधानों के तहत नैदानिक सुरक्षा और प्रभावकारिता अनिवार्य रूप से स्थापित करनी होगी।",
+          "text": "फाइटोफार्मास्युटिकल औषधियां Rule 158-B(I) के तहत शास्त्रीय एएसयू औषधियों के रूप में योग्य नहीं हैं और इन्हें शास्त्रीय ग्रंथ संदर्भों के बजाय Schedule Y Appendix I B के अंतर्गत औपचारिक CDSCO आवेदन में मार्कर परख (marker assays), गुणवत्ता विनिर्देश और नैदानिक सुरक्षा एवं प्रभावकारिता अनिवार्य रूप से स्थापित करनी होगी।",
           "evidence_ids": [
-            "PASS-018"
+            "PASS-022"
           ]
         }
       ],
@@ -682,13 +683,13 @@
           "corpus_version": "1.0.0"
         },
         {
-          "passage_id": "PASS-018",
-          "source_id": "REAL-009",
+          "passage_id": "PASS-022",
+          "source_id": "REAL-012",
           "jurisdiction": "India",
-          "source_title": "Drugs Rules 1945",
-          "source_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
-          "locator": "Rule 158-B(II)",
-          "text": "For patent or proprietary ASU medicines the licensing applicant must furnish published scientific literature safety data and proof of effectiveness before license grant.",
+          "source_title": "Drugs Rules 1945 GSR 918(E)",
+          "source_url": "https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf",
+          "locator": "Schedule Y Appendix I B",
+          "text": "Phytopharmaceutical new drug applications require formal CDSCO submission under Schedule Y Appendix I B covering botanical authentication published literature plant source/processing quality specifications marker assays animal toxicity and clinical data.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
         }
@@ -726,9 +727,9 @@
           ]
         },
         {
-          "text": "ఫైటోఫార్మాస్యూటికల్ ఔషధాలు Rule 158-B(I) కింద శాస్త్రీయ ASU ఔషధాలుగా అర్హత పొందవు మరియు శాస్త్రీయ గ్రంథ ప్రస్తావనలకు బదులుగా నియంత్రణ కొత్త ఔషధ నిబంధనల కింద క్లినికల్ భద్రత మరియు ప్రభావాన్ని తప్పనిసరిగా నిరూపించాలి.",
+          "text": "ఫైటోఫార్మాస్యూటికల్ ఔషధాలు Rule 158-B(I) కింద శాస్త్రీయ ASU ఔషధాలుగా అర్హత పొందవు మరియు శాస్త్రీయ గ్రంథ ప్రస్తావనలకు బదులుగా Schedule Y Appendix I B కింద అధికారిక CDSCO సమర్పణలో మార్కర్ పరీక్షలు, నాణ్యత ప్రమాణాలు మరియు క్లినికల్ భద్రత మరియు ప్రభావాన్ని తప్పనిసరిగా నిరూపించాలి.",
           "evidence_ids": [
-            "PASS-018"
+            "PASS-022"
           ]
         }
       ],
@@ -752,13 +753,13 @@
           "corpus_version": "1.0.0"
         },
         {
-          "passage_id": "PASS-018",
-          "source_id": "REAL-009",
+          "passage_id": "PASS-022",
+          "source_id": "REAL-012",
           "jurisdiction": "India",
-          "source_title": "Drugs Rules 1945",
-          "source_url": "https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/acts_rules/2016DrugsandCosmeticsAct1940Rules1945.pdf",
-          "locator": "Rule 158-B(II)",
-          "text": "For patent or proprietary ASU medicines the licensing applicant must furnish published scientific literature safety data and proof of effectiveness before license grant.",
+          "source_title": "Drugs Rules 1945 GSR 918(E)",
+          "source_url": "https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_918-E-dated-30-11-2015.pdf",
+          "locator": "Schedule Y Appendix I B",
+          "text": "Phytopharmaceutical new drug applications require formal CDSCO submission under Schedule Y Appendix I B covering botanical authentication published literature plant source/processing quality specifications marker assays animal toxicity and clinical data.",
           "review_status": "pending",
           "corpus_version": "1.0.0"
         }

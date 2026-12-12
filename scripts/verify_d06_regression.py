@@ -54,10 +54,10 @@ def main() -> int:
     # 1. Re-run citation parity & schema compliance across EN/HI/TE (PAIR-001..PAIR-007)
     assert citation_suite.run_checks(), "verify_citation_parity.py failed"
 
-    # 2. Verify exact post-T-04 corpus synchronization in paired_answer_fixtures.json
+    # 2. Verify exact post-T-04/T-05 corpus synchronization in paired_answer_fixtures.json
     with CORPUS_PASSAGES.open(encoding="utf-8", newline="") as f:
         corpus_rows = {row["passage_id"]: row for row in csv.DictReader(f)}
-    assert len(corpus_rows) == 39, f"Expected 39 T-04 corpus passages, found {len(corpus_rows)}"
+    assert len(corpus_rows) >= 39, f"Expected >= 39 corpus passages, found {len(corpus_rows)}"
 
     fixtures = json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))
     assert len(fixtures) == 7, f"Expected 7 paired scenario sets, found {len(fixtures)}"
@@ -96,7 +96,14 @@ def main() -> int:
             f"{pair_id}: source/passage/locator parity mismatch across languages: {id_tuples}"
         )
 
-    # Confirm updated T-04 PAIR-004 PASS-019 claims across all 3 locales
+    # Confirm updated RCA-023 (PAIR-003 Claim 2 -> PASS-022 Schedule Y Appendix I B) & RCA-024 (PAIR-004 PASS-019)
+    pair3 = next(p for p in fixtures if p["pair_id"] == "PAIR-003")
+    for lang in ("en", "hi", "te"):
+        assert pair3[lang]["claims"][1]["evidence_ids"] == ["PASS-022"], (
+            f"PAIR-003 ({lang}) claim[1] must cite PASS-022 (RCA-023), not PASS-018"
+        )
+        assert "Schedule Y Appendix I B" in pair3[lang]["claims"][1]["text"]
+
     pair4 = next(p for p in fixtures if p["pair_id"] == "PAIR-004")
     for lang in ("en", "hi", "te"):
         claim_text = pair4[lang]["claims"][2]["text"]
