@@ -357,7 +357,7 @@
   </footer>
 
   <script type="module">
-    import { classify, isMockMode } from "../js/api.js";
+    import { classify, isMockMode, withPreservedMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, setState, withLanguageParam } from "../js/state.js";
@@ -397,7 +397,9 @@
 
       document.querySelectorAll(".site-nav a").forEach((a) => {
         const base = a.getAttribute("href").split("?")[0];
-        a.href = withLanguageParam(base, currentLang);
+        const nextHref = withPreservedMode(withLanguageParam(base, currentLang));
+        a.href = nextHref;
+        a.setAttribute?.("href", nextHref);
         const key = a.getAttribute("data-i18n");
         if (key === "nav.home") a.textContent = t.nav_home;
         else if (key === "nav.intake") a.textContent = t.nav_intake;
@@ -464,7 +466,7 @@
       document.getElementById("btn-submit").textContent = t.intake_submit_cta;
       const backBtn = document.getElementById("btn-back-home");
       backBtn.textContent = t.intake_back_cta;
-      backBtn.href = withLanguageParam("home.html", currentLang);
+      backBtn.href = withPreservedMode(withLanguageParam("home.html", currentLang));
 
       document.getElementById("classify-result-heading").textContent = t.clarify_heading;
       document.getElementById("clarify-route-prefix").textContent = t.clarify_route_prefix;
@@ -620,7 +622,7 @@
       if (_pendingCtx) {
         sessionStorage.setItem("sakti_answer_ctx", JSON.stringify(_pendingCtx));
       }
-      window.location.href = withLanguageParam("answer.html", lang);
+      window.location.href = withPreservedMode(withLanguageParam("answer.html", lang));
     }
 
     document.getElementById("btn-edit-intake").addEventListener("click", () => {

@@ -13,6 +13,7 @@ Fixes applied per Harshit's review (PR #3 Changes Requested):
 from fastapi import APIRouter
 from ...models.schemas import (
     Intake,
+    JurisdictionEnum,
     ClassificationResult,
     ProvisionalRouteEnum,
 )
@@ -95,6 +96,24 @@ def classify_formulation(intake: Intake) -> ClassificationResult:
             ],
             referral_required=True,
             disclaimer="Provisional classification only; does not constitute legal or regulatory approval.",
+            is_synthetic_fixture=True,
+        )
+
+    # --- Gate 2b: Strict jurisdiction boundary — India statutory routes do not apply internationally ---
+    if intake.jurisdiction == JurisdictionEnum.INTERNATIONAL:
+        return ClassificationResult(
+            provisional_route=ProvisionalRouteEnum.UNKNOWN_AMBIGUOUS,
+            confidence_label="international_overview_only",
+            governing_provisions=["WIPO GRATK Treaty (Multilateral Disclosure Overview)"],
+            missing_facts=[
+                "Domestic formulation classification routes do not apply under international overview scope; "
+                "consult target-country regulatory and intellectual property counsel."
+            ],
+            referral_required=True,
+            disclaimer=(
+                "International multilateral overview only; does not determine domestic regulatory "
+                "classification or export eligibility in any target jurisdiction."
+            ),
             is_synthetic_fixture=True,
         )
 

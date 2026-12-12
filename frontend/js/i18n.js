@@ -11,6 +11,7 @@
  * Never stores personal formulation or query data.
  */
 
+import { withPreservedMode, syncModeLinks } from "./api.js";
 import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "./state.js";
 import { getStrings } from "./strings.js";
 
@@ -146,7 +147,9 @@ export function syncLanguageLinks(lang) {
     const rawHref = a.getAttribute("href") || a.href;
     if (!rawHref || rawHref.startsWith("#") || /^[a-z]+:/i.test(rawHref)) return;
     const base = rawHref.split("?")[0];
-    a.href = withLanguageParam(base, code);
+    const nextHref = withPreservedMode(withLanguageParam(base, code));
+    a.href = nextHref;
+    a.setAttribute?.("href", nextHref);
   });
   try {
     const u = new URL(window.location.href);
@@ -219,7 +222,6 @@ export function applyI18n(dict, lang) {
     const val = t(dict, key);
     if (typeof val === "string") el.setAttribute("placeholder", val);
   });
-
   const noticeEl = document.getElementById?.("regional-review-notice");
   const noticeTextEl = document.getElementById?.("regional-review-notice-text");
   if (noticeEl && noticeTextEl) {
@@ -234,6 +236,7 @@ export function applyI18n(dict, lang) {
   }
 
   syncLanguageLinks(code);
+  syncModeLinks();
 }
 
 /**

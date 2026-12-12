@@ -1,6 +1,7 @@
-# IP-SAKTI Sahayak - Backend Dependencies (Su-01 Skeleton)
+# IP-SAKTI Sahayak - Backend Dependencies (Su-01 / Su-02 / Su-03)
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
 pydantic>=2.8.0
+bcrypt>=4.0.0
 pytest>=8.0.0
 httpx>=0.27.0

@@ -212,7 +212,7 @@
   </footer>
 
   <script type="module">
-    import { answer, getPassageDetail, isMockMode } from "../js/api.js";
+    import { answer, getPassageDetail, isMockMode, withPreservedMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "../js/state.js";
@@ -295,7 +295,9 @@
 
       document.querySelectorAll?.(".site-nav a").forEach((a) => {
         const base = a.getAttribute("href").split("?")[0];
-        a.href = withLanguageParam(base, currentLang);
+        const nextHref = withPreservedMode(withLanguageParam(base, currentLang));
+        a.href = nextHref;
+        a.setAttribute?.("href", nextHref);
         const key = a.getAttribute("data-i18n");
         if (key === "nav.home") a.textContent = t.nav_home;
         else if (key === "nav.intake") a.textContent = t.nav_intake;
@@ -315,7 +317,7 @@
       document.getElementById("error-heading").textContent = t.error_heading;
       const errBack = document.getElementById("error-back-link");
       errBack.textContent = t.error_back_intake;
-      errBack.href = withLanguageParam("intake.html", currentLang);
+      errBack.href = withPreservedMode(withLanguageParam("intake.html", currentLang));
 
       document.getElementById("answer-heading").textContent = t.answer_heading;
       document.getElementById("lbl-answer-class").textContent = t.answer_class_label + " ";
@@ -335,7 +337,7 @@
 
       const newQ = document.getElementById("btn-new-query");
       newQ.textContent = t.answer_new_query_cta;
-      newQ.href = withLanguageParam("intake.html", currentLang);
+      newQ.href = withPreservedMode(withLanguageParam("intake.html", currentLang));
 
       document.getElementById("lbl-abstain-evidence").textContent = t.answer_evidence_label + " ";
       document.getElementById("lbl-abstain-steps").textContent = t.abstain_suggested_steps_heading;
@@ -350,7 +352,7 @@
 
       const absNewQ = document.getElementById("btn-abstain-new-query");
       absNewQ.textContent = t.answer_new_query_cta;
-      absNewQ.href = withLanguageParam("intake.html", currentLang);
+      absNewQ.href = withPreservedMode(withLanguageParam("intake.html", currentLang));
 
       document.getElementById("empty-corpus-msg").textContent = t.abstain_empty_corpus_msg;
       document.getElementById("empty-corpus-hint").textContent = t.abstain_empty_corpus_hint;
@@ -525,7 +527,7 @@
             "sakti_referral_ctx",
             JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: currentLang } })
           );
-          window.location.href = withLanguageParam("referral.html", currentLang);
+          window.location.href = withPreservedMode(withLanguageParam("referral.html", currentLang));
         };
       }
     }
