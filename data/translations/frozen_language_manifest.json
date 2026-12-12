@@ -1,14 +1,14 @@
 {
-  "manifest_version": "d05-rc-language-freeze-v1",
-  "task_id": "D-05",
+  "manifest_version": "d06-final-language-freeze-v1",
+  "task_id": "D-06",
   "owner": "Deepshika (@deepshikapalepu20)",
-  "freeze_status": "frozen_for_release_candidate_d05",
+  "freeze_status": "frozen_for_submission_d06",
   "artifact_byte_normalization": "utf-8-lf",
   "prior_merged_phase": {
-    "task_id": "D-04",
-    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/27",
-    "merge_commit": "54c6457b9b6939687e9959f4e6819f560ef3f878",
-    "merged_at": "2026-12-03T15:40:39Z"
+    "task_id": "D-05",
+    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/40",
+    "merge_commit": "998f0251bea700b26c8725f4d3e5a880535189a1",
+    "merged_at": "2026-12-07T08:06:25Z"
   },
   "counts": {
     "glossary_v1_terms": 90,
@@ -18,13 +18,13 @@
     "paired_claims_per_non_en_locale": 20,
     "sa03_multilingual_variants_pending": 60
   },
-  "change_control_note": "Release-candidate freeze for EN/HI/TE UI strings, glossary v1, and D-04 paired fixtures. Once T-04 PR #33 (updated PASS-019/022/023 locators) and Sa-03 30-case multilingual prompts land, bump manifest version and rerun verify_d05_freeze.py + verify_citation_parity.py.",
+  "change_control_note": "D-06 post-T-04 regression freeze for EN/HI/TE UI strings, glossary v1, and paired fixtures synced to T-04 (PR #33 @ c7bb99b: PASS-019/022/023 locators, URLs, and First Schedule counts) after D-05 (PR #40 @ 998f025). Sa-03 30-case multilingual prompt variants (60 non-EN pairs) remain pending.",
   "artifact_sha256": {
     "data/glossary/controlled_glossary_v1.csv": "6c479a2c78b12eaa7fc04b55d422292e524d98f6a50781377918b61b6c730a5d",
-    "data/translations/ui_strings_en.json": "4d1ded1a0d7e5fdaf0043d181092f69daecc9ad778c15d57ecf7c2ea09419e18",
-    "data/translations/ui_strings_hi.json": "447fa65072ad1c83b5426095b82dd9d600671647d941c401ed7bbfb610405913",
-    "data/translations/ui_strings_te.json": "7abe88df9370708d05e100866e413d2c934458d82b54fabc92217348a32db0ed",
-    "data/translations/paired_answer_fixtures.json": "b339da73c353ab6a5637b0c52af5539a9fa0435688aa639c4f443c208d09c947",
-    "frontend/js/strings.js": "39bc1a915ccb37857fb5bc54d8a0c8ac3cc0200a6c2f4d64cba16005b7afcd99"
+    "data/translations/ui_strings_en.json": "a29b44692c7a740ca1c30d3ef53652e5979c26abd7436d70da3a0d0d631a736c",
+    "data/translations/ui_strings_hi.json": "29d33a760a69fa3fe0ab55b53c784cb6fa21db3ab53c98417933292b790cdd19",
+    "data/translations/ui_strings_te.json": "eed73edb5283012dd99e2506ce5a4aebc10f6663c68d94fbdbf34ce6bd942ca6",
+    "data/translations/paired_answer_fixtures.json": "233e6f8a287093d588584a5206e189cf33edbd3efce3d51d5153247bd8e26333",
+    "frontend/js/strings.js": "a738ca1265b5595359f7282ccea3fef781a30ac4ac09f148749a5af54e2a13a5"
   }
 }
