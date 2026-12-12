@@ -77,7 +77,11 @@
           <label for="source-search" class="form-label text-sm" id="lbl-source-search">Search</label>
           <input type="search" id="source-search" class="form-control" placeholder="Filter by ID, title, or locator…" />
         </div>
+        <div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-provision-lookup">Lookup provision (H-02)</button>
+        </div>
       </div>
+      <div id="provision-lookup-result" class="text-sm text-muted mt-2" role="status" aria-live="polite"></div>
     </div>
 
     <!-- Loading state -->
@@ -117,18 +121,19 @@
     <p data-i18n="disclaimer.footer_full">
       IP-SAKTI Sahayak provides information, not legal advice. Consult a qualified professional for specific decisions.
     </p>
-    <p class="mt-1">SIH26045 · A-03/D-04 · Informational only, not legal advice · SYNTHETIC fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-03/D-04 · Informational only, not legal advice · API mode shown above.</p>
   </footer>
 
   <script type="module">
-    import { getSources, getSourceDetail, getPassages, isMockMode } from "../js/api.js";
+    import { getSources, getSourceDetail, getPassages, lookupProvision, isMockMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
-    import { filterSourcesAndPassages } from "../js/source-filter.js";
-    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector } from "../js/i18n.js";
+    import { filterSourcesAndPassages, extractProvisionLookupPassage } from "../js/source-filter.js";
+    import { getSavedLanguage, loadStrings, applyI18n, bindLanguageSelector, syncModeBanner } from "../js/i18n.js";
 
     let _sources = [];
     let _passages = [];
     let _lang = getSavedLanguage();
+    let _lookupSeq = 0;
 
     const SOURCES_COPY = {
       en: {
@@ -259,7 +264,7 @@
 
     function applyStaticLabels() {
       const copy = SOURCES_COPY[_lang] || SOURCES_COPY.en;
-      document.getElementById("synthetic-banner").textContent = copy.syntheticBanner;
+      syncModeBanner(isMockMode(), _lang);
       document.getElementById("sources-heading").textContent = copy.heading;
       document.getElementById("sources-subtitle").textContent = copy.subtitle;
       document.getElementById("lbl-jur-filter").textContent = copy.jurLabel;
@@ -273,6 +278,7 @@
       document.getElementById("btn-clear-filters").textContent = copy.clearFilters;
       document.getElementById("sources-list-heading").textContent = copy.sourcesHeading;
       document.getElementById("passages-list-heading").textContent = copy.passagesHeading;
+      document.getElementById("btn-provision-lookup").textContent = _lang === "hi" ? "प्रावधान खोजें (H-02)" : _lang === "te" ? "నిబంధనను వెతకండి (H-02)" : "Lookup provision (H-02)";
     }
 
     function renderAll() {
@@ -405,16 +411,72 @@
       } catch (err) {
         document.getElementById("loading-state").hidden = true;
         document.getElementById("loading-state").classList.remove("visible");
-        document.getElementById("error-body").textContent = err.message;
+        const hint = !isMockMode()
+          ? (_lang === "hi"
+              ? " (सुनिश्चित करें कि uvicorn बैकएंड चल रहा है, या फ़िक्स्चर मोड के लिए URL में ?mock=1 जोड़ें।)"
+              : " (Ensure the uvicorn backend is running, or append ?mock=1 for fixture mode.)")
+          : "";
+        document.getElementById("error-body").textContent = `${err.message}${hint}`;
         document.getElementById("error-state").hidden = false;
         document.getElementById("error-state").classList.add("visible");
       }
     }
 
-    document.getElementById("jur-filter").addEventListener("change", renderAll);
+    document.getElementById("jur-filter").addEventListener("change", () => {
+      _lookupSeq++;
+      document.getElementById("provision-lookup-result").textContent = "";
+      renderAll();
+    });
     document.getElementById("topic-filter").addEventListener("change", renderAll);
-    document.getElementById("source-search").addEventListener("input", renderAll);
+    document.getElementById("source-search").addEventListener("input", () => {
+      _lookupSeq++;
+      document.getElementById("provision-lookup-result").textContent = "";
+      renderAll();
+    });
+    document.getElementById("btn-provision-lookup").addEventListener("click", async (e) => {
+      const trigger = e.currentTarget;
+      const statusEl = document.getElementById("provision-lookup-result");
+      const phrase = (document.getElementById("source-search").value || "").trim();
+      const jur = document.getElementById("jur-filter").value;
+      const targetJur = jur === "International" ? "International" : "India";
+      if (!phrase) {
+        statusEl.textContent = _lang === "hi"
+          ? "कृपया खोज बॉक्स में प्रावधान ID या वाक्यांश दर्ज करें।"
+          : "Enter a passage ID or exact phrase in the Search box first.";
+        return;
+      }
+      const seq = ++_lookupSeq;
+      statusEl.textContent = _lang === "hi" ? "खोजा जा रहा है…" : "Looking up approved provision…";
+      try {
+        const res = await lookupProvision(targetJur, phrase);
+        // Discard stale response if jurisdiction/search changed or a newer lookup started
+        const currentJur = document.getElementById("jur-filter").value === "International" ? "International" : "India";
+        const currentPhrase = (document.getElementById("source-search").value || "").trim();
+        if (seq !== _lookupSeq || currentJur !== targetJur || currentPhrase !== phrase) return;
+
+        const matched = extractProvisionLookupPassage(res);
+        if (matched) {
+          const matchedJur = /^india$/i.test(String(matched.jurisdiction || "")) ? "India" : "International";
+          if (matchedJur !== targetJur) return;
+          statusEl.textContent = `${matched.passage_id}: ${matched.locator || ""}`;
+          openSourceDrawer(matched, _lang, trigger);
+        } else {
+          const fallbackMsg = Array.isArray(res?.limitations) && res.limitations.length > 0
+            ? res.limitations[0]
+            : (res?.note || res?.message || res?.status || "No approved match found.");
+          statusEl.textContent = fallbackMsg;
+        }
+      } catch (err) {
+        if (seq !== _lookupSeq) return;
+        statusEl.textContent = _lang === "hi"
+          ? `खोज त्रुटि: ${err.message}`
+          : `Lookup error: ${err.message}`;
+      }
+    });
+
     document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      _lookupSeq++;
+      document.getElementById("provision-lookup-result").textContent = "";
       document.getElementById("jur-filter").value = "ALL";
       document.getElementById("topic-filter").value = "ALL";
       document.getElementById("source-search").value = "";
@@ -422,11 +484,13 @@
     });
     document.getElementById("retry-btn").addEventListener("click", loadData);
 
+    syncModeBanner(isMockMode(), _lang);
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
     applyStaticLabels();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      syncModeBanner(isMockMode(), _lang);
       populateTopicFilter();
       renderAll();
     });

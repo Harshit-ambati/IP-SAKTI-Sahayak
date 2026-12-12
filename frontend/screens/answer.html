@@ -108,6 +108,7 @@
             about actual legal status.
           </span>
         </div>
+        <div id="answer-lang-fallback-banner" class="disclaimer-box mt-2" role="alert" hidden></div>
       </div>
 
       <!-- Answer text -->
@@ -163,6 +164,7 @@
       <div class="card abstain-card">
         <div class="abstain-icon" aria-hidden="true">⚠️</div>
         <h2 id="abstain-heading" class="card-title" tabindex="-1">Safe abstention</h2>
+        <div id="abstain-lang-fallback-banner" class="disclaimer-box mt-1" role="alert" hidden></div>
         <p class="card-subtitle" id="abstain-desc">
           The system did not find sufficient approved evidence to answer this query.
         </p>
@@ -214,6 +216,7 @@
   <script type="module">
     import { answer, getPassageDetail, isMockMode } from "../js/api.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
+    import { syncModeBanner } from "../js/i18n.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "../js/state.js";
     import {
@@ -280,13 +283,14 @@
     function applyChromeLanguage(lang) {
       currentLang = normalizeLanguage(lang);
       const t = getStrings(currentLang);
+      syncModeBanner(isMockMode(), currentLang);
       document.documentElement.lang = currentLang;
 
       const sel = document.getElementById("lang-select");
       if (sel.value !== currentLang) sel.value = currentLang;
 
       document.getElementById("skip-link").textContent = t.skip_to_content;
-      document.getElementById("synthetic-banner").textContent = t.synthetic_data_notice;
+      syncModeBanner(isMockMode(), currentLang);
       document.getElementById("header-app-name").textContent = t.app_name;
       document.getElementById("header-tagline").textContent = t.nav_answer;
       document.getElementById("lang-select-label").textContent = t.lang_label;
@@ -513,9 +517,14 @@
     function bindReferralButton(btn) {
       if (!btn) return;
       const t = getStrings(currentLang);
+      const intlLiveGated = !isMockMode() && /^international/i.test(String(ctx?.intakePayload?.jurisdiction || ""));
       if (!ctx?.intakePayload) {
         btn.disabled = true;
         btn.title = t.answer_referral_disabled_title;
+        btn.onclick = null;
+      } else if (intlLiveGated) {
+        btn.disabled = true;
+        btn.title = "International referral export awaits the jurisdiction-scoped backend (PR #29).";
         btn.onclick = null;
       } else {
         btn.disabled = false;
@@ -547,12 +556,25 @@
       return "Unknown";
     }
 
+    function isEnglishFallbackForHindi(data, requestedLang) {
+      if (isMockMode() || requestedLang !== "hi") return false;
+      if (data?.language === "en") return true;
+      const text = `${data?.answer_text || ""} ${(data?.claims || []).map(c => c.claim_text || c.text || "").join(" ")}`;
+      return text.trim().length > 0 && !/[\u0900-\u097F]/.test(text);
+    }
+
     function renderAnswered(data, resolvedEvidence = []) {
       const t = getStrings(currentLang);
       const fb = applyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
-      document.getElementById("answer-language").textContent = currentLang.toUpperCase();
+      const enFallback = isEnglishFallbackForHindi(data, currentLang);
+      document.getElementById("answer-language").textContent = enFallback ? "HI (English fallback)" : currentLang.toUpperCase();
+      const fallbackBanner = document.getElementById("answer-lang-fallback-banner");
+      if (fallbackBanner) {
+        fallbackBanner.hidden = !enFallback;
+        fallbackBanner.textContent = enFallback ? "हिंदी उत्तर संश्लेषण अभी उपलब्ध नहीं है; मूल अंग्रेज़ी मार्गदर्शन दिखाया गया है। (English fallback)" : "";
+      }
 
       const resolvedRoute = data.provisional_class || data.route || ctx?.classifyResult?.provisional_route || "unknown";
       document.getElementById("class-badge").textContent = t.route_labels[resolvedRoute] || resolvedRoute;
@@ -571,6 +593,7 @@
         t
       );
 
+      if (enFallback) document.getElementById("answer-text").setAttribute("lang", "en");
       const aList = document.getElementById("assumptions-list");
       aList.innerHTML = "";
       for (const a of (data.assumptions || [])) {
@@ -606,7 +629,7 @@
       } else {
         claimsContainer.removeAttribute("data-fallback-mode");
         for (const claim of (data.claims || [])) {
-          claimsContainer.appendChild(buildClaimBlock(claim, null, evidenceList, data.jurisdiction, fb.resolvedResponseLang));
+          claimsContainer.appendChild(buildClaimBlock(claim, enFallback ? "en" : null, evidenceList, data.jurisdiction, fb.resolvedResponseLang));
         }
         document.getElementById("claims-card").hidden = !(data.claims?.length);
       }
@@ -647,6 +670,25 @@
       const t = getStrings(currentLang);
       const fb = applyFallbackBanner(data);
       renderJurisdictionBadge(data.jurisdiction || answerPayload?.jurisdiction);
+      const enFallback = isEnglishFallbackForHindi(data, currentLang);
+      const langDisplay = enFallback
+        ? "HI (English fallback)"
+        : (data.language || "en").toUpperCase();
+      document.getElementById("language-label").textContent = langDisplay;
+
+      const fbBanner = document.getElementById("abstain-lang-fallback-banner");
+      if (fbBanner) {
+        if (enFallback) {
+          fbBanner.textContent =
+            "हिंदी उत्तर संश्लेषण अभी लाइव बैकएंड में उपलब्ध नहीं है; नीचे अंग्रेज़ी संदेश दिखाया गया है। " +
+            "(Live Hindi synthesis unavailable — displaying English guidance fallback below.)";
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+          fbBanner.textContent = "";
+        }
+      }
+
       const descEl = document.getElementById("abstain-desc");
       if (data.status === "clarify") {
         document.getElementById("abstain-heading").textContent = t.abstain_heading_clarify;
@@ -656,6 +698,7 @@
           data.status === "referral" ? t.abstain_heading_referral : t.abstain_heading_abstained;
         applySummaryWithFallback(descEl, null, data.answer_text, t.abstain_default_abstain, fb, t);
       }
+      descEl.setAttribute("lang", enFallback ? "en" : (data.language || "en"));
 
       const evKey = data.evidence_status || "insufficient";
       const evBadge = document.getElementById("abstain-evidence-badge");
@@ -663,6 +706,7 @@
       evBadge.className = `support-badge ${["supported", "partial", "insufficient"].includes(evKey) ? evKey : "insufficient"}`;
 
       const limList = document.getElementById("abstain-limitations");
+      limList.setAttribute("lang", enFallback ? "en" : (data.language || "en"));
       limList.innerHTML = "";
       const items = [
         ...(data.limitations || []),

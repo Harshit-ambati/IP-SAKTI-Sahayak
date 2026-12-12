@@ -359,6 +359,7 @@
   <script type="module">
     import { classify, isMockMode } from "../js/api.js";
     import { validateIntakeForm, getUnresolvedClassificationFacts } from "../js/validate.js";
+    import { syncModeBanner } from "../js/i18n.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, setState, withLanguageParam } from "../js/state.js";
 
@@ -380,6 +381,7 @@
     function applyLanguage(lang) {
       currentLang = normalizeLanguage(lang);
       const t = getStrings(currentLang);
+      syncModeBanner(isMockMode(), currentLang);
       document.documentElement.lang = currentLang;
       setState({ language: currentLang });
 
@@ -390,7 +392,7 @@
       if (radioLang) radioLang.checked = true;
 
       document.getElementById("skip-link").textContent = t.skip_to_content;
-      document.getElementById("synthetic-banner").textContent = t.synthetic_data_notice;
+      syncModeBanner(isMockMode(), currentLang);
       document.getElementById("header-app-name").textContent = t.app_name;
       document.getElementById("header-tagline").textContent = t.nav_intake;
       document.getElementById("lang-select-label").textContent = t.lang_label;
@@ -509,7 +511,12 @@
 
     function showApiError(heading, body) {
       document.getElementById("api-error-heading").textContent = heading;
-      document.getElementById("api-error-body").textContent = body;
+      const hint = !isMockMode()
+        ? (currentLang === "hi"
+            ? " (सुनिश्चित करें कि uvicorn बैकएंड चल रहा है, या फ़िक्स्चर मोड के लिए ?mock=1 जोड़ें।)"
+            : " (Ensure the uvicorn backend is running, or append ?mock=1 for fixture mode.)")
+        : "";
+      document.getElementById("api-error-body").textContent = `${body}${hint}`;
       showSection("api-error-state");
     }
 
