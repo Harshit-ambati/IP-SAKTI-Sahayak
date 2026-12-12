@@ -154,6 +154,12 @@ def verify_t06_refresh_and_docs(repo_root: Path) -> None:
         for blocked in ("PASS-029", "PASS-032", "PASS-034", "PASS-038", "PASS-040"):
             assert lookup(conn, "India", blocked)["status"] == "abstained"
 
+    handover_doc = (repo_root / "data" / "corpus" / "T06_SOURCE_FRESHNESS_AND_HANDOVER.md").read_text(encoding="utf-8")
+    q_reg_text = (repo_root / "data" / "corpus" / "quarantine_registry.csv").read_text(encoding="utf-8")
+    for text in (handover_doc, q_reg_text):
+        assert "superseded—replacement available" in text, "Missing REAL-017 disposition label"
+        assert "official copy unavailable—quarantined" in text, "Missing REAL-019 disposition label"
+
     for doc in (
         repo_root / "data" / "corpus" / "T06_SOURCE_FRESHNESS_AND_HANDOVER.md",
         repo_root / "docs" / "work-plan" / "modules" / "thulasi-t06-handover.md",

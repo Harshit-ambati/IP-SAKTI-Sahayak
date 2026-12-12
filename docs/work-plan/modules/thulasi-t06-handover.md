@@ -26,8 +26,9 @@ Consistent with `MASTER_PLAN.md` and `docs/work-plan/modules/02-thulasi.md`:
    - `REAL-006` (WIPO GRATK Treaty): `4,488` chars of treaty text unchanged; ratification commencement still pending (`UNKNOWN_pending_ratification_threshold`); HTML wrapper hash refreshed (`cdd744fb...`).
    - `REAL-007` (CSIR-TKDL Overview): TKDL framework text unchanged (CSIR site nav/footer updated `11/Dec/2026`); HTML snapshot hash refreshed (`33a8d36d...`); restricted dossiers remain excluded.
    - `REAL-015` (PIB `PRID=2148433`, Rule 170): Press release body identical (visitor counter incremented `1283 -> 1314`); HTML snapshot hash refreshed (`b0c0f38f...`); Rule 170 remains quarantined (`omitted_superseded_gsr360e`, stayed subjudice `W.P.(C) 645/2022`).
-3. **2/2 Quarantined `HTTP 404` URLs Reconfirmed Dead:**
-   - `REAL-017` (2014 ABS Regulations, superseded `2025-04-30` by `REAL-021`) and `REAL-019` (2018 CDSCO Phytopharmaceutical Guidance) both returned `HTTP 404`; quarantines remain enforced (`superseded_quarantined_2014_abs` and `unverified_source_url_404`).
+3. **2/2 Quarantined `HTTP 404` URLs Reconfirmed (`2026-12-12` Differentiated Dispositions):**
+   - `REAL-017` (2014 ABS Regulations, superseded `2025-04-30` by `REAL-021`): tracked as **`superseded—replacement available`**; archived and permanently excluded from current-law answers (serve verified replacement `REAL-021` / `PASS-038`–`039`; no need to restore 2014 URL).
+   - `REAL-019` (2018 CDSCO Phytopharmaceutical Guidance): tracked as **`official copy unavailable—quarantined`** after re-checking `cdsco.gov.in` (`Guidance-documents/`, `Traditional_Drugs/`, `New-Drugs/`, `Subsequent-New-Drugs/`) on `2026-12-12` without finding the exact 2018 CDSCO PDF; stays quarantined using `PASS-012` / `PASS-022` only unless/until an official copy is located, verified, checksummed, and independently reviewed. Neither source is marked active merely to clear the 404.
 
 ---
 
