@@ -136,7 +136,7 @@ def main() -> int:
 
     for sid, r in reg.items():
         cs = r["checksum_status"]
-        if sid in ("REAL-017", "REAL-019"):
+        if sid in ("REAL-017", "REAL-019") and cs == "unavailable_official_url_404":
             assert cs == "unavailable_official_url_404", f"{sid}: unexpected checksum_status {cs}"
         else:
             assert re.fullmatch(r"(?:html_)?sha256:[0-9a-f]{64}", cs), f"{sid}: invalid checksum_status {cs}"
@@ -145,7 +145,7 @@ def main() -> int:
     # 2. Manifest & Artifact SHA-256 Verification (canonical UTF-8 LF)
     print("\n[2/5] Verifying corpus_manifest.json & artifact SHA-256 hashes (UTF-8 LF)...")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    assert manifest["corpus_version"] in {"t04-baseline-v1.1", "t05-rc-v1.0", "t06-handover-v1.0"}
+    assert manifest["corpus_version"] in {"t04-baseline-v1.1", "t05-rc-v1.0", "t06-handover-v1.0", "t06-handover-v1.1"}
     assert manifest["artifact_byte_normalization"] == "utf-8-lf"
     if manifest["corpus_version"] == "t04-baseline-v1.1":
         assert manifest["prior_merged_phase"]["merge_commit"] == "13a7673e47626ffe1f76fc9e187b9a39b5265e3f"

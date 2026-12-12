@@ -3,20 +3,20 @@
 Task T-06 Final Freshness Recheck, Exclusions Ledger & Handover Validation Suite
 
 Verifies:
-1. Handover manifest t06-handover-v1.0:
+1. Handover manifest t06-handover-v1.1:
    - Prior merged phase T-05 PR #50 (e8cd8411cc19d64a2a016c5cc373cb5aa52ecc57)
    - Complete six-artifact freeze set & canonical UTF-8 LF SHA-256 digests
    - Preserved H-02 approved passage record digests (PASS-002, PASS-003, PASS-004)
-2. 21-Source Freshness Recheck (2026-12-12):
+2. 21-Source Freshness Recheck (2026-12-13):
    - All 21 source_register.csv rows and corpus_manifest.json sources carry capture_date /
-     last_freshness_check == "2026-12-12"
-   - 16 PDF sources hold HTTP 200 and matching 64-hex sha256 digests across register & manifest
-   - 3 HTML portals (REAL-006, REAL-007, REAL-015) hold HTTP 200 and matching html_sha256 digests
-   - 2 quarantined HTTP 404 sources (REAL-017, REAL-019) hold HTTP 404, unavailable_official_url_404,
-     and strict quarantine activation statuses
+     last_freshness_check == "2026-12-13"
+   - 17 PDF source links (including one superseded archive) hold HTTP 200 and matching 64-hex sha256 digests across register & manifest
+   - 4 HTML pages (including a discovery portal, not the missing 2018 document) (REAL-006, REAL-007, REAL-015, REAL-019) hold HTTP 200 and matching html_sha256 digests
+   - 2 quarantined sources (REAL-017, REAL-019) have working access links and retain
+     strict quarantine activation statuses
 3. Anti-inflation & Quarantine Integrity:
    - Zero raw CSV passages hold 'approved' bypass status
-   - Transactional corpus_refresh dry-run/apply against t06-handover-v1.0 preserves PASS-002..004
+   - Transactional corpus_refresh dry-run/apply against t06-handover-v1.1 preserves PASS-002..004
      and leaves all 37 staged/quarantined rows unactivated (activated=0)
 4. Handover deliverables & formatting:
    - T06_SOURCE_FRESHNESS_AND_HANDOVER.md, thulasi-t06-handover.md, RETRIEVAL_INSTRUCTIONS.md,
@@ -42,9 +42,9 @@ from backend.app.db.init_db import seed_real_corpus_if_available
 from backend.app.provision_lookup import lookup
 import validate_t05 as v5  # noqa: E402
 
-FRESHNESS_DATE = "2026-12-12"
-HTML_SOURCE_IDS = frozenset({"REAL-006", "REAL-007", "REAL-015"})
-DEAD_404_SOURCE_IDS = frozenset({"REAL-017", "REAL-019"})
+FRESHNESS_DATE = "2026-12-13"
+HTML_SOURCE_IDS = frozenset({"REAL-006", "REAL-007", "REAL-015", "REAL-019"})
+QUARANTINED_SOURCE_IDS = frozenset({"REAL-017", "REAL-019"})
 EXPECTED_CORPUS_CSV_WIDTHS = {
     "documents.csv": 10,
     "source_register.csv": 16,
@@ -79,13 +79,13 @@ def verify_t06_manifest_and_freshness(
     reg: dict[str, dict[str, str]],
     passages: dict[str, dict[str, str]],
 ) -> dict:
-    """Enforce t06-handover-v1.0 freeze, 2026-12-12 freshness checks, and checksum parity."""
+    """Enforce t06-handover-v1.1 freeze, 2026-12-13 freshness checks, and checksum parity."""
     assert set(docs) == set(reg) == {f"REAL-{i:03d}" for i in range(1, 22)}, "Expected REAL-001..REAL-021"
     assert set(passages) == {f"PASS-{i:03d}" for i in range(1, 41)}, "Expected PASS-001..PASS-040"
 
     manifest_path = repo_root / "data" / "corpus" / "corpus_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest.get("corpus_version") == "t06-handover-v1.0", f"Unexpected corpus_version: {manifest.get('corpus_version')}"
+    assert manifest.get("corpus_version") == "t06-handover-v1.1", f"Unexpected corpus_version: {manifest.get('corpus_version')}"
     assert manifest.get("phase_task_id") == "T-06"
     assert manifest.get("freshness_recheck_date") == FRESHNESS_DATE
     assert manifest["prior_merged_phase"]["task_id"] == "T-05"
@@ -118,7 +118,7 @@ def verify_t06_manifest_and_freshness(
 
     pdf_count = 0
     html_count = 0
-    quarantined_404_count = 0
+    quarantined_sources_count = 0
     for sid, r_row in sorted(reg.items()):
         m_row = src_entries[sid]
         assert r_row["capture_date"] == FRESHNESS_DATE, f"{sid}: stale capture_date {r_row['capture_date']!r}"
@@ -130,14 +130,18 @@ def verify_t06_manifest_and_freshness(
             f"{sid}: activation_status mismatch register vs manifest"
         )
 
-        if sid in DEAD_404_SOURCE_IDS:
-            quarantined_404_count += 1
-            assert m_row.get("live_http_status") == 404, f"{sid}: expected live_http_status 404"
-            assert r_row["checksum_status"] == "unavailable_official_url_404", f"{sid}: unexpected checksum_status"
-            assert r_row["activation_status"] in {"superseded_quarantined_2014_abs", "unverified_source_url_404"}, (
-                f"{sid}: un-quarantined activation_status {r_row['activation_status']!r}"
-            )
-        elif sid in HTML_SOURCE_IDS:
+        if sid in QUARANTINED_SOURCE_IDS:
+            quarantined_sources_count += 1
+            expected_status = "superseded_quarantined_2014_abs" if sid == "REAL-017" else "unverified_source_url_404"
+            assert r_row["activation_status"] == expected_status, f"{sid}: invalid activation_status"
+            assert m_row.get("original_document_unavailable_url_status") == 404
+            expected_role = "historical_archive_pdf" if sid == "REAL-017" else "official_discovery_portal_not_original_document"
+            assert m_row.get("link_role") == expected_role, f"{sid}: invalid link_role"
+            assert m_row.get("link_history_path") == "data/corpus/SOURCE_LINK_REPAIR_HISTORY.md"
+            assert (repo_root / m_row["link_history_path"]).is_file()
+        assert m_row.get("live_http_status") == 200, f"{sid}: operational link must have HTTP 200 evidence"
+        assert r_row["official_url"] == m_row["official_url"] == docs[sid]["official_url"], f"{sid}: source URL drift"
+        if sid in HTML_SOURCE_IDS:
             html_count += 1
             assert m_row.get("live_http_status") == 200, f"{sid}: expected live_http_status 200"
             assert re.fullmatch(r"html_sha256:[0-9a-f]{64}", r_row["checksum_status"])
@@ -155,12 +159,12 @@ def verify_t06_manifest_and_freshness(
         "passages": len(passages),
         "pdf_verified_200": pdf_count,
         "html_verified_200": html_count,
-        "quarantined_404": quarantined_404_count,
+        "quarantined_sources": quarantined_sources_count,
     }
 
 
 def verify_t06_refresh_and_docs(repo_root: Path) -> None:
-    """Verify transactional corpus_refresh on t06-handover-v1.0 and clean handover docs."""
+    """Verify transactional corpus_refresh on t06-handover-v1.1 and clean handover docs."""
     schema_sql = repo_root / "backend" / "app" / "db" / "schema.sql"
     manifest_path = repo_root / "data" / "corpus" / "corpus_manifest.json"
     with closing(sqlite3.connect(":memory:", check_same_thread=False)) as conn:
@@ -170,9 +174,9 @@ def verify_t06_refresh_and_docs(repo_root: Path) -> None:
         assert activate_h02(conn) == ("PASS-002", "PASS-003", "PASS-004")
 
         dry = refresh_corpus_from_manifest(conn, manifest_path, bundle_root=repo_root, dry_run=True)
-        assert dry.corpus_version == "t06-handover-v1.0" and dry.dry_run is True
+        assert dry.corpus_version == "t06-handover-v1.1" and dry.dry_run is True
         apply = refresh_corpus_from_manifest(conn, manifest_path, bundle_root=repo_root, dry_run=False)
-        assert apply.corpus_version == "t06-handover-v1.0" and apply.dry_run is False
+        assert apply.corpus_version == "t06-handover-v1.1" and apply.dry_run is False
 
         active = [
             r[0] for r in conn.execute("SELECT passage_id FROM passages WHERE activated = 1 ORDER BY passage_id").fetchall()
@@ -214,16 +218,16 @@ def validate_t06_suite(repo_root: Path = REPO_ROOT, verbose: bool = True) -> dic
     reg = {r["source_id"]: r for r in v5.load_csv(corpus_dir / "source_register.csv")}
     passages = {r["passage_id"]: r for r in v5.load_csv(corpus_dir / "passages.csv")}
 
-    log("[1/3] Checking t06-handover-v1.0 manifest, T-05 gate & 2026-12-12 source freshness...")
+    log("[1/3] Checking t06-handover-v1.1 manifest, T-05 gate & 2026-12-13 source freshness...")
     stats = verify_t06_manifest_and_freshness(repo_root, docs, reg, passages)
     log(
         f"      Verified {stats['sources']} sources ({stats['pdf_verified_200']} PDFs exact + "
-        f"{stats['html_verified_200']} HTML refreshed + {stats['quarantined_404']} 404 quarantined) (OK)"
+        f"{stats['html_verified_200']} HTML refreshed + {stats['quarantined_sources']} sources still quarantined) (OK)"
     )
 
-    log("\n[2/3] Verifying corpus_refresh on t06-handover-v1.0 & handover doc formatting...")
+    log("\n[2/3] Verifying corpus_refresh on t06-handover-v1.1 & handover doc formatting...")
     verify_t06_refresh_and_docs(repo_root)
-    log("      t06-handover-v1.0 SQLite refresh & 0 trailing whitespace verified (OK)")
+    log("      t06-handover-v1.1 SQLite refresh & 0 trailing whitespace verified (OK)")
 
     log("\n[3/3] Reconfirming T-05 claim/domain audit & proviso invariants...")
     v5.verify_provisos_and_rules(repo_root, passages)

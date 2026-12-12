@@ -1,3 +1,5 @@
+> **Current revision: t06-handover-v1.1 (13 December 2026).** All 21 operational source URLs now return HTTP 200: 17 PDF source records (including the superseded 2014 archive) and 4 HTML records (including the explicitly labelled CDSCO discovery page). REAL-017 and REAL-019 remain quarantined. The exact 2018 PDF is still unavailable. See [source link repair history](../../../data/corpus/SOURCE_LINK_REPAIR_HISTORY.md) and `python -B scripts/check_source_links.py --live`. The dated v1.0 recheck below is retained as historical evidence, not the current access-link inventory.
+
 # Task T-06: Source Freshness Recheck, Exclusions Ledger & Final Corpus Handover (`t06-handover-v1.0`)
 
 **Owner:** Thulasi (`@Nagathulasi01`)

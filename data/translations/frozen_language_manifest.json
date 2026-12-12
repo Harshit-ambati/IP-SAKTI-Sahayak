@@ -1,5 +1,5 @@
 {
-  "manifest_version": "d05-rc-language-freeze-v1",
+  "manifest_version": "d05-rc-language-freeze-v2-source-links",
   "task_id": "D-05",
   "owner": "Deepshika (@deepshikapalepu20)",
   "freeze_status": "frozen_for_release_candidate_d05",
@@ -24,7 +24,8 @@
     "data/translations/ui_strings_en.json": "4d1ded1a0d7e5fdaf0043d181092f69daecc9ad778c15d57ecf7c2ea09419e18",
     "data/translations/ui_strings_hi.json": "447fa65072ad1c83b5426095b82dd9d600671647d941c401ed7bbfb610405913",
     "data/translations/ui_strings_te.json": "7abe88df9370708d05e100866e413d2c934458d82b54fabc92217348a32db0ed",
-    "data/translations/paired_answer_fixtures.json": "b339da73c353ab6a5637b0c52af5539a9fa0435688aa639c4f443c208d09c947",
+    "data/translations/paired_answer_fixtures.json": "9ff8622b1f9348ab1edeb9e17d5380b6244cef6aaecc18f07ff9edd754620d01",
     "frontend/js/strings.js": "39bc1a915ccb37857fb5bc54d8a0c8ac3cc0200a6c2f4d64cba16005b7afcd99"
-  }
+  },
+  "maintenance_revision": "URL-only source-link repairs on 2026-12-13; IDs, claims, legal wording, translations and review statuses unchanged. Independent re-review required."
 }

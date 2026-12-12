@@ -1,3 +1,5 @@
+> **URL maintenance revision (13 December 2026):** Current manifest is `t06-handover-v1.1`. Run `python -B scripts/check_source_links.py --live --output output/source-links.json` to check every operational source and fixture URL. REAL-017 uses an official Assam archive; REAL-019 links only to the official CDSCO discovery portal, not the missing 2018 PDF. Both remain excluded from current-law answers. See `SOURCE_LINK_REPAIR_HISTORY.md` for original unavailable URLs and the URL-only language freeze revision.
+
 # Corpus Retrieval & Verification Instructions (Task T-06 Final Handover v1)
 
 **Version:** `t06-handover-v1.0`

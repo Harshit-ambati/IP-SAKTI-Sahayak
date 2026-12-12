@@ -1,3 +1,10 @@
+## t06-handover-v1.1 — source-link repair (13 December 2026)
+
+- Replaced stale operational URLs with verified official locations, including 36 EN/HI/TE fixture URL fields; IDs, claims, translations and review statuses are unchanged.
+- Recovered the superseded 2014 ABS text from the official Assam archive (G.S.R. 827, correcting the former GSR 886(E) caption). REAL-019 has a labelled CDSCO discovery link; its exact 2018 guidance remains unavailable.
+- Kept REAL-017/REAL-019 and PASS-032/PASS-034 quarantined, preserved the H-02 pinned digests, and refreshed the six-artifact corpus and language manifests. D-05 maintenance version is `d05-rc-language-freeze-v2-source-links`; independent re-review is required.
+- Added offline canonical-reference checks and optional live HTTP/PDF-hash verification in `scripts/check_source_links.py`.
+
 # Corpus Version & Change Log
 
 All corpus versions retain strict separation between `India` and `International` sources and prevent unactivated, superseded, or unverified records from entering the live answer index.

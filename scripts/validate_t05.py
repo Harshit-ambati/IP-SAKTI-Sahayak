@@ -121,7 +121,7 @@ def verify_rc_manifest(
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     version = manifest.get("corpus_version")
-    assert version in {"t05-rc-v1.0", "t06-handover-v1.0"}, f"Unexpected corpus_version: {version}"
+    assert version in {"t05-rc-v1.0", "t06-handover-v1.0", "t06-handover-v1.1"}, f"Unexpected corpus_version: {version}"
     assert manifest.get("artifact_byte_normalization") == "utf-8-lf"
     if version == "t05-rc-v1.0":
         assert manifest.get("phase_task_id") == "T-05"
@@ -425,7 +425,7 @@ def verify_sqlite_and_refresh(repo_root: Path) -> None:
                 app.dependency_overrides.pop(get_db, None)
 
         dry_report = refresh_corpus_from_manifest(conn, manifest_path, bundle_root=repo_root, dry_run=True)
-        assert dry_report.corpus_version in {"t05-rc-v1.0", "t06-handover-v1.0"}
+        assert dry_report.corpus_version in {"t05-rc-v1.0", "t06-handover-v1.0", "t06-handover-v1.1"}
         assert dry_report.dry_run is True
         assert set(dry_report.preserved_approved_passages) == {"PASS-002", "PASS-003", "PASS-004"}
 

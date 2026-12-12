@@ -23,6 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import validate_t06 as v6  # noqa: E402
+import check_source_links as source_links  # noqa: E402
 
 
 class TestT06HandoverGuards(unittest.TestCase):
@@ -33,6 +34,7 @@ class TestT06HandoverGuards(unittest.TestCase):
             "data/corpus",
             "data/rules",
             "data/benchmark",
+            "data/translations",
             "backend/app",
             "docs/work-plan/modules",
         ):
@@ -64,9 +66,9 @@ class TestT06HandoverGuards(unittest.TestCase):
     def test_baseline_passes(self):
         stats = v6.validate_t06_suite(REPO_ROOT, verbose=False)
         self.assertEqual(stats["sources"], 21)
-        self.assertEqual(stats["pdf_verified_200"], 16)
-        self.assertEqual(stats["html_verified_200"], 3)
-        self.assertEqual(stats["quarantined_404"], 2)
+        self.assertEqual(stats["pdf_verified_200"], 17)
+        self.assertEqual(stats["html_verified_200"], 4)
+        self.assertEqual(stats["quarantined_sources"], 2)
 
     def test_rejects_stale_capture_date(self):
         tmp = self._make_temp_repo()
@@ -126,6 +128,33 @@ class TestT06HandoverGuards(unittest.TestCase):
         self._rehash_artifact(tmp, "data/corpus/quarantine_registry.csv")
         with self.assertRaisesRegex(AssertionError, "expected 9 CSV fields, got 13"):
             v6.validate_t06_suite(tmp, verbose=False)
+
+    def test_rejects_discovery_portal_as_recovered_document(self):
+        tmp = self._make_temp_repo()
+        path = tmp / "data/corpus/corpus_manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        next(row for row in manifest["sources"] if row["source_id"] == "REAL-019")["link_role"] = "verified_document"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(AssertionError, "invalid link_role"):
+            v6.validate_t06_suite(tmp, verbose=False)
+
+    def test_rejects_nonworking_operational_link_receipt(self):
+        tmp = self._make_temp_repo()
+        path = tmp / "data/corpus/corpus_manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        next(row for row in manifest["sources"] if row["source_id"] == "REAL-017")["live_http_status"] = 504
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(AssertionError, "operational link must have HTTP 200"):
+            v6.validate_t06_suite(tmp, verbose=False)
+
+    def test_rejects_stale_fixture_access_url(self):
+        tmp = self._make_temp_repo()
+        path = tmp / "data/translations/paired_answer_fixtures.json"
+        fixtures = json.loads(path.read_text(encoding="utf-8"))
+        fixtures[0]["en"]["evidence"][0]["source_url"] = "https://example.invalid/removed.pdf"
+        path.write_text(json.dumps(fixtures), encoding="utf-8")
+        with self.assertRaisesRegex(AssertionError, "stale URL"):
+            source_links.load_references(tmp)
 
 
 if __name__ == "__main__":
