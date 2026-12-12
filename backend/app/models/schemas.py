@@ -266,7 +266,15 @@ class AnswerResult(BaseModel):
     )
     language: LanguageEnum = Field(
         ...,
-        description="Active language."
+        description="Actual language of the returned response text (e.g. 'en' on English fallback)."
+    )
+    requested_language: Optional[LanguageEnum] = Field(
+        default=None,
+        description="Caller-requested language code when preserved for fallback disclosure."
+    )
+    language_fallback: bool = Field(
+        default=False,
+        description="True when live synthesis fell back from requested_language to language."
     )
     provisional_class: Optional[ProvisionalRouteEnum] = Field(
         default=None,
