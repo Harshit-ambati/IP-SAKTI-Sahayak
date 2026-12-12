@@ -120,11 +120,17 @@ def verify_rc_manifest(
     assert set(passages) == {f"PASS-{i:03d}" for i in range(1, 41)}, "Expected PASS-001..PASS-040"
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest.get("corpus_version") == "t05-rc-v1.0", f"Unexpected corpus_version: {manifest.get('corpus_version')}"
-    assert manifest.get("phase_task_id") == "T-05"
+    version = manifest.get("corpus_version")
+    assert version in {"t05-rc-v1.0", "t06-handover-v1.0"}, f"Unexpected corpus_version: {version}"
     assert manifest.get("artifact_byte_normalization") == "utf-8-lf"
-    assert manifest["prior_merged_phase"]["task_id"] == "T-04"
-    assert manifest["prior_merged_phase"]["merge_commit"] == "c7bb99b3580a252cfa64fc2e30ca9ddc55d71a53"
+    if version == "t05-rc-v1.0":
+        assert manifest.get("phase_task_id") == "T-05"
+        assert manifest["prior_merged_phase"]["task_id"] == "T-04"
+        assert manifest["prior_merged_phase"]["merge_commit"] == "c7bb99b3580a252cfa64fc2e30ca9ddc55d71a53"
+    else:
+        assert manifest.get("phase_task_id") == "T-06"
+        assert manifest["prior_merged_phase"]["task_id"] == "T-05"
+        assert manifest["prior_merged_phase"]["merge_commit"] == "e8cd8411cc19d64a2a016c5cc373cb5aa52ecc57"
     assert manifest["counts"]["total_sources"] == 21
     assert manifest["counts"]["total_passages"] == 40
     assert manifest["counts"]["coverage_topics"] == 16
@@ -419,12 +425,12 @@ def verify_sqlite_and_refresh(repo_root: Path) -> None:
                 app.dependency_overrides.pop(get_db, None)
 
         dry_report = refresh_corpus_from_manifest(conn, manifest_path, bundle_root=repo_root, dry_run=True)
-        assert dry_report.corpus_version == "t05-rc-v1.0"
+        assert dry_report.corpus_version in {"t05-rc-v1.0", "t06-handover-v1.0"}
         assert dry_report.dry_run is True
         assert set(dry_report.preserved_approved_passages) == {"PASS-002", "PASS-003", "PASS-004"}
 
         apply_report = refresh_corpus_from_manifest(conn, manifest_path, bundle_root=repo_root, dry_run=False)
-        assert apply_report.corpus_version == "t05-rc-v1.0"
+        assert apply_report.corpus_version == dry_report.corpus_version
         assert apply_report.dry_run is False
         assert set(apply_report.preserved_approved_passages) == {"PASS-002", "PASS-003", "PASS-004"}
 
