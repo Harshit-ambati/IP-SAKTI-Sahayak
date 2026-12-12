@@ -1,11 +1,11 @@
 {
-  "corpus_version": "t04-baseline-v1.1",
-  "phase_task_id": "T-04",
+  "corpus_version": "t05-rc-v1.0",
+  "phase_task_id": "T-05",
   "artifact_byte_normalization": "utf-8-lf",
   "prior_merged_phase": {
-    "task_id": "T-03",
-    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/19",
-    "merge_commit": "13a7673e47626ffe1f76fc9e187b9a39b5265e3f"
+    "task_id": "T-04",
+    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/33",
+    "merge_commit": "c7bb99b3580a252cfa64fc2e30ca9ddc55d71a53"
   },
   "owner": "Thulasi (@Nagathulasi01)",
   "requested_reviewers": [
@@ -14,7 +14,7 @@
   ],
   "counts": {
     "total_sources": 21,
-    "total_passages": 39,
+    "total_passages": 40,
     "quarantined_or_bounded_records": 11,
     "h02_activated_passages": 3,
     "coverage_topics": 16,
@@ -26,12 +26,12 @@
     "PASS-004": "40fee08ef6b212d00be9500a56ca5e204da66ab3eac68357295f6c6823b5c1b1"
   },
   "artifact_sha256": {
-    "data/corpus/documents.csv": "e5180eec108df549178051f3c99da1713ba13b93293ba1c26e4ff3a8d876c57c",
-    "data/corpus/source_register.csv": "4ac037289db39a3287b09118768ea9843837c57744d94f8a6fd123fecf637ff4",
-    "data/corpus/passages.csv": "1ded2fb4195fc8122dfd5c06943db4fcab0c7e5039cd0bad04723044b942634e",
-    "data/corpus/topic_coverage_map.csv": "93f7d1d836a8b9abd0be66939e6cb4f6bbca07dd3e18c5285f56f17b46941d4e",
+    "data/corpus/documents.csv": "184fd6253fb3d2e4fa75b343322269931dc3d5ad3fecc48bfb5e280027ca2329",
+    "data/corpus/source_register.csv": "435658cc997e6f7d02d81e7ce4575b79a57ccc4710e7feb7b012e1bf08e5d242",
+    "data/corpus/passages.csv": "25acd99eb27e38484bea437ac4c02cd7d90a3778881cd58f3c97b2799264050a",
+    "data/corpus/topic_coverage_map.csv": "576869b4179fee1e8793f48e3535acca3db0e17e622b885b070ccf179923545f",
     "data/corpus/quarantine_registry.csv": "7a947a718bccc7ed248803386e09e5ff7265403d179bed9cdbcee45db9fd2522",
-    "data/rules/decision_rules.json": "78477b32fc5bc361dbfefc41f708631b69736908274be4c745c96cf37e66b821"
+    "data/rules/decision_rules.json": "cc2114b8cf17d6e30e373ce7bb80dbe76f27a336fa4d5a8c979572c6c3fd5d0f"
   },
   "retrieval_instructions_path": "data/corpus/RETRIEVAL_INSTRUCTIONS.md",
   "changelog_path": "data/corpus/CHANGELOG.md",
@@ -103,7 +103,7 @@
       "source_id": "REAL-008",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t04_pending_activation",
+      "activation_status": "reviewed_t05_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-11/cleanbdactA5.pdf",
       "checksum_status": "sha256:ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826",
       "source_file_sha256": "ed72d976e3a338a95d80bf380398cd6d0d2d256a0914fb8e4a1906cea5c8f826"
@@ -218,7 +218,7 @@
       "source_id": "REAL-021",
       "jurisdiction": "India",
       "version_status": "Operative",
-      "activation_status": "reviewed_t04_pending_activation",
+      "activation_status": "reviewed_t05_pending_activation",
       "official_url": "https://nbaindia.nic.in/sites/default/files/2026-07/GNABSREG_2025.pdf",
       "checksum_status": "sha256:15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0",
       "source_file_sha256": "15beed19974f0948db417a6a0be39d147f8ff5b1871824888a2062b37a4f20e0"

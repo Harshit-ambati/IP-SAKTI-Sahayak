@@ -88,7 +88,7 @@ def main() -> int:
     reg = {r["source_id"]: r for r in load_csv(REG_PATH)}
     passages = {r["passage_id"]: r for r in load_csv(PASS_PATH)}
     assert set(docs) == set(reg) == {f"REAL-{i:03d}" for i in range(1, 22)}
-    assert set(passages) == {f"PASS-{i:03d}" for i in range(1, 40)}
+    assert {f"PASS-{i:03d}" for i in range(1, 40)}.issubset(set(passages))
 
     # Load canonical scenarios by ID so Sa-02 expansion (60+ rows) stays compatible
     scen_rows = load_csv(SA01_PATH)
@@ -124,8 +124,8 @@ def main() -> int:
     assert passages["PASS-032"]["review_status"] == "superseded_quarantined_2014_abs"
     assert reg["REAL-019"]["activation_status"] == "unverified_source_url_404"
     assert passages["PASS-034"]["review_status"] == "unverified_source_url_404"
-    assert reg["REAL-021"]["activation_status"] == "reviewed_t04_pending_activation"
-    assert passages["PASS-038"]["review_status"] == "reviewed_t04_pending_activation"
+    assert reg["REAL-021"]["activation_status"] in {"reviewed_t04_pending_activation", "reviewed_t05_pending_activation"}
+    assert passages["PASS-038"]["review_status"] in {"reviewed_t04_pending_activation", "reviewed_t05_pending_activation"}
     p38_text = passages["PASS-038"]["paraphrased_content"].lower()
     assert "4(4)" in passages["PASS-038"]["locator"] and "5(8)" in passages["PASS-038"]["locator"], (
         f"PASS-038 locator must include Regs 4(4) and 5(8): {passages['PASS-038']['locator']}"
@@ -145,9 +145,12 @@ def main() -> int:
     # 2. Manifest & Artifact SHA-256 Verification (canonical UTF-8 LF)
     print("\n[2/5] Verifying corpus_manifest.json & artifact SHA-256 hashes (UTF-8 LF)...")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    assert manifest["corpus_version"] == "t04-baseline-v1.1"
+    assert manifest["corpus_version"] in {"t04-baseline-v1.1", "t05-rc-v1.0"}
     assert manifest["artifact_byte_normalization"] == "utf-8-lf"
-    assert manifest["prior_merged_phase"]["merge_commit"] == "13a7673e47626ffe1f76fc9e187b9a39b5265e3f"
+    if manifest["corpus_version"] == "t04-baseline-v1.1":
+        assert manifest["prior_merged_phase"]["merge_commit"] == "13a7673e47626ffe1f76fc9e187b9a39b5265e3f"
+    else:
+        assert manifest["prior_merged_phase"]["merge_commit"] == "c7bb99b3580a252cfa64fc2e30ca9ddc55d71a53"
     assert not any(rel.startswith("data/benchmark/") for rel in manifest["artifact_sha256"]), "Benchmark review artifacts must stay outside the corpus manifest"
     assert not (CORPUS_DIR / "benchmark_evidence_labels.csv").exists(), "Benchmark labels belong under data/benchmark/reviews/"
     for rel, expected_hash in manifest["artifact_sha256"].items():

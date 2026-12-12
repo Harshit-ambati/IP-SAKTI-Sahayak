@@ -4,6 +4,15 @@ All corpus versions retain strict separation between `India` and `International`
 
 ---
 
+## `[t05-rc-v1.0]` — 2026-12-10 (Task T-05 Release-Candidate Freeze, Branch `thulasi/t-05-phase-5`)
+**Claim Review, Amendment/Conflict Resolution & Reproducible Release-Candidate Freeze**
+- **Standalone BD Act Section 7(1) Proviso (`PASS-040`):** Added verified standalone passage `PASS-040` under `REAL-008` (`cleanbdactA5.pdf` PDF p. 14) resolving the Section 7(1) practitioner exemption boundary (`PROVENANCE_AND_REVIEW_LOG.md`): confines the `s. 7(1)` *vaid/hakim/registered AYUSH practitioner (sustenance and livelihood)* and grower exemption strictly to Section 7 commercial-utilisation prior intimation without waiving `Section 6(1A)` Form 8 / `Section 6(1B)` IPR duties.
+- **2025 ABS Provisos (`PASS-038` & `RULE-ABS-01`):** Tightened `PASS-038` (`REAL-021`) and `RULE-ABS-01` to cite **Regulation 5(1)** (`Section 40` notified cultivated medicinal-plant bound) and the **Regulation 5(7)** MoEFCC-notified-product proviso alongside `Regs 4(4)/5(8)` conservation/high-value/Section 38 exceptions and NBA/SBB referral.
+- **Conflict, Treaty & Abstention Audit (`TOP-11`–`TOP-16`):** Recorded explicit conflict-resolution & treaty boundaries (Ayush vs. FSSAI vs. CDSCO; operative `DMR Act` / `FSSAI` vs. subjudice stayed `Rule 170` `PASS-029`; superseded 2014 ABS `PASS-032`; non-in-force `WIPO GRATK Treaty` `REAL-006` bounded to `International` overview only; unsupported topics `TOP-16` & HTTP 404 `REAL-019` routed strictly to abstention).
+- **Benchmark Claim Support & Disagreement Audit (`data/benchmark/reviews/`):** Logged representative live endpoint/fixture claim checks and full 120-case domain/locator/disagreement audit (`t05_domain_evidence_audit.csv`, `t05_representative_claims_audit.json`, `t05_claim_support_summary.json`), preserving H-02 pinned digests (`PASS-002`–`004`) untouched and disclosing pending `H-04` (#48) full RAG scoring.
+
+---
+
 ## `[t04-baseline-v1.1]` — 2026-12-02 (Task T-04 Review Follow-up, Branch `thulasi/t-04-phase-4`)
 **URL Audit Remediation, 2025 ABS Replacement (`REAL-021`), Source Checksums & Reproducible Manifest**
 - **2014 ABS Supersession & 2025 Replacement:**
