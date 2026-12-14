@@ -108,6 +108,7 @@
             about actual legal status.
           </span>
         </div>
+        <div id="answer-lang-fallback-banner" class="disclaimer-box mt-2" role="alert" hidden></div>
       </div>
 
       <!-- Answer text -->
@@ -163,6 +164,7 @@
       <div class="card abstain-card">
         <div class="abstain-icon" aria-hidden="true">⚠️</div>
         <h2 id="abstain-heading" class="card-title" tabindex="-1">Safe abstention</h2>
+        <div id="abstain-lang-fallback-banner" class="disclaimer-box mt-1" role="alert" hidden></div>
         <p class="card-subtitle" id="abstain-desc">
           The system did not find sufficient approved evidence to answer this query.
         </p>
@@ -213,6 +215,12 @@
 
   <script type="module">
     import { answer, getPassageDetail, isMockMode } from "../js/api.js";
+    import {
+      isEnglishFallbackResponse,
+      getAnswerContentLang,
+      formatAnswerLanguageLabel,
+      buildAnswerFallbackBanner,
+    } from "../js/answer-fallback.js";
     import { openSourceDrawer, openUnavailableSourceDrawer, isApprovedPublicEvidence } from "../js/source-drawer.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, withLanguageParam } from "../js/state.js";
@@ -552,7 +560,21 @@
       const fb = applyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
-      document.getElementById("answer-language").textContent = currentLang.toUpperCase();
+      const enFallback = isEnglishFallbackResponse(data, currentLang);
+      const contentLang = enFallback ? "en" : getAnswerContentLang(data, currentLang);
+      const langLabel = enFallback ? formatAnswerLanguageLabel(data, currentLang) : contentLang.toUpperCase();
+      document.getElementById("answer-language").textContent = langLabel;
+      document.getElementById("language-label").textContent = langLabel;
+
+      const fbBanner = document.getElementById("answer-lang-fallback-banner");
+      if (fbBanner) {
+        if (enFallback) {
+          fbBanner.textContent = buildAnswerFallbackBanner(data, currentLang);
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+        }
+      }
 
       const resolvedRoute = data.provisional_class || data.route || ctx?.classifyResult?.provisional_route || "unknown";
       document.getElementById("class-badge").textContent = t.route_labels[resolvedRoute] || resolvedRoute;
@@ -562,16 +584,23 @@
       evBadge.textContent = t.evidence_labels[evKey] || evKey;
       evBadge.className = `support-badge ${["supported", "partial", "insufficient"].includes(evKey) ? evKey : "partial"}`;
 
+      const answerTextEl = document.getElementById("answer-text");
       applySummaryWithFallback(
-        document.getElementById("answer-text"),
+        answerTextEl,
         document.getElementById("answer-text-card"),
         data.answer_text,
         "",
         fb,
         t
       );
+      if (!fb.suppressUnreviewedContent) {
+        answerTextEl.setAttribute("lang", contentLang);
+      }
+      const limListEl = document.getElementById("limitations-list");
+      limListEl.setAttribute("lang", contentLang);
 
       const aList = document.getElementById("assumptions-list");
+      aList.setAttribute("lang", contentLang);
       aList.innerHTML = "";
       for (const a of (data.assumptions || [])) {
         const li = document.createElement("li"); li.textContent = a; aList.appendChild(li);
@@ -587,6 +616,7 @@
       if (fb.suppressUnreviewedContent) {
         if (fb.englishClaims && fb.englishClaims.length > 0) {
           claimsContainer.setAttribute("data-fallback-mode", "english");
+          claimsContainer.setAttribute("lang", "en");
           const note = document.createElement("p");
           note.className = "fallback-source-note";
           note.textContent = t.fallback_showing_english_claims;
@@ -596,6 +626,7 @@
           }
         } else {
           claimsContainer.setAttribute("data-fallback-mode", "suppressed");
+          claimsContainer.removeAttribute("lang");
           const sup = document.createElement("p");
           sup.className = "suppressed-claims-notice";
           sup.setAttribute("role", "status");
@@ -605,8 +636,17 @@
         document.getElementById("claims-card").hidden = false;
       } else {
         claimsContainer.removeAttribute("data-fallback-mode");
+        claimsContainer.setAttribute("lang", contentLang);
         for (const claim of (data.claims || [])) {
-          claimsContainer.appendChild(buildClaimBlock(claim, null, evidenceList, data.jurisdiction, fb.resolvedResponseLang));
+          claimsContainer.appendChild(
+            buildClaimBlock(
+              claim,
+              enFallback ? "en" : null,
+              evidenceList,
+              data.jurisdiction,
+              enFallback ? "en" : (fb.resolvedResponseLang || contentLang)
+            )
+          );
         }
         document.getElementById("claims-card").hidden = !(data.claims?.length);
       }
@@ -621,7 +661,7 @@
       if (evidenceList.length > 0 && citedList.parentElement) {
         const evWrap = document.createElement("div");
         evWrap.className = "evidence-wrap mt-2";
-        const cardLang = fb.suppressUnreviewedContent ? "en" : currentLang;
+        const cardLang = (enFallback || fb.suppressUnreviewedContent) ? "en" : currentLang;
         for (const ep of evidenceList) {
           evWrap.appendChild(createEvidenceCard(normalizeEvidenceForCard(ep, cardLang), cardLang));
         }
@@ -647,6 +687,21 @@
       const t = getStrings(currentLang);
       const fb = applyFallbackBanner(data);
       renderJurisdictionBadge(data.jurisdiction || answerPayload?.jurisdiction);
+      const enFallback = isEnglishFallbackResponse(data, currentLang);
+      const contentLang = enFallback ? "en" : getAnswerContentLang(data, currentLang);
+      const langLabel = enFallback ? formatAnswerLanguageLabel(data, currentLang) : contentLang.toUpperCase();
+      document.getElementById("language-label").textContent = langLabel;
+
+      const fbBanner = document.getElementById("abstain-lang-fallback-banner");
+      if (fbBanner) {
+        if (enFallback) {
+          fbBanner.textContent = buildAnswerFallbackBanner(data, currentLang);
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+        }
+      }
+
       const descEl = document.getElementById("abstain-desc");
       if (data.status === "clarify") {
         document.getElementById("abstain-heading").textContent = t.abstain_heading_clarify;
@@ -656,6 +711,9 @@
           data.status === "referral" ? t.abstain_heading_referral : t.abstain_heading_abstained;
         applySummaryWithFallback(descEl, null, data.answer_text, t.abstain_default_abstain, fb, t);
       }
+      if (!fb.suppressUnreviewedContent) {
+        descEl.setAttribute("lang", contentLang);
+      }
 
       const evKey = data.evidence_status || "insufficient";
       const evBadge = document.getElementById("abstain-evidence-badge");
@@ -663,6 +721,7 @@
       evBadge.className = `support-badge ${["supported", "partial", "insufficient"].includes(evKey) ? evKey : "insufficient"}`;
 
       const limList = document.getElementById("abstain-limitations");
+      limList.setAttribute("lang", contentLang);
       limList.innerHTML = "";
       const items = [
         ...(data.limitations || []),

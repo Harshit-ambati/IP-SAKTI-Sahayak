@@ -402,3 +402,86 @@ def test_answer_production_mode_abstains_when_only_synthetic_fixtures_exist(clie
     assert len(data["claims"]) == 0
     assert len(data["evidence"]) == 0
     assert "synthetic" in data["answer_text"].lower() or "abstains" in data["answer_text"].lower()
+
+
+def test_answer_hindi_request_reports_english_fallback_and_script_limits(client: TestClient, test_db_path: Path):
+    """
+    Issue #34 Regression:
+    - Latin-script locator query ('Section 3(p)') with language='hi' returns English evidence with
+      language='en', requested_language='hi', language_fallback=True, and explicit fallback disclosure.
+    - Hindi-only Devanagari query abstains cleanly while explaining supported query languages
+      rather than implying the corpus lacks evidence, and returns language='en' on fallback.
+    """
+    conn = get_db_connection(test_db_path)
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO sources (source_id, topic, authority, title, official_url, verification_status, is_synthetic, activated)
+            VALUES ('REAL-H02-001', 'patents', 'IP India', 'The Patents Act 1970', 'https://ipindia.gov.in', 'verified', 0, 1)
+            """
+        )
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO passages (passage_id, source_id, jurisdiction, authority, document_title, locator, paraphrased_content, source_url, source_type, review_status, is_synthetic, activated)
+            VALUES ('PASS-002', 'REAL-H02-001', 'India', 'IP India', 'The Patents Act 1970', 'Section 3(p)', 'An invention which in effect is traditional knowledge or an aggregation of known properties is not an invention.', 'https://ipindia.gov.in', 'statute', 'approved', 0, 1)
+            """
+        )
+        conn.commit()
+
+        # 1. Latin-script statutory locator query requested in Hindi -> answered in English with accurate fallback metadata
+        hi_locator_resp = client.post(
+            "/api/v1/answer",
+            json={"query": "Section 3(p)", "jurisdiction": "India", "language": "hi"},
+        )
+        assert hi_locator_resp.status_code == 200
+        hi_ans = hi_locator_resp.json()
+        assert hi_ans["status"] == "answered"
+        assert hi_ans["evidence_status"] == "supported"
+        assert hi_ans["language"] == "en"
+        assert hi_ans["requested_language"] == "hi"
+        assert hi_ans["language_fallback"] is True
+        assert any(p["passage_id"] == "PASS-002" for p in hi_ans["evidence"])
+        assert "fallback" in hi_ans["answer_text"].lower()
+        assert any("fallback" in lim.lower() and "hi" in lim.lower() for lim in hi_ans["limitations"])
+
+        # 2. Hindi-only Devanagari query requested in Hindi -> explains supported query languages rather than implying missing corpus evidence
+        hi_script_resp = client.post(
+            "/api/v1/answer",
+            json={
+                "query": "क्या पारंपरिक ज्ञान भारत में पेटेंट योग्य है?",
+                "jurisdiction": "India",
+                "language": "hi",
+            },
+        )
+        assert hi_script_resp.status_code == 200
+        hi_abs = hi_script_resp.json()
+        assert hi_abs["status"] == "abstained"
+        assert hi_abs["evidence_status"] == "insufficient"
+        assert hi_abs["language"] == "en"
+        assert hi_abs["requested_language"] == "hi"
+        assert hi_abs["language_fallback"] is True
+        assert hi_abs["claims"] == []
+        assert hi_abs["evidence"] == []
+        assert "english" in hi_abs["answer_text"].lower()
+        assert "latin-script" in hi_abs["answer_text"].lower()
+        assert "no reviewed, non-synthetic approved evidence is available" not in hi_abs["answer_text"].lower()
+        assert any("supported query-language limit" in lim.lower() for lim in hi_abs["limitations"])
+        assert any("fallback" in lim.lower() and "hi" in lim.lower() for lim in hi_abs["limitations"])
+
+        # 3. English control request -> language='en', requested_language='en', language_fallback=False
+        en_resp = client.post(
+            "/api/v1/answer",
+            json={"query": "Section 3(p)", "jurisdiction": "India", "language": "en"},
+        )
+        assert en_resp.status_code == 200
+        en_ans = en_resp.json()
+        assert en_ans["status"] == "answered"
+        assert en_ans["language"] == "en"
+        assert en_ans["requested_language"] == "en"
+        assert en_ans["language_fallback"] is False
+    finally:
+        cur.execute("DELETE FROM passages WHERE passage_id = 'PASS-002'")
+        cur.execute("DELETE FROM sources WHERE source_id = 'REAL-H02-001'")
+        conn.commit()
+        conn.close()
