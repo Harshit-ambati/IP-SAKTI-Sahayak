@@ -47,12 +47,10 @@ for root, _, files in os.walk("frontend/js"):
         if m:
             errors.append("FAIL: {} may contain a hardcoded secret near: {}".format(path, m.group(0)[:40]))
 
-# --- 3. MOCK_MODE = true declared in api.js --------------------------------
+# --- 3. MOCK_MODE declared in api.js (false in A-04+ real API wiring) ----
 api_js = open("frontend/js/api.js", encoding="utf-8").read()
-if not re.search(r"^\s*const MOCK_MODE\s*=\s*true", api_js, re.MULTILINE):
-    errors.append("FAIL: api.js MOCK_MODE is not true")
-if re.search(r"^\s*const MOCK_MODE\s*=\s*false", api_js, re.MULTILINE):
-    errors.append("FAIL: api.js has MOCK_MODE = false (should be true in A-01)")
+if not re.search(r"^\s*const MOCK_MODE\s*=\s*(true|false)", api_js, re.MULTILINE):
+    errors.append("FAIL: api.js missing const MOCK_MODE declaration")
 
 # --- 4. API paths use /api/v1 prefix & International mock routing ---------
 for path_check in ["/api/v1/classify", "/api/v1/answer", "/api/v1/sources", "/api/v1/referral/export"]:

@@ -35,6 +35,11 @@ export function withLanguageParam(url, lang) {
   try {
     const u = new URL(url, window.location.href);
     u.searchParams.set("lang", norm);
+    // Explicit mode travels with navigation even if browser storage is blocked.
+    const mode = new URLSearchParams(window.location.search).get("mock");
+    if ((mode === "0" || mode === "1") && !u.searchParams.has("mock")) {
+      u.searchParams.set("mock", mode);
+    }
     return u.pathname + u.search + u.hash;
   } catch (_) {
     const sep = url.includes("?") ? "&" : "?";

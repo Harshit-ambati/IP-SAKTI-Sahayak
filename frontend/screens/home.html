@@ -6,12 +6,14 @@
   keyboard accessibility (skip link, :focus-visible, Escape to Home), and honest pending-review notice for Telugu.
   SYNTHETIC SAMPLE DATA — no real retrieval or legal content.
 -->
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IP-SAKTI Sahayak — Home</title>
   <link rel="stylesheet" href="../css/sakti.css" />
 </head>
+
 <body>
 
   <a class="skip-link" href="#main" id="skip-link">Skip to main content</a>
@@ -79,12 +81,7 @@
           </span>
         </div>
 
-        <button
-          class="btn btn-primary"
-          id="btn-start"
-          aria-describedby="scope-note"
-          onclick="showScope()"
-        >
+        <button class="btn btn-primary" id="btn-start" aria-describedby="scope-note" onclick="showScope()">
           Start guided intake →
         </button>
         <p id="scope-note" class="text-sm text-muted mt-1">
@@ -109,13 +106,16 @@
         </p>
       </div>
 
-      <!-- Status / corpus card (reflects actual merged-PR state per AGENTS.md truth rule) -->
+      <!-- Status / corpus card (probed live via GET /api/v1/health in A-04) -->
       <div class="card" aria-label="System status">
         <h3 class="card-title" id="home-status-heading">System status</h3>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;" class="text-sm">
-          <div><strong id="status-corpus-label">Corpus version:</strong></div><div>v0.1-synthetic-su01</div>
-          <div><strong id="status-model-label">Model version:</strong></div><div>mock-stub-v1 (Su-01)</div>
-          <div><strong>Backend (Su-01):</strong></div><div>Merged PR #3 — MOCK_MODE=true in frontend</div>
+          <div><strong id="status-corpus-label">Corpus version:</strong></div><div>t04-baseline-v1.1 (manifest)</div>
+          <div><strong id="status-model-label">Model version:</strong></div><div>SQLite FTS5 (retrieval)</div>
+          <div><strong id="lbl-status-mode">API mode:</strong></div><div id="status-mode">Checking…</div>
+          <div><strong id="lbl-status-health">Backend health:</strong></div><div id="status-health">Checking…</div>
+          <div><strong id="lbl-status-version">Backend version:</strong></div><div id="status-version">—</div>
+          <div><strong id="lbl-status-db">Database / FTS5:</strong></div><div id="status-db">—</div>
           <div><strong>Contracts (H-01):</strong></div><div>Merged PR #5 — contracts/v1/sahayak.schema.json</div>
           <div><strong>Multilingual (D-01–D-05):</strong></div><div id="status-lang-review-note">English, Hindi &amp; Telugu core UI strings (D-01–D-04) team-reviewed (not external legal certification); unreviewed dynamic responses fall back to English.</div>
           <div><strong id="status-active-lang-label">Active language:</strong></div><div id="status-active-lang-val">EN</div>
@@ -180,15 +180,38 @@
       Consult a qualified professional for specific decisions.
     </p>
     <p class="mt-1">
-      SIH26045 · A-01/D-04 trilingual baseline · Synthetic mock flow.
+      SIH26045 · EN / HI / TE · API mode shown above.
     </p>
   </footer>
 
   <script type="module">
+    import { healthCheck, isMockMode } from "../js/api.js";
+    import { syncModeBanner } from "../js/i18n.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, setState, withLanguageParam } from "../js/state.js";
 
     let currentLang = getLanguageFromUrl();
+    let healthData = null;
+    let healthError = "";
+
+    function renderHomeStatus() {
+      syncModeBanner(isMockMode(), currentLang);
+      const labels = {
+        en: ["API mode:", "Backend health:", "Backend version:", "Database / FTS5:", "Fixture mode (?mock=1)", "Live API mode", "Checking backend…", "Unavailable", "Connected (live API)"],
+        hi: ["API मोड:", "बैकएंड स्थिति:", "बैकएंड संस्करण:", "डेटाबेस / FTS5:", "फ़िक्स्चर मोड (?mock=1)", "लाइव API मोड", "जाँच हो रही है…", "अनुपलब्ध", "कनेक्टेड (लाइव API)"],
+        te: ["API మోడ్:", "బ్యాకెండ్ స్థితి:", "బ్యాకెండ్ వెర్షన్:", "డేటాబేస్ / FTS5:", "నమూనా మోడ్ (?mock=1)", "లైవ్ API మోడ్", "తనిఖీ చేస్తోంది…", "అందుబాటులో లేదు", "కనెక్ట్ అయింది (లైవ్ API)"],
+      }[currentLang];
+      ["mode", "health", "version", "db"].forEach((key, i) => {
+        document.getElementById(`lbl-status-${key}`).textContent = labels[i];
+      });
+      document.getElementById("status-mode").textContent = isMockMode() ? labels[4] : (healthData ? labels[8] : labels[5]);
+      document.getElementById("status-health").textContent = healthData?.status || (healthError ? labels[7] : labels[6]);
+      document.getElementById("status-version").textContent = healthData?.version || "—";
+      document.getElementById("status-db").textContent = healthData?.database
+        ? `${healthData.database} (FTS5: ${Boolean(healthData.fts5_supported)})`
+        : (healthError || healthData?.note || "—");
+    }
+
 
     function populateList(el, items) {
       el.innerHTML = "";
@@ -203,13 +226,14 @@
       currentLang = normalizeLanguage(lang);
       const t = getStrings(currentLang);
       document.documentElement.lang = currentLang;
+      renderHomeStatus();
       setState({ language: currentLang });
 
       const sel = document.getElementById("lang-select");
       if (sel.value !== currentLang) sel.value = currentLang;
 
       document.getElementById("skip-link").textContent = t.skip_to_content;
-      document.getElementById("synthetic-banner").firstChild.textContent = t.synthetic_data_notice + " ";
+      syncModeBanner(isMockMode(), currentLang);
       document.getElementById("header-app-name").textContent = t.app_name;
       document.getElementById("header-tagline").textContent = t.app_tagline;
       document.getElementById("lang-select-label").textContent = t.lang_label;
@@ -241,7 +265,11 @@
       document.getElementById("scope-note").textContent = t.home_scope_note;
       document.getElementById("home-features-heading").textContent = t.home_features_heading;
       populateList(document.getElementById("home-feature-list"), t.home_feature_items);
-      document.getElementById("home-corpus-note").textContent = t.home_corpus_note;
+      document.getElementById("home-corpus-note").textContent = {
+        en: "T-04 manifest: 21 source records and 39 passages. Only operator-activated, approved passages are eligible for live answers; quarantined records are excluded.",
+        hi: "T-04 मैनिफेस्ट: 21 स्रोत और 39 अंश। लाइव उत्तरों में केवल ऑपरेटर द्वारा सक्रिय और स्वीकृत अंश उपयोग योग्य हैं; संगरोधित अभिलेख बाहर रखे जाते हैं।",
+        te: "T-04 మానిఫెస్ట్: 21 మూలాలు మరియు 39 పేరాలు. ఆపరేటర్ సక్రియం చేసిన, ఆమోదించిన పేరాలు మాత్రమే లైవ్ సమాధానాలకు అర్హం; క్వారంటైన్ రికార్డులు మినహాయించబడతాయి.",
+      }[currentLang];
 
       document.getElementById("home-status-heading").textContent = t.home_status_heading;
       document.getElementById("status-corpus-label").textContent = t.home_status_corpus_label;
@@ -305,7 +333,14 @@
     });
 
     renderLanguage(currentLang);
+    try {
+      healthData = await healthCheck();
+    } catch (err) {
+      healthError = err.message;
+    }
+    renderHomeStatus();
   </script>
 
 </body>
+
 </html>

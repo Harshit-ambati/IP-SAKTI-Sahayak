@@ -261,8 +261,16 @@ function applyDrawerLabels(overlay, lang = "en") {
 }
 
 export function isApprovedPublicEvidence(item) {
-  const status = item?.review_status || item?.verification_status || "pending";
-  return status === "approved" && item?.is_synthetic !== true;
+  if (!item || item.is_synthetic === true) return false;
+  // EvidencePassage uses review_status === "approved"
+  if (item.review_status !== undefined) {
+    return item.review_status === "approved";
+  }
+  // SourceRecord (no passage_id/review_status) uses verification_status; public /sources only returns activated=1 rows
+  const vStatus = String(item.verification_status || "").toLowerCase();
+  if (!vStatus) return false;
+  const blocked = ["pending", "rejected", "stale", "quarantined", "synthetic-fixture", "synthetic_mock_verified"];
+  return !blocked.includes(vStatus);
 }
 
 export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode = isMockMode() } = {}) {
@@ -303,7 +311,10 @@ export function openSourceDrawer(item, lang = "en", triggerEl = null, { mockMode
   const statusBadge = overlay.querySelector("#drawer-review-status");
   const gateNotice = overlay.querySelector("#drawer-gate-notice");
   if (approvedPublic) {
-    statusBadge.textContent = isHi
+    const isSourceOnly = item.review_status === undefined && item.verification_status !== undefined;
+    statusBadge.textContent = isSourceOnly
+      ? (isHi ? `सक्रिय स्रोत (${reviewStatus})` : isTe ? `సక్రియ మూలం (${reviewStatus})` : `Activated Source (${reviewStatus})`)
+      : isHi
       ? "समीक्षित एवं स्वीकृत (Approved)"
       : isTe
         ? "సమీక్షించబడింది & ఆమోదించబడింది (Approved)"
