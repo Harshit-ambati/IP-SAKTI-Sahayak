@@ -18,3 +18,9 @@ On the main baseline `5a1e49a`, the exact provision lookup recorded 35 input err
 - Suresh reviews runtime and technical integration, Thulasi reviews evidence support and domain routing, Deepshika reviews language fidelity, and Sabeena reviews benchmark protocol and split isolation.
 
 H-04 remains in progress. Independent reviews and the outstanding integration deliverables are required before phase completion.
+
+## Runner instrumentation revision
+
+Suresh's two instrumentation findings are addressed. The timer covers one lookup call. A separate ranking inspection runs after timing and can warm caches for subsequent requests, so these are sequential warm-session measurements. Each mode has its own observation denominator, outcome counts and model identity. Hybrid reports record SHA-256 digests of the ONNX and tokenizer files under portable relative names. Absolute workstation model paths are excluded. Regression checks cover timing, both mode summaries, portable identity and refusal to overwrite an existing report. Mocked encoder tests exercise reporting only and do not count as measured hybrid model runs.
+
+The branch incorporates main at `318e81a`. A fresh exact run on `t06-handover-v1.1` stages 21 sources and 40 passages, activates the same three H-02 passages, and records 35 input errors plus 25 abstentions across 60 development cases. Zero holdout cases executed. The new raw report is `data/benchmark/runs/h04-development-exact-t06.json`. The older baseline is preserved as historical evidence; its successful-request elapsed times included duplicate retrieval inspection and should not be used for latency comparisons with the corrected runner.
