@@ -193,6 +193,11 @@ function createScreenHarness(screenName, relativeUrl, initialSession = {}, apiAn
 
   const documentMock = {
     documentElement,
+    listeners: {},
+    addEventListener(type, fn) {
+      this.listeners[type] = this.listeners[type] || [];
+      this.listeners[type].push(fn);
+    },
     getElementById(id) {
       if (!elementsById[id]) elementsById[id] = createMockElement("div", id);
       return elementsById[id];
@@ -224,6 +229,9 @@ function createScreenHarness(screenName, relativeUrl, initialSession = {}, apiAn
     },
   };
 
+  // These are fixture-only screen tests. A-04 defaults to the live API;
+  // select fixture mode explicitly instead of relying on the adapter default.
+  sessionMap.set("sakti_mock_mode", "1");
   const parsedUrl = new URL(relativeUrl, "http://127.0.0.1:8000/frontend/screens/");
   const windowMock = {
     location: {
@@ -545,7 +553,7 @@ for (const lang of ["hi", "te"]) {
     }
   );
   assert.equal(srcInteractive.documentMock.documentElement.lang, "te");
-  assert.equal(srcInteractive.sessionMap.size, 0, "sources.html must not write language state to sessionStorage");
+  assert.deepEqual([...srcInteractive.sessionMap.keys()], ["sakti_mock_mode"], "sources.html must not write language state to sessionStorage");
   assert.ok(srcInteractive.elementsById["synthetic-banner"].textContent.includes("సింథటిక్"));
   assert.ok(srcInteractive.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"));
   assert.equal(new URL(srcInteractive.windowMock.location.href).searchParams.get("lang"), "te");
@@ -568,7 +576,7 @@ for (const lang of ["hi", "te"]) {
     }
   );
   assert.equal(refInteractive.documentMock.documentElement.lang, "te");
-  assert.equal(refInteractive.sessionMap.size, 0, "referral.html must not write language state to sessionStorage");
+  assert.deepEqual([...refInteractive.sessionMap.keys()], ["sakti_mock_mode"], "referral.html must not write language state to sessionStorage");
   assert.ok(refInteractive.elementsById["synthetic-banner"].textContent.includes("సింథటిక్"));
   assert.ok(refInteractive.elementsById["synthetic-banner"].textContent.includes("SYNTHETIC SAMPLE DATA"));
   assert.equal(new URL(refInteractive.windowMock.location.href).searchParams.get("lang"), "te");
@@ -581,5 +589,16 @@ for (const lang of ["hi", "te"]) {
   }
   console.log("[PASS] Abstain referral button and interactive language switches on sources.html & referral.html preserve ?lang=te");
 }
+
+// Live-mode labels must survive language changes; fixture warnings belong only to fixture mode.
+for (const screen of ["home.html", "referral.html"]) {
+  const live = await runScreen(screen, `/frontend/screens/${screen}?mock=0&lang=hi`, {}, async ({ elementsById }) => {
+    const sel = elementsById["lang-select"];
+    sel.value = "en";
+    for (const fn of sel.listeners.change || []) await fn.call(sel, { target: sel, currentTarget: sel });
+  });
+  assert.ok(live.elementsById["synthetic-banner"].textContent.includes("LIVE API MODE"), `${screen} must retain the live-mode notice after a language change`);
+}
+console.log("[PASS] Live Home and Referral mode banners survive language changes");
 
 console.log("SUCCESS: All language persistence round-trip & referral regression tests passed.");
