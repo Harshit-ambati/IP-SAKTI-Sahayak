@@ -625,7 +625,7 @@
     function navigateToAnswer() {
       const lang = _pendingCtx?.language || currentLang;
       if (_pendingCtx) {
-        sessionStorage.setItem("sakti_answer_ctx", JSON.stringify(_pendingCtx));
+        try { sessionStorage.setItem("sakti_answer_ctx", JSON.stringify(_pendingCtx)); } catch (_) {}
       }
       window.location.href = withLanguageParam("answer.html", lang);
     }

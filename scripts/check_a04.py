@@ -44,21 +44,26 @@ for token in [
 # 5. answer.html has English fallback labeling (answered + abstain/clarify/referral) & International referral guard
 ans_html = open("frontend/screens/answer.html", encoding="utf-8").read()
 for token in [
-    "isEnglishFallbackForHindi",
+    "isEnglishFallbackForLang",
     "answer-lang-fallback-banner",
     "abstain-lang-fallback-banner",
-    "HI (English fallback)",
+    "English fallback",
     'setAttribute("lang", enFallback ? "en"',
     "intlLiveGated",
 ]:
     if token not in ans_html:
         errors.append(f"FAIL: answer.html missing {token}")
 
-# 5b. Check referral.html International practitioner scoping & Su-03 normalization
+# 5b. Check referral.html International practitioner scoping, Su-03 normalization, & strict JSON export
 ref_html = open("frontend/screens/referral.html", encoding="utf-8").read()
-for token in ["ref-practitioners-intl", "normalizePacket"]:
+for token in ["ref-practitioners-intl", "normalizePacket", "getConsultationNotes"]:
     if token not in ref_html:
         errors.append(f"FAIL: referral.html missing {token}")
+
+# 5c. Check sources.html loads up to 100 sources/passages instead of backend default 20
+src_html = open("frontend/screens/sources.html", encoding="utf-8").read()
+if "getSources({ limit: 100 })" not in src_html or "getPassages({ limit: 100 })" not in src_html:
+    errors.append("FAIL: sources.html must pass { limit: 100 } to getSources() and getPassages()")
 
 # 6. End-to-end live-API fetch, H-02 lookup extraction, & International referral guard check in Node
 node_script = """
@@ -177,6 +182,17 @@ if (nextUrl.searchParams.get('mock') !== '1' || nextUrl.searchParams.get('lang')
 }
 const explicitLive = new URL(withLanguageParam('intake.html?mock=0', 'hi'), window.location.href);
 if (explicitLive.searchParams.get('mock') !== '0') throw new Error('Destination mode must take precedence');
+
+// Regression: mock exportReferral() must strictly match ReferralPacket (no _notice extra property)
+globalThis.window = { location: { search: '?mock=1' } };
+const mockPacket = await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'India', language: 'en' });
+const allowedKeys = new Set(['contract_version', 'request_id', 'jurisdiction', 'language', 'question', 'route', 'assumptions', 'evidence_ids', 'unresolved_issues']);
+for (const k of Object.keys(mockPacket)) {
+  if (!allowedKeys.has(k)) throw new Error('Unexpected extra ReferralPacket property in mock exportReferral(): ' + k);
+}
+if (Object.keys(mockPacket).length !== allowedKeys.size) {
+  throw new Error('Missing ReferralPacket properties in mock exportReferral()');
+}
 
 delete globalThis.window;
 delete globalThis.sessionStorage;

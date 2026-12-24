@@ -247,9 +247,8 @@ export async function exportReferral(intakePayload) {
   if (isMockMode()) {
     await delay(MOCK_DELAY_MS);
     const jur = isIntl ? "international_overview" : "India";
-    // Conforms to contracts/v1/sahayak.schema.json#/$defs/ReferralPacket (Su-03 PR #29)
+    // Conforms strictly to contracts/v1/sahayak.schema.json#/$defs/ReferralPacket (additionalProperties: false)
     return {
-      _notice: "SYNTHETIC MOCK referral packet — not a real export.",
       contract_version: "1.0.0",
       request_id: "MOCK-REF-001",
       jurisdiction: jur,

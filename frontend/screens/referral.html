@@ -303,10 +303,13 @@
       document.getElementById("btn-new-query").textContent = copy.startNewQuery;
     }
 
+    function getConsultationNotes() {
+      return (document.getElementById("ref-notes").value || "").trim();
+    }
+
     function buildExportPayload() {
       if (!_packet) return null;
-      const notes = (document.getElementById("ref-notes").value || "").trim();
-      return notes ? { ..._packet, user_notes: notes } : { ..._packet };
+      return { ..._packet };
     }
 
     function normalizePacket(packet) {
@@ -330,7 +333,7 @@
       };
     }
 
-    function formatPlainText(payload) {
+    function formatPlainText(payload, userNotes = "") {
       const norm = normalizePacket(payload);
       const lines = [
         `IP-SAKTI Sahayak — Referral Dossier (${norm.id})`,
@@ -350,8 +353,9 @@
         "Unresolved Issues:",
         ...(norm.unresolved.length ? norm.unresolved : ["None"]).map(x => `- ${x}`),
       ];
-      if (payload.user_notes) {
-        lines.push("", "User Consultation Notes:", payload.user_notes);
+      const notesText = String(userNotes || payload.user_notes || "").trim();
+      if (notesText) {
+        lines.push("", "User Consultation Notes:", notesText);
       }
       lines.push("", "Disclaimer:", norm.disclaimer);
       return lines.join("\n");
@@ -436,7 +440,7 @@
       const payload = buildExportPayload();
       if (!payload) return;
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
-      const blob = new Blob([formatPlainText(payload)], { type: "text/plain;charset=utf-8" });
+      const blob = new Blob([formatPlainText(payload, getConsultationNotes())], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -450,7 +454,7 @@
       const payload = buildExportPayload();
       if (!payload) return;
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
-      const text = formatPlainText(payload);
+      const text = formatPlainText(payload, getConsultationNotes());
       const statusEl = document.getElementById("ref-action-status");
       try {
         await navigator.clipboard.writeText(text);

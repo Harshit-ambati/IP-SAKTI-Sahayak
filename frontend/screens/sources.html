@@ -401,7 +401,10 @@
       document.getElementById("loading-state").classList.add("visible");
       document.getElementById("error-state").hidden = true;
       try {
-        const [srcResp, passResp] = await Promise.all([getSources(), getPassages()]);
+        const [srcResp, passResp] = await Promise.all([
+          getSources({ limit: 100 }),
+          getPassages({ limit: 100 }),
+        ]);
         _sources = srcResp.items || [];
         _passages = passResp.items || [];
         populateTopicFilter();

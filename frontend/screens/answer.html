@@ -530,10 +530,12 @@
         btn.disabled = false;
         btn.title = "";
         btn.onclick = () => {
-          sessionStorage.setItem(
-            "sakti_referral_ctx",
-            JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: currentLang } })
-          );
+          try {
+            sessionStorage.setItem(
+              "sakti_referral_ctx",
+              JSON.stringify({ intakePayload: { ...ctx.intakePayload, language: currentLang } })
+            );
+          } catch (_) {}
           window.location.href = withLanguageParam("referral.html", currentLang);
         };
       }
@@ -556,11 +558,24 @@
       return "Unknown";
     }
 
-    function isEnglishFallbackForHindi(data, requestedLang) {
-      if (isMockMode() || requestedLang !== "hi") return false;
+    function isEnglishFallbackForLang(data, requestedLang) {
+      if (isMockMode() || (requestedLang !== "hi" && requestedLang !== "te")) return false;
       if (data?.language === "en") return true;
       const text = `${data?.answer_text || ""} ${(data?.claims || []).map(c => c.claim_text || c.text || "").join(" ")}`;
-      return text.trim().length > 0 && !/[\u0900-\u097F]/.test(text);
+      if (!text.trim()) return false;
+      const scriptRegex = requestedLang === "hi" ? /[\u0900-\u097F]/ : /[\u0C00-\u0C7F]/;
+      return !scriptRegex.test(text);
+    }
+
+    function formatFallbackNotice(lang, isAbstain = false) {
+      if (lang === "te") {
+        return isAbstain
+          ? "తెలుగు సమాధాన సంశ్లేషణ ప్రస్తుతం అందుబాటులో లేదు; క్రింద ఆంగ్ల సందేశం చూపబడింది. (Live Telugu synthesis unavailable — displaying English guidance fallback below.)"
+          : "తెలుగు సమాధాన సంశ్లేషణ ప్రస్తుతం అందుబాటులో లేదు; క్రింద ఆంగ్ల మార్గదర్శనం చూపబడింది. (English fallback)";
+      }
+      return isAbstain
+        ? "हिंदी उत्तर संश्लेषण अभी लाइव बैकएंड में उपलब्ध नहीं है; नीचे अंग्रेज़ी संदेश दिखाया गया है। (Live Hindi synthesis unavailable — displaying English guidance fallback below.)"
+        : "हिंदी उत्तर संश्लेषण अभी उपलब्ध नहीं है; मूल अंग्रेज़ी मार्गदर्शन दिखाया गया है। (English fallback)";
     }
 
     function renderAnswered(data, resolvedEvidence = []) {
@@ -568,12 +583,14 @@
       const fb = applyFallbackBanner(data);
       const jDisplay = renderJurisdictionBadge(data.jurisdiction);
       document.getElementById("answer-jurisdiction").textContent = jDisplay;
-      const enFallback = isEnglishFallbackForHindi(data, currentLang);
-      document.getElementById("answer-language").textContent = enFallback ? "HI (English fallback)" : currentLang.toUpperCase();
+      const enFallback = isEnglishFallbackForLang(data, currentLang);
+      document.getElementById("answer-language").textContent = enFallback
+        ? `${currentLang.toUpperCase()} (English fallback)`
+        : currentLang.toUpperCase();
       const fallbackBanner = document.getElementById("answer-lang-fallback-banner");
       if (fallbackBanner) {
         fallbackBanner.hidden = !enFallback;
-        fallbackBanner.textContent = enFallback ? "हिंदी उत्तर संश्लेषण अभी उपलब्ध नहीं है; मूल अंग्रेज़ी मार्गदर्शन दिखाया गया है। (English fallback)" : "";
+        fallbackBanner.textContent = enFallback ? formatFallbackNotice(currentLang, false) : "";
       }
 
       const resolvedRoute = data.provisional_class || data.route || ctx?.classifyResult?.provisional_route || "unknown";
@@ -670,18 +687,16 @@
       const t = getStrings(currentLang);
       const fb = applyFallbackBanner(data);
       renderJurisdictionBadge(data.jurisdiction || answerPayload?.jurisdiction);
-      const enFallback = isEnglishFallbackForHindi(data, currentLang);
+      const enFallback = isEnglishFallbackForLang(data, currentLang);
       const langDisplay = enFallback
-        ? "HI (English fallback)"
+        ? `${currentLang.toUpperCase()} (English fallback)`
         : (data.language || "en").toUpperCase();
       document.getElementById("language-label").textContent = langDisplay;
 
       const fbBanner = document.getElementById("abstain-lang-fallback-banner");
       if (fbBanner) {
         if (enFallback) {
-          fbBanner.textContent =
-            "हिंदी उत्तर संश्लेषण अभी लाइव बैकएंड में उपलब्ध नहीं है; नीचे अंग्रेज़ी संदेश दिखाया गया है। " +
-            "(Live Hindi synthesis unavailable — displaying English guidance fallback below.)";
+          fbBanner.textContent = formatFallbackNotice(currentLang, true);
           fbBanner.hidden = false;
         } else {
           fbBanner.hidden = true;
