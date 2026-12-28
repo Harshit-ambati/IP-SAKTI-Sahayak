@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from .config import PROJECT_NAME, VERSION, CORS_ORIGINS
+from .config import PROJECT_NAME, VERSION, CORS_ORIGINS, validate_privacy_posture
 from .db.database import init_database, get_db_connection
 from .db.init_db import seed_fixtures, seed_real_corpus_if_available
 from .api.routes.provisions import router as provisions_router
@@ -27,8 +27,9 @@ from .api.routes import (
 async def lifespan(app: FastAPI):
     """
     Application startup and shutdown lifecycle:
-    Initializes SQLite tables and seeds baseline fixtures if needed.
+    Enforces privacy defaults, initializes SQLite tables, and seeds fixtures if empty.
     """
+    validate_privacy_posture()
     init_database()
     conn = get_db_connection()
     try:
@@ -49,8 +50,9 @@ app = FastAPI(
     description=(
         "IP-SAKTI Sahayak Backend API.\n\n"
         "Provides validated endpoints for formulation classification, evidence retrieval, "
-        "source lookup, citation verification, user referral export, and RBAC-protected staff corpus operations.\n\n"
-        "**Phase 3 (Su-03)**: Referral export, server-side input validation, and staff authentication/RBAC."
+        "source lookup, citation verification, user referral export, RBAC-protected staff corpus operations, "
+        "and privacy-preserving audit retention.\n\n"
+        "**Phase 4 (Su-04)**: Retention/deletion controls, session isolation, install tooling, and backup/restore."
     ),
     lifespan=lifespan,
 )
@@ -100,7 +102,7 @@ def root():
     return {
         "service": PROJECT_NAME,
         "version": VERSION,
-        "phase": "Su-03: Referral Export, Validation & Staff RBAC",
+        "phase": "Su-04: Retention, Deletion, Install & Restore (builds on Su-03)",
         "docs_url": "/docs",
         "health_url": "/api/v1/health",
         "status": "operational",
