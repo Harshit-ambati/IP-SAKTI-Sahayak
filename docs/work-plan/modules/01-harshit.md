@@ -89,4 +89,5 @@ Use task IDs in issues and PRs. Replace the placeholder row only when work start
 |---|---|---|---|---|
 | H-01 | Merged | [PR #5](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/5), merge `7cf65fa` | Suresh, Thulasi | Local trial results documented in the merged architecture note |
 | H-02 | Merged | [PR #15](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/15), merge `0fe499e` | Suresh, Thulasi | Three approved provisions and the cited HTTP lookup verified |
-| H-03 | In progress | [Issue #24](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/issues/24) | Suresh, Thulasi | Review the hybrid pilot and evidence gate |
+| H-03 | Merged | [PR #25](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/25), merge `75d3b64979c37deffa3eb4dcd14d8897c9f5ab62` | Suresh, Thulasi | Hybrid pilot and evidence gate merged |
+| H-04 | In progress | [Issue #48](https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/issues/48); [development progress](harshit-h04-development.md) | Suresh, Thulasi, Deepshika, Sabeena | Development runner started; API, hybrid and multilingual integration pending |
