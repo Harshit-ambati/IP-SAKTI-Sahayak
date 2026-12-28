@@ -12,7 +12,7 @@ def test_root_endpoint(client: TestClient):
     data = response.json()
     assert data["status"] == "operational"
     assert "IP-SAKTI" in data["service"]
-    assert "Su-02" in data["phase"]
+    assert "Su-03" in data["phase"]
 
 
 def test_health_endpoint(client: TestClient):

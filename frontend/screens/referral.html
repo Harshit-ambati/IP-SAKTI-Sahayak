@@ -83,7 +83,7 @@
     <section id="screen-referral" aria-labelledby="referral-heading" hidden>
       <div class="card">
         <h2 id="referral-heading" class="card-title" data-i18n="referral.title">Professional Referral Dossier</h2>
-        <p class="card-subtitle" data-i18n="referral.subtitle">
+        <p class="card-subtitle" id="ref-subtitle" data-i18n="referral.subtitle">
           Structured dossier prepared for consultation with an AYUSH regulatory consultant, registered patent agent, or legal counsel.
         </p>
 
@@ -93,7 +93,7 @@
         </p>
 
         <div class="referral-grid text-sm">
-          <div><strong id="lbl-packet-id">Packet ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
+          <div><strong id="lbl-packet-id">Request ID:</strong> <span class="font-mono" id="ref-packet-id">—</span></div>
           <div><strong id="lbl-jurisdiction">Jurisdiction:</strong> <span id="ref-jurisdiction">—</span></div>
           <div><strong id="lbl-route">Provisional Route:</strong> <span id="ref-route">—</span></div>
           <div><strong id="lbl-exported-at">Exported At:</strong> <span class="font-mono" id="ref-timestamp">—</span></div>
@@ -105,19 +105,24 @@
         <h3 class="section-heading" id="lbl-assumptions">Assumptions</h3>
         <ul class="assumptions-list" id="ref-assumptions"></ul>
 
-        <h3 class="section-heading" id="lbl-provisions">Cited Provisions</h3>
+        <h3 class="section-heading" id="lbl-provisions">Matched Evidence IDs</h3>
         <ul class="limitations-list" id="ref-provisions"></ul>
 
         <h3 class="section-heading" data-i18n="referral.unresolved_issues_title">Unresolved Factual &amp; Regulatory Points</h3>
         <ul class="limitations-list" id="ref-unresolved"></ul>
 
-        <h3 class="section-heading" data-i18n="referral.suggested_practitioners_title">Official Facilitation &amp; Regulatory Contact Points</h3>
+        <h3 class="section-heading" id="lbl-practitioners" data-i18n="referral.suggested_practitioners_title">Official Facilitation &amp; Regulatory Contact Points</h3>
         <ul class="limitations-list" id="ref-practitioners">
           <li data-i18n="referral.practitioners_list.ip_facilitator">IP India Patent Facilitation Center &amp; TIFAC</li>
           <li data-i18n="referral.practitioners_list.ayush_licensing">State Licensing Authority (SLA) for AYUSH Drugs</li>
           <li data-i18n="referral.practitioners_list.nba_helpdesk">National Biodiversity Authority (NBA) Helpdesk for ABS Form 7/8</li>
           <li data-i18n="referral.practitioners_list.fssai_licensing">FSSAI Central / State Licensing Authority (Ayurveda Aahara Division)</li>
           <li data-i18n="referral.practitioners_list.tkdl_portal">CSIR-TKDL (Traditional Knowledge Digital Library) Public Information Portal</li>
+        </ul>
+        <ul class="limitations-list" id="ref-practitioners-intl" hidden>
+          <li>WIPO GRATK Treaty &amp; WIPO Lex Official Portal</li>
+          <li>Target-Country Patent Office or Registered International IP Counsel</li>
+          <li>National Regulatory Authority in Destination Market</li>
         </ul>
 
         <!-- Optional in-memory notes included only in the user's downloaded file -->
@@ -158,7 +163,12 @@
   </footer>
 
   <script type="module">
-    import { exportReferral, isMockMode } from "../js/api.js";
+    import { exportReferral, exportReferralText, isMockMode } from "../js/api.js";
+    import {
+      normalizeReferralPacket,
+      formatReferralPlainText,
+      toStrictReferralPacketJson,
+    } from "../js/referral-format.js";
     import {
       getSavedLanguage,
       hasUrlLanguageParam,
@@ -193,14 +203,23 @@
         errorHeading: "Could not generate referral dossier",
         backIntake: "← Back to intake",
         userControlNote: "User-controlled export: you initiate any contact with an expert. No automated messages are sent.",
-        packetId: "Packet ID:",
+        subtitleIndia: "Structured dossier prepared for consultation with an AYUSH regulatory consultant, registered patent agent, or legal counsel.",
+        subtitleIntl: "Structured dossier prepared for consultation with a qualified patent attorney or international intellectual property counsel.",
+        packetId: "Request ID:",
         jurisdiction: "Jurisdiction:",
         provisionalRoute: "Provisional Route:",
         exportedAt: "Exported At:",
         summaryHeading: "Query & Formulation Summary",
         assumptionsHeading: "Assumptions",
-        provisionsHeading: "Cited Provisions",
-        notesLabel: "Optional consultation notes (in-memory only, not saved)",
+        provisionsHeading: "Matched Evidence IDs",
+        legacyProvisionsHeading: "Cited Provisions",
+        noEvidenceIds: "None (no verified legal-answer passage IDs cited; see provisional pointers under Unresolved Issues)",
+        intlPractitioners: [
+          "WIPO GRATK Treaty & WIPO Lex Official Portal",
+          "Target-Country Patent Office or Registered International IP Counsel",
+          "National Regulatory Authority in Destination Market",
+        ],
+        notesLabel: "Optional consultation notes (in-memory only; included in .txt and Copy Summary)",
         notesPlaceholder: "Add any questions you want to ask a consultant before downloading…",
         downloadJson: "Download Referral Packet (JSON)",
         downloadTxt: "Download Text Summary (.txt)",
@@ -208,6 +227,7 @@
         startNewQuery: "Start new query",
         noneRecorded: "None recorded",
         jsonDownloaded: "Referral JSON downloaded.",
+        jsonDownloadedWithNotes: "Referral JSON downloaded (strict v1 schema; consultation notes are included in .txt or Copy Summary).",
         txtDownloaded: "Referral summary (.txt) downloaded.",
         summaryCopied: "Referral summary copied to clipboard.",
         clipboardUnavailable: "Clipboard unavailable; use Download Summary (.txt).",
@@ -220,14 +240,23 @@
         errorHeading: "रेफरल डोज़ियर तैयार नहीं हो सका",
         backIntake: "← इनटेक पर वापस जाएं",
         userControlNote: "उपयोगकर्ता-नियंत्रित निर्यात: विशेषज्ञ से संपर्क आप स्वयं करेंगे; कोई स्वचालित संदेश नहीं भेजा जाता।",
-        packetId: "पैकेट ID:",
+        subtitleIndia: "आयुष नियामक सलाहकार, पंजीकृत पेटेंट एजेंट या कानूनी सलाहकार से परामर्श के लिए तैयार संरचित डोज़ियर।",
+        subtitleIntl: "योग्य पेटेंट वकील या अंतर्राष्ट्रीय बौद्धिक संपदा सलाहकार से परामर्श के लिए तैयार संरचित डोज़ियर।",
+        packetId: "अनुरोध / पैकेट ID:",
         jurisdiction: "न्यायक्षेत्र:",
         provisionalRoute: "अस्थायी श्रेणी:",
         exportedAt: "निर्यात समय:",
         summaryHeading: "प्रश्न और फ़ॉर्मूलेशन सारांश",
         assumptionsHeading: "धारणाएं",
-        provisionsHeading: "उद्धृत प्रावधान",
-        notesLabel: "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में, सहेजा नहीं जाता)",
+        provisionsHeading: "मिलान किए गए साक्ष्य ID",
+        legacyProvisionsHeading: "उद्धृत प्रावधान",
+        noEvidenceIds: "कोई सत्यापित साक्ष्य ID उद्धृत नहीं (अनिर्णित बिंदुओं में अस्थायी संकेतक देखें)",
+        intlPractitioners: [
+          "WIPO GRATK संधि और WIPO Lex आधिकारिक पोर्टल",
+          "लक्षित देश का पेटेंट कार्यालय या पंजीकृत अंतर्राष्ट्रीय IP सलाहकार",
+          "गंतव्य बाज़ार का राष्ट्रीय विनियामक प्राधिकरण",
+        ],
+        notesLabel: "वैकल्पिक परामर्श नोट्स (केवल मेमोरी में; .txt और कॉपी सारांश में शामिल)",
         notesPlaceholder: "डाउनलोड करने से पहले सलाहकार से पूछने के लिए प्रश्न जोड़ें…",
         downloadJson: "परामर्श पैकेट डाउनलोड करें (JSON)",
         downloadTxt: "टेक्स्ट सारांश डाउनलोड करें (.txt)",
@@ -235,6 +264,7 @@
         startNewQuery: "नया प्रश्न शुरू करें",
         noneRecorded: "कोई दर्ज नहीं",
         jsonDownloaded: "JSON पैकेट डाउनलोड किया गया।",
+        jsonDownloadedWithNotes: "JSON पैकेट डाउनलोड किया गया (v1 अनुबंध स्कीमा; परामर्श नोट्स .txt या कॉपी सारांश में शामिल हैं)।",
         txtDownloaded: "टेक्स्ट सारांश डाउनलोड किया गया।",
         summaryCopied: "सारांश क्लिपबोर्ड पर कॉपी किया गया।",
         clipboardUnavailable: "क्लिपबोर्ड उपलब्ध नहीं; कृपया .txt डाउनलोड करें।",
@@ -247,14 +277,23 @@
         errorHeading: "నిపుణుల సంప్రదింపు నివేదిక రూపొందించలేకపోయాము",
         backIntake: "← నమోదుకు తిరిగి వెళ్ళండి",
         userControlNote: "వినియోగదారు-నియంత్రిత ఎగుమతి: నిపుణుడితో సంప్రదింపును మీరే ప్రారంభిస్తారు; స్వయంచాలక సందేశాలు పంపబడవు.",
-        packetId: "ప్యాకెట్ ID:",
+        subtitleIndia: "AYUSH నియంత్రణ సలహాదారు, నమోదిత పేటెంట్ ఏజెంట్ లేదా న్యాయవాదితో సంప్రదించడానికి సిద్ధం చేసిన నిర్మాణాత్మక నివేదిక.",
+        subtitleIntl: "అర్హత కలిగిన పేటెంట్ న్యాయవాది లేదా అంతర్జాతీయ మేధో సంపత్తి సలహాదారుతో సంప్రదించడానికి సిద్ధం చేసిన నిర్మాణాత్మక నివేదిక.",
+        packetId: "అభ్యర్థన / ప్యాకెట్ ID:",
         jurisdiction: "అధికార పరిధి:",
         provisionalRoute: "తాత్కాలిక మార్గం:",
         exportedAt: "ఎగుమతి సమయం:",
         summaryHeading: "ప్రశ్న & సమ్మేళన సారాంశం",
         assumptionsHeading: "అంచనాలు",
-        provisionsHeading: "ఉదహరించిన నిబంధనలు",
-        notesLabel: "ఐచ్ఛిక సంప్రదింపు గమనికలు (మెమరీలో మాత్రమే, సేవ్ చేయబడవు)",
+        provisionsHeading: "సరిపోలిన ఆధార IDలు",
+        legacyProvisionsHeading: "ఉదహరించిన నిబంధనలు",
+        noEvidenceIds: "ధృవీకరించిన ఆధార IDలు లేవు (పరిష్కారం కాని అంశాలలో తాత్కాలిక సూచికలను చూడండి)",
+        intlPractitioners: [
+          "WIPO GRATK ఒప్పందం & WIPO Lex అధికారిక పోర్టల్",
+          "గమ్యస్థాన దేశ పేటెంట్ కార్యాలయం లేదా నమోదిత అంతర్జాతీయ IP సలహాదారు",
+          "గమ్యస్థాన మార్కెట్‌లోని జాతీయ నియంత్రణ సంస్థ",
+        ],
+        notesLabel: "ఐచ్ఛిక సంప్రదింపు గమనికలు (మెమరీలో మాత్రమే; .txt మరియు కాపీ సారాంశంలో చేర్చబడతాయి)",
         notesPlaceholder: "డౌన్‌లోడ్ చేసే ముందు నిపుణుడిని అడగాలనుకునే ప్రశ్నలను జోడించండి…",
         downloadJson: "సంప్రదింపు నివేదిక డౌన్‌లోడ్ చేయండి (JSON)",
         downloadTxt: "టెక్స్ట్ సారాంశాన్ని డౌన్‌లోడ్ చేయండి (.txt)",
@@ -262,6 +301,7 @@
         startNewQuery: "కొత్త ప్రశ్నను ప్రారంభించండి",
         noneRecorded: "ఏవీ నమోదు కాలేదు",
         jsonDownloaded: "JSON ప్యాకెట్ డౌన్‌లోడ్ చేయబడింది.",
+        jsonDownloadedWithNotes: "JSON ప్యాకెట్ డౌన్‌లోడ్ చేయబడింది (v1 స్కీమా; సంప్రదింపు గమనికలు .txt లేదా కాపీ సారాంశంలో ఉంటాయి).",
         txtDownloaded: "టెక్స్ట్ సారాంశం (.txt) డౌన్‌లోడ్ చేయబడింది.",
         summaryCopied: "సారాంశం క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది.",
         clipboardUnavailable: "క్లిప్‌బోర్డ్ అందుబాటులో లేదు; దయచేసి .txt డౌన్‌లోడ్ చేయండి.",
@@ -269,6 +309,8 @@
     };
 
     let _packet = null;
+    let _lastIntakePayload = null;
+    let _exportedAt = "";
     let _lang = (!hasUrlLanguageParam() && referralCtx?.intakePayload?.language)
       ? saveLanguage(referralCtx.intakePayload.language)
       : getSavedLanguage();
@@ -297,52 +339,56 @@
       document.getElementById("btn-new-query").textContent = copy.startNewQuery;
     }
 
-    function buildExportPayload() {
+    function buildJsonExportPayload() {
+      if (!_packet) return null;
+      return toStrictReferralPacketJson(_packet, { lang: _lang });
+    }
+
+    function buildTextExportPayload() {
       if (!_packet) return null;
       const notes = (document.getElementById("ref-notes").value || "").trim();
       return notes ? { ..._packet, user_notes: notes } : { ..._packet };
     }
 
-    function formatPlainText(payload) {
-      const lines = [
-        `IP-SAKTI Sahayak — Referral Dossier (${payload.packet_id})`,
-        `Exported At: ${payload.export_timestamp}`,
-        `Jurisdiction: ${payload.jurisdiction}`,
-        `Provisional Route: ${payload.provisional_route || "unknown_ambiguous"}`,
-        "",
-        "Summary:",
-        payload.query_summary || "—",
-        "",
-        "Assumptions:",
-        ...(payload.assumptions || ["None"]).map(x => `- ${x}`),
-        "",
-        "Cited Provisions:",
-        ...(payload.cited_provisions || ["None"]).map(x => `- ${x}`),
-        "",
-        "Unresolved Issues:",
-        ...(payload.unresolved_issues || ["None"]).map(x => `- ${x}`),
-      ];
-      if (payload.user_notes) {
-        lines.push("", "User Consultation Notes:", payload.user_notes);
+    async function resolvePlainTextExport(payload) {
+      if (!isMockMode() && _lastIntakePayload) {
+        try {
+          const textIntake = payload.request_id && !_lastIntakePayload.intake_id
+            ? { ..._lastIntakePayload, intake_id: payload.request_id }
+            : _lastIntakePayload;
+          const serverText = await exportReferralText(textIntake);
+          if (payload.user_notes) {
+            return `${serverText.trimEnd()}\n\nUser Consultation Notes:\n${payload.user_notes}\n`;
+          }
+          return serverText;
+        } catch (_) {
+          /* fall back cleanly to formatted client summary */
+        }
       }
-      lines.push("", "Disclaimer:", payload.disclaimer || "");
-      return lines.join("\n");
+      return formatReferralPlainText(payload, { lang: _lang, exportedAt: _exportedAt });
     }
 
     function renderPacket(packet) {
       _packet = packet;
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
-      const jur = packet.jurisdiction || "Unknown";
+      const norm = normalizeReferralPacket(packet, { lang: _lang, exportedAt: _exportedAt });
       const badge = document.getElementById("jurisdiction-badge");
-      badge.textContent = jur;
-      badge.classList.toggle("international", jur === "International");
+      badge.textContent = norm.jurisdiction;
+      badge.classList.toggle("international", norm.isIntl);
 
-      document.getElementById("ref-disclaimer").textContent = packet.disclaimer || "";
-      document.getElementById("ref-packet-id").textContent = packet.packet_id || "—";
-      document.getElementById("ref-jurisdiction").textContent = jur;
-      document.getElementById("ref-route").textContent = packet.provisional_route || "unknown_ambiguous";
-      document.getElementById("ref-timestamp").textContent = packet.export_timestamp || "—";
-      document.getElementById("ref-summary").textContent = packet.query_summary || "—";
+      document.getElementById("ref-subtitle").textContent = norm.isIntl
+        ? copy.subtitleIntl
+        : copy.subtitleIndia;
+
+      document.getElementById("ref-disclaimer").textContent = norm.disclaimer;
+      document.getElementById("ref-packet-id").textContent = norm.requestId;
+      document.getElementById("ref-jurisdiction").textContent = norm.jurisdiction;
+      document.getElementById("ref-route").textContent = norm.route;
+      document.getElementById("ref-timestamp").textContent = norm.exportedAt;
+      document.getElementById("ref-summary").textContent = norm.question;
+
+      document.getElementById("ref-practitioners").hidden = norm.isIntl;
+      document.getElementById("ref-practitioners-intl").hidden = !norm.isIntl;
 
       const fillList = (id, items) => {
         const ul = document.getElementById(id);
@@ -351,19 +397,33 @@
           const li = document.createElement("li"); li.textContent = item; ul.appendChild(li);
         }
       };
-      fillList("ref-assumptions", packet.assumptions);
-      fillList("ref-provisions", packet.cited_provisions);
-      fillList("ref-unresolved", packet.unresolved_issues);
+      if (norm.isIntl) {
+        fillList("ref-practitioners-intl", copy.intlPractitioners);
+      }
+      fillList("ref-assumptions", norm.assumptions);
+      if (norm.legacyProvisions.length > 0) {
+        document.getElementById("lbl-provisions").textContent = copy.legacyProvisionsHeading;
+        fillList("ref-provisions", norm.legacyProvisions);
+      } else {
+        document.getElementById("lbl-provisions").textContent = copy.provisionsHeading;
+        const evidenceDisplay = norm.evidenceIds.length
+          ? norm.evidenceIds
+          : [copy.noEvidenceIds];
+        fillList("ref-provisions", evidenceDisplay);
+      }
+      fillList("ref-unresolved", norm.unresolvedIssues);
 
       document.getElementById("empty-state").hidden = true;
       document.getElementById("screen-referral").hidden = false;
     }
 
     async function generateFromIntake(intakePayload) {
+      _lastIntakePayload = intakePayload;
       document.getElementById("loading-state").hidden = false;
       document.getElementById("loading-state").classList.add("visible");
       try {
         const packet = await exportReferral(intakePayload);
+        _exportedAt = packet.export_timestamp || new Date().toISOString();
         document.getElementById("loading-state").hidden = true;
         document.getElementById("loading-state").classList.remove("visible");
         renderPacket(packet);
@@ -377,38 +437,43 @@
     }
 
     document.getElementById("btn-download-json").addEventListener("click", () => {
-      const payload = buildExportPayload();
+      const payload = buildJsonExportPayload();
       if (!payload) return;
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
+      const hasNotes = Boolean((document.getElementById("ref-notes").value || "").trim());
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${payload.packet_id || "MOCK"}.json`;
+      a.download = `referral-${payload.request_id || "MOCK"}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      document.getElementById("ref-action-status").textContent = copy.jsonDownloaded;
+      document.getElementById("ref-action-status").textContent = hasNotes
+        ? copy.jsonDownloadedWithNotes
+        : copy.jsonDownloaded;
     });
 
-    document.getElementById("btn-download-txt").addEventListener("click", () => {
-      const payload = buildExportPayload();
+    document.getElementById("btn-download-txt").addEventListener("click", async () => {
+      const payload = buildTextExportPayload();
       if (!payload) return;
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
-      const blob = new Blob([formatPlainText(payload)], { type: "text/plain;charset=utf-8" });
+      const norm = normalizeReferralPacket(payload, { lang: _lang, exportedAt: _exportedAt });
+      const text = await resolvePlainTextExport(payload);
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `referral-${payload.packet_id || "MOCK"}.txt`;
+      a.download = `referral-${norm.requestId || "MOCK"}.txt`;
       a.click();
       URL.revokeObjectURL(url);
       document.getElementById("ref-action-status").textContent = copy.txtDownloaded;
     });
 
     document.getElementById("btn-copy-summary").addEventListener("click", async () => {
-      const payload = buildExportPayload();
+      const payload = buildTextExportPayload();
       if (!payload) return;
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
-      const text = formatPlainText(payload);
+      const text = await resolvePlainTextExport(payload);
       const statusEl = document.getElementById("ref-action-status");
       try {
         await navigator.clipboard.writeText(text);

@@ -185,6 +185,7 @@
   </footer>
 
   <script type="module">
+    import { withPreservedMode, syncModeLinks } from "../js/api.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, setState, withLanguageParam } from "../js/state.js";
 
@@ -216,7 +217,9 @@
 
       document.querySelectorAll(".site-nav a").forEach((a) => {
         const base = a.getAttribute("href").split("?")[0];
-        a.href = withLanguageParam(base, currentLang);
+        const nextHref = withPreservedMode(withLanguageParam(base, currentLang));
+        a.href = nextHref;
+        a.setAttribute?.("href", nextHref);
         const key = a.getAttribute("data-i18n");
         if (key === "nav.home") a.textContent = t.nav_home;
         else if (key === "nav.intake") a.textContent = t.nav_intake;
@@ -262,12 +265,13 @@
       document.getElementById("btn-scope-back").textContent = t.scope_back_cta;
       document.getElementById("footer-disclaimer").textContent = t.footer_disclaimer;
 
-      // Sync URL ?lang= cleanly without storing PII
+      // Sync URL ?lang= and preserve ?mock= cleanly without storing PII
       try {
         const u = new URL(window.location.href);
         u.searchParams.set("lang", currentLang);
         window.history.replaceState({}, "", u.toString());
       } catch (_) {}
+      syncModeLinks();
     }
 
     function hideAll() {
@@ -290,7 +294,7 @@
     };
 
     window.showIntake = function () {
-      window.location.href = withLanguageParam("intake.html", currentLang);
+      window.location.href = withPreservedMode(withLanguageParam("intake.html", currentLang));
     };
 
     document.getElementById("lang-select").addEventListener("change", function () {
