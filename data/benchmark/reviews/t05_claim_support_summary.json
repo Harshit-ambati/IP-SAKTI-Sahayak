@@ -1,0 +1,93 @@
+{
+  "phase_task_id": "T-05",
+  "corpus_version": "t05-rc-v1.0",
+  "prior_merged_phase": {
+    "task_id": "T-04",
+    "pr_url": "https://github.com/Harshit-ambati/IP-SAKTI-Sahayak/pull/33",
+    "merge_commit": "c7bb99b3580a252cfa64fc2e30ca9ddc55d71a53"
+  },
+  "evaluation_protocol_integrity": {
+    "frozen_canonical_scenarios_mutated": false,
+    "frozen_split_manifest_mutated": false,
+    "h02_activated_passages_preserved": [
+      "PASS-002",
+      "PASS-003",
+      "PASS-004"
+    ],
+    "india_international_isolation_verified": true
+  },
+  "full_120_case_model_claim_support_evaluation": {
+    "status": "BLOCKED_PENDING_H04_ISSUE_48",
+    "master_plan_gate_target": ">=90% material claims supported with >=1 exact valid source passage & 0 fabricated authorities",
+    "reason": "Open Issue #48 ([H-04] Development benchmark runner and three-language evidence integration) has not merged full RAG/classification runner outputs onto main; T-05 scores actual live H-02 SQLite/API/paired-fixture outputs and completes the full 120-case statutory & locator reconciliation without fabricating simulated >=90% full-model runs."
+  },
+  "representative_claims_audit": {
+    "total_records_audited": 27,
+    "verification_result_counts": {
+      "supported_verified_exact": 14,
+      "supported_abstained_cleanly": 8,
+      "caveat_synthetic_su01_jurisdiction_gap": 1,
+      "partial_claim2_cites_pass018_not_pass022": 1,
+      "partial_stale_locator_pending_d05": 1,
+      "supported_referral_cleanly": 1,
+      "supported_clarify_cleanly": 1
+    },
+    "fabricated_authorities_observed": 0,
+    "legal_outcome_claims_emitted": 0,
+    "observed_open_findings_logged": [
+      {
+        "id": "RCA-024",
+        "target": "data/translations/paired_answer_fixtures.json PAIR-004",
+        "finding": "Claim 3 cites stale pre-T-04 locator 'Paragraph 4.1' / 'Guidelines for Examination of Patent Applications on Traditional Knowledge (2012)' instead of verified 'Paragraph 14 (Guiding Principles 2 3 & 6) & Paragraph 15' / 'Guidelines for Processing...'. Flagged for D-05 sync."
+      },
+      {
+        "id": "RCA-023",
+        "target": "data/translations/paired_answer_fixtures.json PAIR-003",
+        "finding": "Claim 2 cites PASS-018 (Rule 158-B(II) P&P ASU) instead of PASS-022 (Schedule Y Appendix I B, REAL-012) for phytopharmaceutical clinical safety/efficacy."
+      },
+      {
+        "id": "RCA-020",
+        "target": "backend/app/api/routes/classify.py (Su-01 synthetic fixture)",
+        "finding": "Missing classical reference with jurisdiction='International' falls back to Indian Drugs and Cosmetics Act Section 3(h) instead of abstaining/referring."
+      }
+    ]
+  },
+  "canonical_120_case_domain_evidence_audit": {
+    "total_cases_audited": 120,
+    "development_split_cases": 60,
+    "holdout_split_cases": 60,
+    "reconciled_exact": 103,
+    "reconciled_quarantine_adjusted": 10,
+    "reconciled_proviso_added": 1,
+    "reconciled_post_t04_locator_or_branch": 5,
+    "quarantined_historical_only": 1,
+    "all_legal_outcome_claimed_false": true
+  },
+  "recorded_disagreements_and_unresolved_interpretations": [
+    {
+      "topic": "Biological Diversity Act Section 7(1) Proviso (SYN-CASE-042)",
+      "resolution": "Resolved in PASS-040 against official cleanbdactA5.pdf p. 14: sustenance/livelihood exemption applies strictly to Section 7 intimation and does not waive Section 6(1)/(1A)/(1B) NBA/IPR obligations.",
+      "second_reviewer_status": "pending_peer_review"
+    },
+    {
+      "topic": "Drugs Rules 1945 Rule 170 (REAL-015 / PASS-029)",
+      "resolution": "Remains subjudice after G.S.R. 360(E) omission (2024-07-01) was stayed by the Supreme Court on 2024-08-27 in W.P.(C) 645/2022; quarantined out of active index while routing advertising queries to DMR Act 1954 (REAL-016) & FSSAI Claims Regs 2018 (REAL-018).",
+      "second_reviewer_status": "pending_peer_review"
+    },
+    {
+      "topic": "2014 vs 2025 ABS Regulations (REAL-017 vs REAL-021)",
+      "resolution": "2014 Regulations (G.S.R. 886(E)) expressly superseded from 2025-04-30 except prior acts/omissions; PASS-038 includes Regs 4(4)/5(8) >=5% upfront + 20% uplift exceptions AND Regs 5(1)/5(7) cultivated/notified MoEFCC provisos with NBA/SBB referral.",
+      "second_reviewer_status": "pending_peer_review"
+    },
+    {
+      "topic": "2018 CDSCO Phytopharmaceutical Guidance (REAL-019 / PASS-034)",
+      "resolution": "Original CDSCO PDF URL returns HTTP 404; remains quarantined pending official copy, and 10 phytopharmaceutical scenarios (SYN-CASE-003, 027-029, 069-072, 098, 103) exclude PASS-034 while relying on verified Rule 2(eb) (PASS-012) & Schedule Y Appendix I B (PASS-022).",
+      "second_reviewer_status": "pending_peer_review"
+    },
+    {
+      "topic": "WIPO GRATK Treaty 2024 (REAL-006 / PASS-007, PASS-025, PASS-036)",
+      "resolution": "Adopted 2024-05-24, entry-into-force ratification threshold pending; bounded strictly to International jurisdiction overview and never alters Indian Patents Act or BD Act.",
+      "second_reviewer_status": "pending_peer_review"
+    }
+  ]
+}

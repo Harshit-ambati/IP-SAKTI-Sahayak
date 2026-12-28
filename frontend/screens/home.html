@@ -185,7 +185,7 @@
   </footer>
 
   <script type="module">
-    import { healthCheck, isMockMode } from "../js/api.js";
+    import { healthCheck, isMockMode, withPreservedMode, syncModeLinks } from "../js/api.js";
     import { syncModeBanner } from "../js/i18n.js";
     import { getStrings } from "../js/strings.js";
     import { getLanguageFromUrl, normalizeLanguage, setState, withLanguageParam } from "../js/state.js";
@@ -240,7 +240,9 @@
 
       document.querySelectorAll(".site-nav a").forEach((a) => {
         const base = a.getAttribute("href").split("?")[0];
-        a.href = withLanguageParam(base, currentLang);
+        const nextHref = withPreservedMode(withLanguageParam(base, currentLang));
+        a.href = nextHref;
+        a.setAttribute?.("href", nextHref);
         const key = a.getAttribute("data-i18n");
         if (key === "nav.home") a.textContent = t.nav_home;
         else if (key === "nav.intake") a.textContent = t.nav_intake;
@@ -266,9 +268,9 @@
       document.getElementById("home-features-heading").textContent = t.home_features_heading;
       populateList(document.getElementById("home-feature-list"), t.home_feature_items);
       document.getElementById("home-corpus-note").textContent = {
-        en: "T-04 manifest: 21 source records and 39 passages. Only operator-activated, approved passages are eligible for live answers; quarantined records are excluded.",
-        hi: "T-04 मैनिफेस्ट: 21 स्रोत और 39 अंश। लाइव उत्तरों में केवल ऑपरेटर द्वारा सक्रिय और स्वीकृत अंश उपयोग योग्य हैं; संगरोधित अभिलेख बाहर रखे जाते हैं।",
-        te: "T-04 మానిఫెస్ట్: 21 మూలాలు మరియు 39 పేరాలు. ఆపరేటర్ సక్రియం చేసిన, ఆమోదించిన పేరాలు మాత్రమే లైవ్ సమాధానాలకు అర్హం; క్వారంటైన్ రికార్డులు మినహాయించబడతాయి.",
+        en: "T-04/T-06 manifest: 21 source records and 40 passages. Only operator-activated, approved passages are eligible for live answers; quarantined records are excluded.",
+        hi: "T-04/T-06 मैनिफेस्ट: 21 स्रोत और 40 अंश। लाइव उत्तरों में केवल ऑपरेटर द्वारा सक्रिय और स्वीकृत अंश उपयोग योग्य हैं; संगरोधित अभिलेख बाहर रखे जाते हैं।",
+        te: "T-04/T-06 మానిఫెస్ట్: 21 మూలాలు మరియు 40 పేరాలు. ఆపరేటర్ సక్రియం చేసిన, ఆమోదించిన పేరాలు మాత్రమే లైవ్ సమాధానాలకు అర్హం; క్వారంటైన్ రికార్డులు మినహాయించబడతాయి.",
       }[currentLang];
 
       document.getElementById("home-status-heading").textContent = t.home_status_heading;
@@ -290,12 +292,13 @@
       document.getElementById("btn-scope-back").textContent = t.scope_back_cta;
       document.getElementById("footer-disclaimer").textContent = t.footer_disclaimer;
 
-      // Sync URL ?lang= cleanly without storing PII
+      // Sync URL ?lang= and preserve ?mock= cleanly without storing PII
       try {
         const u = new URL(window.location.href);
         u.searchParams.set("lang", currentLang);
         window.history.replaceState({}, "", u.toString());
       } catch (_) {}
+      syncModeLinks();
     }
 
     function hideAll() {
@@ -318,7 +321,7 @@
     };
 
     window.showIntake = function () {
-      window.location.href = withLanguageParam("intake.html", currentLang);
+      window.location.href = withPreservedMode(withLanguageParam("intake.html", currentLang));
     };
 
     document.getElementById("lang-select").addEventListener("change", function () {

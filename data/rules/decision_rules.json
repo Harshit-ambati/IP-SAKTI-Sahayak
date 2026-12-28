@@ -476,7 +476,7 @@
       "outcome": {
         "finding_code": "nba_ipr_approval_mandate",
         "action": "statutory_compliance_mandate",
-        "legal_basis": "The Biological Diversity Act, 2002 Section 6(1), Section 6(1A), Section 6(1B), and Section 6(2) as amended by Act 10 of 2023 (effective 2024-04-01); Biological Diversity Rules, 2024 (commenced 2024-12-21) read with 2025 Amendment Rules (commencing 2025-11-01) and Biological Diversity (Access and Benefit Sharing) Regulations, 2025 Regulations 4(1), 4(4), 5(7), 5(8), 7(3), 8(1), and 9 (effective 2025-04-30, superseding 2014 Regulations except prior acts/omissions)",
+        "legal_basis": "The Biological Diversity Act, 2002 Section 6(1), Section 6(1A), Section 6(1B), Section 6(2), and Section 7(1) Proviso as amended by Act 10 of 2023 (effective 2024-04-01); Biological Diversity Rules, 2024 (commenced 2024-12-21) read with 2025 Amendment Rules (commencing 2025-11-01) and Biological Diversity (Access and Benefit Sharing) Regulations, 2025 Regulations 4(1), 4(4), 5(1), 5(7), 5(8), 7(3), 8(1), and 9 (effective 2025-04-30, superseding 2014 Regulations except prior acts/omissions)",
         "source_ids": [
           "REAL-004",
           "REAL-005",
@@ -489,9 +489,10 @@
           "PASS-015",
           "PASS-016",
           "PASS-038",
-          "PASS-039"
+          "PASS-039",
+          "PASS-040"
         ],
-        "mandate_details": "Under amended Section 6: Section 3(2) foreign entities must obtain prior approval of the NBA before grant of IPR under s. 6(1) using Form 7; Section 7 domestic Indian entities must register with the NBA before grant of IPR under s. 6(1A) using Form 8, and obtain NBA approval prior to commercialization under s. 6(1B). Section 6(2) and the 2025 ABS Regulations govern benefit sharing: general commercial utilisation turnover slabs (Nil up to Rs. 5 crore) do NOT waive liability for conservation/high-value resources (e.g. red sanders, sandalwood, agarwood) or Section 38 threatened species, which trigger >=5% upfront payment and +20% uplift under Regs 4(4)/5(8) and require NBA/SBB referral. The local vaidya/hakim and grower exemption under the proviso to s. 7(1) applies to commercial utilization intimation and does not waive patent registration or approval duties under Section 6."
+        "mandate_details": "Under amended Section 6: Section 3(2) foreign entities must obtain prior approval of the NBA before grant of IPR under s. 6(1) using Form 7; Section 7 domestic Indian entities must register with the NBA before grant of IPR under s. 6(1A) using Form 8, and obtain NBA approval prior to commercialization under s. 6(1B). Section 6(2) and the 2025 ABS Regulations govern benefit sharing: general commercial utilisation turnover slabs (Nil up to Rs. 5 crore) do NOT waive liability for conservation/high-value resources (e.g. red sanders, sandalwood, agarwood) or Section 38 threatened species, which trigger >=5% upfront payment and +20% uplift under Regs 4(4)/5(8) and require NBA/SBB referral; Reg 5(1) bounds the s. 40 cultivated medicinal-plant exemption and Reg 5(7) limits mixed cultivated/non-cultivated exemption strictly to MoEFCC-notified products. The local vaidya/hakim/AYUSH practitioner (solely for sustenance and livelihood) and grower exemption under the proviso to s. 7(1) applies only to Section 7 commercial utilization intimation and does not waive patent registration or approval duties under Section 6."
       }
     }
   ]

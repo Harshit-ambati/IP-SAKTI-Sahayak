@@ -38,38 +38,71 @@ const MOCK_MODE = false; // A-04: real API default; use ?mock=1 for offline fixt
 const API_BASE_URL = "http://127.0.0.1:8000"; // matches backend/README.md uvicorn --host 127.0.0.1 --port 8000
 const MOCK_BASE_URL = "../mocks";
 const MOCK_DELAY_MS = 800; // simulate network latency in mock mode
+const MODE_KEY = "sakti_mock_mode";
+
+function getExplicitUrlMockParam() {
+  if (typeof window !== "undefined" && window.location && window.location.search) {
+    const params = new URLSearchParams(window.location.search);
+    const val = params.get("mock");
+    if (val === "0" || val === "1") return val;
+  }
+  return null;
+}
+
+function getEffectiveModeOverride() {
+  const urlVal = getExplicitUrlMockParam();
+  if (urlVal !== null) return urlVal;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const saved = sessionStorage.getItem(MODE_KEY);
+      if (saved === "0" || saved === "1") return saved;
+    }
+  } catch (_) {}
+  return null;
+}
 
 export function isMockMode() {
-  if (MOCK_MODE) return true;
-  let mockParam = null;
-  try {
-    if (typeof window !== "undefined" && window.location) {
-      const params = new URLSearchParams(window.location.search);
-      mockParam = params.get("mock");
-    }
-  } catch (_) { }
-  if (mockParam === "1") {
+  const urlVal = getExplicitUrlMockParam();
+  if (urlVal !== null) {
     try {
-      if (typeof sessionStorage !== "undefined") {
-        sessionStorage.setItem("sakti_mock_mode", "1");
-      }
-    } catch (_) { }
-    return true;
-  }
-  if (mockParam === "0") {
-    try {
-      if (typeof sessionStorage !== "undefined") {
-        sessionStorage.removeItem("sakti_mock_mode");
-      }
-    } catch (_) { }
-    return false;
+      if (typeof sessionStorage !== "undefined") sessionStorage.setItem(MODE_KEY, urlVal);
+    } catch (_) {}
+    return urlVal !== "0";
   }
   try {
     if (typeof sessionStorage !== "undefined") {
-      return sessionStorage.getItem("sakti_mock_mode") === "1";
+      const saved = sessionStorage.getItem(MODE_KEY);
+      if (saved === "0") return false;
+      if (saved === "1") return true;
     }
-  } catch (_) { }
-  return false;
+  } catch (_) {}
+  return MOCK_MODE;
+}
+
+export function withPreservedMode(url) {
+  const modeVal = getExplicitUrlMockParam();
+  if (!modeVal || typeof url !== "string" || !url) return url;
+  if (/^(https?:|mailto:|tel:|javascript:|#)/i.test(url)) return url;
+  const [withoutHash, hashPart] = url.split("#");
+  if (!/\.html(?:$|\?)/i.test(withoutHash)) return url;
+  const [basePath, queryStr = ""] = withoutHash.split("?");
+  const params = new URLSearchParams(queryStr);
+  if (!params.has("mock")) {
+    params.set("mock", modeVal);
+  }
+  const qs = params.toString();
+  return `${basePath}${qs ? `?${qs}` : ""}${hashPart !== undefined ? `#${hashPart}` : ""}`;
+}
+
+export function syncModeLinks(root = typeof document !== "undefined" ? document : null) {
+  const modeVal = getExplicitUrlMockParam();
+  if (!modeVal || !root || typeof root.querySelectorAll !== "function") return;
+  try {
+    root.querySelectorAll("a[href]").forEach((anchor) => {
+      const href = anchor.getAttribute("href");
+      if (href) anchor.setAttribute("href", withPreservedMode(href));
+    });
+  } catch (_) {}
 }
 
 function delay(ms) {
@@ -235,7 +268,7 @@ export async function lookupProvision(jurisdiction, phrase) {
 /**
  * exportReferral — POST /api/v1/referral/export
  * Body: Intake schema
- * Returns: ReferralPacket JSON (download/display)
+ * Returns: ReferralPacket JSON aligned with contracts/v1/sahayak.schema.json#/$defs/ReferralPacket
  *
  * NOT a GET — Suresh review finding: referral export is POST, not GET /referral/{session_id}.
  *
@@ -243,16 +276,19 @@ export async function lookupProvision(jurisdiction, phrase) {
  * @returns {Promise<ReferralPacket>}
  */
 export async function exportReferral(intakePayload) {
-  const isIntl = /^international/i.test(String(intakePayload?.jurisdiction || ""));
   if (isMockMode()) {
     await delay(MOCK_DELAY_MS);
+    const isIntl = /^international/i.test(String(intakePayload?.jurisdiction || ""));
     const jur = isIntl ? "international_overview" : "India";
+    const lang = /^[a-z]{2,3}$/.test(String(intakePayload?.language || ""))
+      ? String(intakePayload.language)
+      : "en";
     // Conforms strictly to contracts/v1/sahayak.schema.json#/$defs/ReferralPacket (additionalProperties: false)
     return {
       contract_version: "1.0.0",
-      request_id: "MOCK-REF-001",
+      request_id: intakePayload?.intake_id || "MOCK-REF-001",
       jurisdiction: jur,
-      language: intakePayload?.language || "en",
+      language: lang,
       question: intakePayload?.formulation_title
         ? `[SYNTHETIC] Referral summary for ${intakePayload.formulation_title}`
         : "[SYNTHETIC] Mock referral summary for A-04 fixture mode.",
@@ -262,13 +298,44 @@ export async function exportReferral(intakePayload) {
       unresolved_issues: ["[SYNTHETIC] This is a mock packet — connect to Su-03 backend for real export."],
     };
   }
-  // Guard International referral export in live mode until Su-03 (PR #29) jurisdiction-scoped fix is merged
-  if (isIntl) {
-    throw new Error(
-      "International referral export is gated in live mode until backend jurisdiction-scoped referral (Su-03 PR #29) is merged."
-    );
-  }
   return fetchReal("POST", "/api/v1/referral/export", intakePayload);
+}
+
+/**
+ * exportReferralText — POST /api/v1/referral/export/text
+ * Body: Intake schema
+ * Returns: UTF-8 plain text referral dossier
+ *
+ * @param {Object} intakePayload — Intake schema object
+ * @returns {Promise<string>}
+ */
+export async function exportReferralText(intakePayload) {
+  if (isMockMode()) {
+    const packet = await exportReferral(intakePayload);
+    return [
+      `IP-SAKTI Sahayak — Referral Dossier (${packet.request_id})`,
+      `Contract Version: ${packet.contract_version}`,
+      `Jurisdiction: ${packet.jurisdiction}`,
+      `Language: ${packet.language}`,
+      `Provisional Route: ${packet.route}`,
+      "",
+      "Summary:",
+      packet.question,
+      "",
+      "Unresolved Issues:",
+      ...packet.unresolved_issues.map((item) => `- ${item}`),
+    ].join("\n");
+  }
+  const response = await fetch(`${API_BASE_URL}/api/v1/referral/export/text`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(intakePayload),
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`API error ${response.status}: ${text}`);
+  }
+  return response.text();
 }
 
 /**

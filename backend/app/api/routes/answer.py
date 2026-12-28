@@ -10,13 +10,13 @@ Features:
 - Logs privacy-preserving audit events without recording confidential queries.
 """
 
-import json
 import sqlite3
 import uuid
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from ... import config
 from ...adapters.query_adapter import QueryEngineAdapter, get_query_adapter
+from ...audit import record_audit_event
 from ...db.database import get_db
 from ...models.schemas import (
     AnswerRequest,
@@ -64,32 +64,15 @@ def generate_answer(
 
     # Privacy-Compliant Audit Event Logging
     # MUST NOT log user query text, full formulation, or confidential ingredients.
-    if config.AUDIT_LOG_ENABLED:
-        try:
-            audit_id = str(uuid.uuid4())
-            evidence_ids_str = json.dumps([c.evidence_ids for c in result.claims])
-            versions_str = json.dumps({"corpus": result.corpus_version, "model": result.model_version})
-            route_str = str(result.provisional_class.value if result.provisional_class else "direct_query")
-
-            conn.execute(
-                """
-                INSERT INTO audit_events (
-                    audit_id, request_id, timestamp, route, jurisdiction, evidence_ids, versions, status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    audit_id,
-                    request_id,
-                    timestamp,
-                    route_str,
-                    request.jurisdiction.value,
-                    evidence_ids_str,
-                    versions_str,
-                    result.status.value,
-                )
-            )
-            conn.commit()
-        except Exception:
-            pass
+    record_audit_event(
+        conn,
+        request_id=request_id,
+        timestamp=timestamp,
+        route=str(result.provisional_class.value if result.provisional_class else "direct_query"),
+        jurisdiction=request.jurisdiction.value,
+        evidence_ids=[c.evidence_ids for c in result.claims],
+        versions={"corpus": result.corpus_version, "model": result.model_version},
+        status=result.status.value,
+    )
 
     return result

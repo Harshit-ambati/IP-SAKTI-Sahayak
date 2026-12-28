@@ -40,7 +40,7 @@ def verify_frozen_manifest(repo_root: Path = REPO_ROOT, manifest: dict | None = 
         manifest_path = repo_root / "data" / "translations" / "frozen_language_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    assert manifest.get("manifest_version") == "d05-rc-language-freeze-v1"
+    assert manifest.get("manifest_version") in {"d05-rc-language-freeze-v1", "d05-rc-language-freeze-v2-source-links"}
     assert manifest.get("freeze_status") == "frozen_for_release_candidate_d05"
     assert manifest.get("artifact_byte_normalization") == "utf-8-lf"
     assert manifest.get("prior_merged_phase", {}).get("merge_commit") == "54c6457b9b6939687e9959f4e6819f560ef3f878"

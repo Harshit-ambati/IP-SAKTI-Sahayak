@@ -49,14 +49,13 @@ for token in [
     "abstain-lang-fallback-banner",
     "English fallback",
     'setAttribute("lang", enFallback ? "en"',
-    "intlLiveGated",
 ]:
     if token not in ans_html:
         errors.append(f"FAIL: answer.html missing {token}")
 
 # 5b. Check referral.html International practitioner scoping, Su-03 normalization, & strict JSON export
 ref_html = open("frontend/screens/referral.html", encoding="utf-8").read()
-for token in ["ref-practitioners-intl", "normalizePacket", "getConsultationNotes"]:
+for token in ["ref-practitioners-intl", "normalizeReferralPacket", "toStrictReferralPacketJson", "resolvePlainTextExport"]:
     if token not in ref_html:
         errors.append(f"FAIL: referral.html missing {token}")
 
@@ -91,17 +90,13 @@ await api.getPassageDetail('PASS-002');
 await api.lookupProvision('International', 'WIPO');
 await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'India', language: 'en' });
 
-// Verify International referral is guarded in live mode (throws without calling fetch)
-let intlBlocked = false;
+// Verify International referral export is enabled in live mode now that Su-03 (PR #29) is merged
 const callsBeforeIntl = calls.length;
-try {
-  await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'International', language: 'en' });
-} catch (err) {
-  intlBlocked = /International referral export is gated/.test(err.message);
+await api.exportReferral({ formulation_title: 'Test', ingredients: ['Ashwagandha'], jurisdiction: 'International', language: 'en' });
+if (calls.length !== callsBeforeIntl + 1 || calls[callsBeforeIntl].url !== 'http://127.0.0.1:8000/api/v1/referral/export') {
+  throw new Error('Expected live International referral export to POST /api/v1/referral/export');
 }
-if (!intlBlocked || calls.length !== callsBeforeIntl) {
-  throw new Error('Expected International referral export to be gated without calling fetch');
-}
+calls.pop();
 
 // Verify H-02 provision lookup extraction returns evidence[0] so drawer opens
 const h02Response = {

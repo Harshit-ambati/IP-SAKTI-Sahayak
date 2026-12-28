@@ -5,8 +5,23 @@ Intake, ClassificationResult, SourceRecord, EvidencePassage, AnswerResult, Refer
 """
 
 from enum import Enum
-from typing import List, Optional
-from pydantic import BaseModel, Field, ConfigDict
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field, ConfigDict, field_validator
+
+
+_ALLOWED_INTENDED_USES = {"medicinal", "food_dietary", "cosmetic", "unspecified"}
+
+
+class StaffRoleEnum(str, Enum):
+    ADMIN = "admin"
+    REVIEWER = "reviewer"
+
+
+class CorpusReviewStatusEnum(str, Enum):
+    APPROVED = "approved"
+    PENDING = "pending"
+    STALE = "stale"
+    REJECTED = "rejected"
 
 
 class JurisdictionEnum(str, Enum):
@@ -111,6 +126,58 @@ class Intake(BaseModel):
         default=LanguageEnum.EN,
         description="Selected language."
     )
+
+    @field_validator("jurisdiction", mode="before")
+    @classmethod
+    def _normalize_jurisdiction_token(cls, value):
+        if isinstance(value, str) and value.strip() == "international_overview":
+            return JurisdictionEnum.INTERNATIONAL.value
+        return value
+
+    @field_validator("formulation_title")
+    @classmethod
+    def _validate_non_blank_title(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2 or len(cleaned) > 200:
+            raise ValueError("formulation_title must contain 2 to 200 non-whitespace characters.")
+        return cleaned
+
+    @field_validator("ingredients")
+    @classmethod
+    def _validate_ingredients_list(cls, values: List[str]) -> List[str]:
+        if len(values) > 50:
+            raise ValueError("ingredients cannot exceed 50 items.")
+        cleaned: List[str] = []
+        for item in values:
+            part = item.strip()
+            if not part:
+                raise ValueError("ingredients entries must be non-empty.")
+            if len(part) > 200:
+                raise ValueError("Each ingredient entry must be at most 200 characters.")
+            cleaned.append(part)
+        return cleaned
+
+    @field_validator("intended_use")
+    @classmethod
+    def _validate_intended_use(cls, value: str) -> str:
+        cleaned = value.strip()
+        if cleaned not in _ALLOWED_INTENDED_USES:
+            allowed = ", ".join(sorted(_ALLOWED_INTENDED_USES))
+            raise ValueError(f"intended_use must be one of: {allowed}.")
+        return cleaned
+
+    @field_validator("classical_text_reference", "processing_method", "intake_id")
+    @classmethod
+    def _normalize_optional_text(cls, value: Optional[str], info) -> Optional[str]:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        max_len = 100 if info.field_name == "intake_id" else 300
+        if len(cleaned) > max_len:
+            raise ValueError(f"{info.field_name} cannot exceed {max_len} characters.")
+        return cleaned
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -241,6 +308,14 @@ class AnswerRequest(BaseModel):
         description="Optional accompanying formulation intake."
     )
 
+    @field_validator("query")
+    @classmethod
+    def _validate_non_blank_query(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3 or len(cleaned) > 1000:
+            raise ValueError("query must contain 3 to 1000 non-whitespace characters.")
+        return cleaned
+
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
@@ -316,22 +391,87 @@ class AnswerResult(BaseModel):
 
 # --- 5. Referral Packet ---
 
+ContractJurisdiction = Literal["India", "international_overview"]
+ContractRoute = Literal[
+    "classical_generic",
+    "patent_proprietary",
+    "novel_non_classical",
+    "phytopharmaceutical",
+    "ayurveda_aahara",
+    "cosmetic",
+    "unknown",
+]
+
+
 class ReferralPacket(BaseModel):
     """
-    User-controlled referral packet for export to a qualified IP attorney or Ayush expert.
+    User-controlled referral packet strictly aligned with contracts/v1/sahayak.schema.json#/$defs/ReferralPacket.
     """
-    packet_id: str = Field(..., description="Unique packet identifier.")
-    query_summary: str = Field(..., description="Summary of query and facts.")
-    provisional_route: Optional[ProvisionalRouteEnum] = Field(default=None)
-    jurisdiction: JurisdictionEnum = Field(default=JurisdictionEnum.INDIA)
-    assumptions: List[str] = Field(default_factory=list)
-    cited_provisions: List[str] = Field(default_factory=list)
-    unresolved_issues: List[str] = Field(default_factory=list)
-    export_timestamp: str = Field(..., description="ISO 8601 timestamp.")
-    disclaimer: str = Field(
-        default="This packet was prepared by IP-SAKTI Sahayak as an informational summary. It does not constitute formal legal counsel.",
-        description="Legal disclaimer."
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["1.0.0"] = Field(
+        default="1.0.0",
+        description="Exchange contract version.",
     )
+    request_id: str = Field(
+        ...,
+        min_length=1,
+        description="Unique referral request identifier.",
+    )
+    jurisdiction: ContractJurisdiction = Field(
+        default="India",
+        description="Contract jurisdiction ('India' or 'international_overview').",
+    )
+    language: str = Field(
+        default="en",
+        pattern=r"^[a-z]{2,3}$",
+        description="Selected two- or three-letter lowercase language code.",
+    )
+    question: str = Field(
+        ...,
+        min_length=1,
+        description="Summary of the referral inquiry and formulation facts.",
+    )
+    route: ContractRoute = Field(
+        default="unknown",
+        description="Normalized provisional route token from the v1 exchange contract.",
+    )
+    assumptions: List[str] = Field(
+        default_factory=list,
+        description="Explicit scope and factual assumptions.",
+    )
+    evidence_ids: List[str] = Field(
+        default_factory=list,
+        description="Unique approved passage IDs supporting the referral, or [] when unmatched.",
+    )
+    unresolved_issues: List[str] = Field(
+        ...,
+        min_length=1,
+        description="Unresolved factual, evidence, or regulatory points requiring counsel.",
+    )
+
+    @field_validator("evidence_ids")
+    @classmethod
+    def _validate_unique_evidence_ids(cls, values: List[str]) -> List[str]:
+        cleaned: List[str] = []
+        seen: set[str] = set()
+        for item in values:
+            part = item.strip()
+            if not part:
+                raise ValueError("evidence_ids entries must be non-empty strings.")
+            if part in seen:
+                raise ValueError(f"Duplicate passage ID in evidence_ids: {part}")
+            seen.add(part)
+            cleaned.append(part)
+        return cleaned
+
+    @field_validator("unresolved_issues")
+    @classmethod
+    def _validate_non_empty_unresolved_issues(cls, values: List[str]) -> List[str]:
+        cleaned = [item.strip() for item in values if item.strip()]
+        if not cleaned:
+            raise ValueError("unresolved_issues must contain at least one non-empty item.")
+        return cleaned
 
 
 # --- 6. Health & Auxiliary Responses ---
@@ -377,3 +517,101 @@ class AuditEventRecord(BaseModel):
     evidence_ids: List[str]
     versions: str
     status: str
+
+
+# --- 7. Staff Authentication & Admin Corpus Governance (Su-03) ---
+
+class StaffLoginRequest(BaseModel):
+    """Staff login credentials validated against bcrypt hashes in staff_users."""
+    username: str = Field(..., min_length=3, max_length=64)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def _strip_username(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("username must contain at least 3 non-whitespace characters.")
+        return cleaned
+
+
+class StaffUserSummary(BaseModel):
+    """Authenticated staff session summary (never exposes password hashes or tokens)."""
+    user_id: str
+    username: str
+    role: StaffRoleEnum
+    expires_at: str
+
+
+class StaffSessionResponse(BaseModel):
+    """Bearer session response issued on valid staff login."""
+    access_token: str
+    token_type: str = "bearer"
+    expires_at: str
+    user: StaffUserSummary
+
+
+class AdminPassageReviewCreate(BaseModel):
+    """Independent staff review submission pinned to current passage content digest."""
+    review_status: CorpusReviewStatusEnum
+    review_note: Optional[str] = Field(default=None, max_length=500)
+    expected_digest: Optional[str] = Field(default=None, max_length=128)
+
+
+class AdminPassageReviewUpdate(BaseModel):
+    """Staff review/activation transition payload for an individual passage."""
+    review_status: CorpusReviewStatusEnum
+    activated: bool = Field(default=False)
+    review_note: Optional[str] = Field(default=None, max_length=500)
+    expected_digest: Optional[str] = Field(default=None, max_length=128)
+
+
+class AdminSourceActivationUpdate(BaseModel):
+    """Staff activation or quarantine transition payload for a source document."""
+    verification_status: str = Field(..., min_length=2, max_length=80)
+    activated: bool = Field(default=False)
+    review_note: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("verification_status")
+    @classmethod
+    def _strip_status(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("verification_status must be non-empty.")
+        return cleaned
+
+
+class AdminCorpusUpdateResponse(BaseModel):
+    """Confirmation payload after a staff corpus state transition."""
+    record_id: str
+    activated: bool
+    status: str
+    updated_by_role: StaffRoleEnum
+    timestamp: str
+
+
+class AdminAuditListResponse(BaseModel):
+    """Paginated list of privacy-preserving audit events for staff oversight."""
+    total: int
+    items: List[AuditEventRecord]
+
+
+class PassageReviewRecord(BaseModel):
+    """Recorded staff review decision pinned to a passage content digest."""
+    review_id: str
+    passage_id: str
+    reviewer_user_id: str
+    reviewer_username: str
+    reviewer_role: StaffRoleEnum
+    review_status: CorpusReviewStatusEnum
+    content_digest: str
+    review_note: Optional[str] = None
+    reviewed_at: str
+
+
+class PassageReviewListResponse(BaseModel):
+    """List of recorded reviews and current content digest for a passage."""
+    passage_id: str
+    current_digest: str
+    total: int
+    items: List[PassageReviewRecord]
