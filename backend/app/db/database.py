@@ -40,13 +40,13 @@ def check_db_health(db_path: Optional[Path] = None) -> dict:
     """
     Validates database connectivity and FTS5 extension functionality.
     """
+    conn = None
     try:
         conn = get_db_connection(db_path)
         cur = conn.cursor()
         cur.execute("SELECT 1;")
         cur.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='passages_fts';")
         has_fts = cur.fetchone()[0] > 0
-        conn.close()
         return {
             "status": "connected",
             "fts5_supported": True,
@@ -58,6 +58,9 @@ def check_db_health(db_path: Optional[Path] = None) -> dict:
             "fts5_supported": False,
             "error": str(e),
         }
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def init_database(db_path: Optional[Path] = None) -> None:

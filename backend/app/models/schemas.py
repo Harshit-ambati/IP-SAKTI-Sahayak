@@ -615,3 +615,28 @@ class PassageReviewListResponse(BaseModel):
     current_digest: str
     total: int
     items: List[PassageReviewRecord]
+
+
+# --- 8. Privacy Retention Controls (Su-04) ---
+
+class AdminRetentionPurgeRequest(BaseModel):
+    """Admin-controlled retention purge request with optional dry-run preview."""
+    audit_retention_days: Optional[int] = Field(default=None, ge=1, le=3650)
+    expired_session_retention_days: Optional[int] = Field(default=None, ge=0, le=3650)
+    dry_run: bool = Field(default=False)
+
+
+class AdminRetentionPurgeResponse(BaseModel):
+    """Summary of expired operational telemetry and session purge results."""
+    dry_run: bool
+    executed_at: str
+    audit_cutoff: str
+    session_cutoff: str
+    audit_events_total_before: int
+    audit_events_deleted: int
+    audit_events_remaining: int
+    staff_sessions_total_before: int
+    staff_sessions_deleted: int
+    staff_sessions_remaining: int
+    persistent_case_storage_enabled: bool
+    executed_by_role: StaffRoleEnum

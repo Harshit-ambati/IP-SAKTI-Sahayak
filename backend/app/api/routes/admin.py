@@ -20,11 +20,14 @@ from ... import config
 from ...audit import record_audit_event
 from ...auth import StaffContext, require_staff_role
 from ...db.database import get_db
+from ...db.retention import purge_expired_records
 from ...models.schemas import (
     AdminAuditListResponse,
     AdminCorpusUpdateResponse,
     AdminPassageReviewCreate,
     AdminPassageReviewUpdate,
+    AdminRetentionPurgeRequest,
+    AdminRetentionPurgeResponse,
     AdminSourceActivationUpdate,
     AuditEventRecord,
     CorpusReviewStatusEnum,
@@ -574,3 +577,40 @@ def admin_list_audit_events(
         for r in rows
     ]
     return AdminAuditListResponse(total=total, items=items)
+
+
+@router.post(
+    "/retention/purge",
+    response_model=AdminRetentionPurgeResponse,
+    summary="Purge Expired Audit Telemetry & Stale Sessions (Admin Only)",
+    description=(
+        "Purges expired zero-knowledge audit_events and expired/revoked staff_sessions "
+        "beyond configured retention bounds. Supports dry_run preview; requires 'admin' role."
+    ),
+)
+def admin_purge_retention(
+    payload: AdminRetentionPurgeRequest,
+    staff: StaffContext = Depends(require_staff_role("admin")),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> AdminRetentionPurgeResponse:
+    report = purge_expired_records(
+        conn,
+        audit_retention_days=payload.audit_retention_days,
+        session_retention_days=payload.expired_session_retention_days,
+        dry_run=payload.dry_run,
+    )
+    if not payload.dry_run:
+        record_audit_event(
+            conn,
+            request_id=staff.session_id,
+            timestamp=report.executed_at,
+            route="admin_retention_purge",
+            jurisdiction="system",
+            evidence_ids=[staff.user_id],
+            versions={"admin": config.VERSION},
+            status=f"purged_audits={report.audit_events_deleted},sessions={report.staff_sessions_deleted}",
+        )
+    return AdminRetentionPurgeResponse(
+        **report.to_dict(),
+        executed_by_role=StaffRoleEnum(staff.role),
+    )

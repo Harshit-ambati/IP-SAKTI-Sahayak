@@ -327,3 +327,32 @@ python -B -m backend.app.auth --role admin
    `ENABLE_PERSISTENT_CASE_STORAGE` defaults to `False`. No user case or formulation is permanently stored.
 3. **Visibly Synthetic Fixtures:**
    All mock fixtures have explicit `is_synthetic: true` flags, synthetic IDs (`SYNTH-SRC-001`, `SYNTH-PASS-001`), and warning notices to prevent confusion with real verified legal evidence.
+
+---
+
+## 6. Operations Runbook, Retention, Install & Restore (Su-04)
+
+See [docs/operations-runbook.md](../docs/operations-runbook.md) and [backend/.env.example](.env.example) for full operational instructions.
+
+Quick commands (from repository root):
+
+```bash
+# 1. Check prerequisites & privacy defaults (ENABLE_PERSISTENT_CASE_STORAGE=false)
+python -B scripts/install_local.py --check --json
+
+# 2. Initialize local DB cleanly without modifying existing audit_events
+python -B scripts/install_local.py --skip-install --json
+
+# 3. Inspect or purge expired audit_events & stale/revoked staff_sessions
+python -B -m backend.app.db.retention status --json
+python -B -m backend.app.db.retention purge --dry-run --json
+
+# 4. Create, verify, or atomically restore an online SQLite backup
+python -B -m backend.app.db.backup_restore backup --output backups/ipsakti_backup.db --json
+python -B -m backend.app.db.backup_restore verify --backup backups/ipsakti_backup.db --json
+
+# 5. Run the isolated temporary restore & retention rehearsal
+python -B scripts/rehearse_su04_restore.py --json
+```
+
+Authenticated `admin` staff can also trigger bounded retention cleanup over HTTP via `POST /api/v1/admin/retention/purge`.

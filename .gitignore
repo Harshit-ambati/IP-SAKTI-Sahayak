@@ -30,6 +30,10 @@ env/
 ENV/
 .venv/
 
+# Local environment overrides (keep .env.example tracked)
+.env
+backend/.env
+
 # Pytest & test cache
 .pytest_cache/
 .coverage
