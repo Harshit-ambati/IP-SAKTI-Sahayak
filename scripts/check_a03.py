@@ -71,6 +71,7 @@ for root, _, files in os.walk("frontend"):
 # 6. Behavioral fixture checks for getSourceDetail & filterSourcesAndPassages
 node_script = """
 import fs from 'node:fs';
+globalThis.sessionStorage = { getItem: (k) => (k === 'sakti_mock_mode' ? '1' : null), setItem: () => {}, removeItem: () => {} };
 globalThis.fetch = async (url) => {
   const file = url.replace('../mocks/', 'frontend/mocks/');
   return { ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };

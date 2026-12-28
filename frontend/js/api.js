@@ -34,7 +34,7 @@
  * Do NOT embed legal decision logic here. Render what the API returns.
  */
 
-const MOCK_MODE = true; // ← flip to false when connecting to Su-01 backend
+const MOCK_MODE = false; // A-04: real API default; use ?mock=1 for offline fixture mode
 const API_BASE_URL = "http://127.0.0.1:8000"; // matches backend/README.md uvicorn --host 127.0.0.1 --port 8000
 const MOCK_BASE_URL = "../mocks";
 const MOCK_DELAY_MS = 800; // simulate network latency in mock mode
@@ -80,7 +80,7 @@ export function isMockMode() {
 }
 
 export function withPreservedMode(url) {
-  const modeVal = getEffectiveModeOverride();
+  const modeVal = getExplicitUrlMockParam();
   if (!modeVal || typeof url !== "string" || !url) return url;
   if (/^(https?:|mailto:|tel:|javascript:|#)/i.test(url)) return url;
   const [withoutHash, hashPart] = url.split("#");
@@ -95,7 +95,7 @@ export function withPreservedMode(url) {
 }
 
 export function syncModeLinks(root = typeof document !== "undefined" ? document : null) {
-  const modeVal = getEffectiveModeOverride();
+  const modeVal = getExplicitUrlMockParam();
   if (!modeVal || !root || typeof root.querySelectorAll !== "function") return;
   try {
     root.querySelectorAll("a[href]").forEach((anchor) => {
@@ -241,6 +241,31 @@ export async function getPassageDetail(passageId) {
 }
 
 /**
+ * lookupProvision — POST /api/v1/provisions/lookup (H-02)
+ * Maps UI jurisdiction ("India" | "International") to H-02 Literal ("India" | "international_overview").
+ *
+ * @param {string} jurisdiction
+ * @param {string} phrase
+ * @returns {Promise<Object>}
+ */
+export async function lookupProvision(jurisdiction, phrase) {
+  const mappedJur = /^india$/i.test(String(jurisdiction)) ? "India" : "international_overview";
+  if (isMockMode()) {
+    await delay(200);
+    return {
+      status: "mock_unavailable",
+      jurisdiction: mappedJur,
+      phrase,
+      note: "Provision lookup requires live backend (H-02 /api/v1/provisions/lookup).",
+    };
+  }
+  return fetchReal("POST", "/api/v1/provisions/lookup", {
+    jurisdiction: mappedJur,
+    phrase: String(phrase || "").trim(),
+  });
+}
+
+/**
  * exportReferral — POST /api/v1/referral/export
  * Body: Intake schema
  * Returns: ReferralPacket JSON aligned with contracts/v1/sahayak.schema.json#/$defs/ReferralPacket
@@ -258,15 +283,18 @@ export async function exportReferral(intakePayload) {
     const lang = /^[a-z]{2,3}$/.test(String(intakePayload?.language || ""))
       ? String(intakePayload.language)
       : "en";
+    // Conforms strictly to contracts/v1/sahayak.schema.json#/$defs/ReferralPacket (additionalProperties: false)
     return {
       contract_version: "1.0.0",
       request_id: intakePayload?.intake_id || "MOCK-REF-001",
       jurisdiction: jur,
       language: lang,
-      question: "[SYNTHETIC] Mock referral dossier summary for skeleton testing.",
+      question: intakePayload?.formulation_title
+        ? `[SYNTHETIC] Referral summary for ${intakePayload.formulation_title}`
+        : "[SYNTHETIC] Mock referral summary for A-04 fixture mode.",
       route: "unknown",
       assumptions: ["[SYNTHETIC] No real intake data processed."],
-      evidence_ids: [],
+      evidence_ids: isIntl ? ["MOCK-PASS-INT-01"] : ["MOCK-PASS-IN-01"],
       unresolved_issues: ["[SYNTHETIC] This is a mock packet — connect to Su-03 backend for real export."],
     };
   }
@@ -316,7 +344,7 @@ export async function exportReferralText(intakePayload) {
 export async function healthCheck() {
   if (isMockMode()) {
     await delay(200);
-    return { status: "mock", note: "MOCK_MODE — no real backend connection" };
+    return { status: "mock", note: "Fixture mode (?mock=1) — no real backend connection" };
   }
   return fetchReal("GET", "/api/v1/health", null);
 }

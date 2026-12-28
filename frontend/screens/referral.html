@@ -159,7 +159,7 @@
     <p data-i18n="referral.disclaimer">
       The referral packet summarizes user declarations and system findings. It is not an application for registration or official communication.
     </p>
-    <p class="mt-1">SIH26045 · A-03/D-04 · Informational summary only, not legal advice · SYNTHETIC fixture mode.</p>
+    <p class="mt-1">SIH26045 · A-03/D-04 · Informational summary only, not legal advice · API mode shown above.</p>
   </footer>
 
   <script type="module">
@@ -176,6 +176,7 @@
       loadStrings,
       applyI18n,
       bindLanguageSelector,
+      syncModeBanner,
     } from "../js/i18n.js";
 
     // Short-lived handoff: read once into memory and clear immediately from sessionStorage
@@ -317,7 +318,7 @@
 
     function applyReferralLabels() {
       const copy = REFERRAL_COPY[_lang] || REFERRAL_COPY.en;
-      document.getElementById("synthetic-banner").textContent = copy.syntheticBanner;
+      syncModeBanner(isMockMode(), _lang);
       document.getElementById("loading-msg").textContent = copy.loading;
       document.getElementById("empty-msg").textContent = copy.emptyMsg;
       document.getElementById("btn-sample-packet").textContent = copy.sampleBtn;
@@ -483,11 +484,13 @@
       }
     });
 
+    syncModeBanner(isMockMode(), _lang);
     const initDict = await loadStrings(_lang);
     applyI18n(initDict, _lang);
     applyReferralLabels();
     bindLanguageSelector(document.getElementById("lang-select"), (nextLang) => {
       _lang = nextLang;
+      syncModeBanner(isMockMode(), _lang);
       applyReferralLabels();
       if (_packet) renderPacket(_packet);
     });

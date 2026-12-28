@@ -40,3 +40,17 @@ export function filterSourcesAndPassages(sources, passages, { jurisdiction = "AL
 
   return { filteredSources, filteredPassages };
 }
+
+/**
+ * Extract the matched EvidencePassage from an H-02 POST /api/v1/provisions/lookup
+ * AnswerResult response ({ status: "answered", evidence: [...] }).
+ */
+export function extractProvisionLookupPassage(res) {
+  if (!res) return null;
+  if (res.status === "answered" && Array.isArray(res.evidence) && res.evidence.length > 0) {
+    const first = res.evidence[0];
+    if (first && first.passage_id) return first;
+  }
+  if (res.passage_id) return res;
+  return null;
+}
