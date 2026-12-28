@@ -4,18 +4,22 @@ Backend service owned by Suresh (Phase 1 / Task Su-01).
 """
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from .config import PROJECT_NAME, VERSION, CORS_ORIGINS
 from .db.database import init_database, get_db_connection
 from .db.init_db import seed_fixtures, seed_real_corpus_if_available
 from .api.routes.provisions import router as provisions_router
 from .api.routes import (
-    health_router,
-    classify_router,
+    admin_router,
     answer_router,
-    sources_router,
+    auth_router,
+    classify_router,
+    health_router,
     referral_router,
+    sources_router,
 )
 
 
@@ -45,11 +49,31 @@ app = FastAPI(
     description=(
         "IP-SAKTI Sahayak Backend API.\n\n"
         "Provides validated endpoints for formulation classification, evidence retrieval, "
-        "source lookup, citation verification, and user referral export.\n\n"
-        "**Phase 2 (Su-02)**: Real query engine integration via stable retrieval adapter."
+        "source lookup, citation verification, user referral export, and RBAC-protected staff corpus operations.\n\n"
+        "**Phase 3 (Su-03)**: Referral export, server-side input validation, and staff authentication/RBAC."
     ),
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def sanitized_validation_exception_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """
+    Fail malformed requests cleanly with HTTP 422 while stripping raw input echoes
+    so submitted passwords, tokens, or formulation details are never echoed back.
+    """
+    sanitized_errors = [
+        {
+            "loc": list(err.get("loc", ())),
+            "msg": err.get("msg", "Invalid input."),
+            "type": err.get("type", "value_error"),
+        }
+        for err in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": sanitized_errors})
+
 
 # CORS middleware for Akshay's frontend
 app.add_middleware(
@@ -62,6 +86,8 @@ app.add_middleware(
 
 # Include API Routers
 app.include_router(health_router)
+app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(classify_router)
 app.include_router(answer_router)
 app.include_router(sources_router)
@@ -74,7 +100,7 @@ def root():
     return {
         "service": PROJECT_NAME,
         "version": VERSION,
-        "phase": "Su-02: Query Engine Integration",
+        "phase": "Su-03: Referral Export, Validation & Staff RBAC",
         "docs_url": "/docs",
         "health_url": "/api/v1/health",
         "status": "operational",
