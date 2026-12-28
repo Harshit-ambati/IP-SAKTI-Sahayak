@@ -58,6 +58,9 @@ ref_html = open("frontend/screens/referral.html", encoding="utf-8").read()
 for token in ["ref-practitioners-intl", "normalizeReferralPacket", "toStrictReferralPacketJson", "resolvePlainTextExport"]:
     if token not in ref_html:
         errors.append(f"FAIL: referral.html missing {token}")
+for gated_file, content in [("referral.html", ref_html), ("answer.html", ans_html), ("api.js", api_js)]:
+    if "International referral export is gated" in content:
+        errors.append(f"FAIL: {gated_file} still contains obsolete International referral gate")
 
 # 5c. Check sources.html loads up to 100 sources/passages instead of backend default 20
 src_html = open("frontend/screens/sources.html", encoding="utf-8").read()
