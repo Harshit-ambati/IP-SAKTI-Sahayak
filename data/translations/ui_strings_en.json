@@ -2,7 +2,7 @@
   "brand": {
     "title": "IP-SAKTI Sahayak",
     "subtitle": "Multilingual Source-Cited Assistant for Intellectual Property & Regulatory Information in Ayurveda",
-    "version_tag": "v1.0.0-rc-d05",
+    "version_tag": "v1.0.0-d06",
     "scope_badge": "Bounded Regulatory Scope"
   },
   "nav": {
@@ -63,7 +63,7 @@
       "q_ingr": {
         "id": "Q-INGR",
         "prompt": "Are all active botanical and mineral ingredients listed in First Schedule classical Ayurvedic texts?",
-        "help_text": "First Schedule to the Drugs and Cosmetics Act 1940 contains 54 authoritative Ayurvedic treatises (e.g., Charaka Samhita, Sushruta Samhita, API).",
+        "help_text": "First Schedule to the Drugs and Cosmetics Act 1940 lists authoritative Ayurvedic treatises (items 1-54 plus 54A-54D, e.g., Charaka Samhita, Sushruta Samhita, AFI, API).",
         "missing_fact_prompt": "Please confirm the source of your active ingredients: Are all botanical/mineral ingredients documented in First Schedule Ayurvedic texts such as Charaka Samhita or API?",
         "options": {
           "all_classical": "All ingredients are listed in First Schedule classical texts",
@@ -159,7 +159,7 @@
     "phytopharmaceutical": {
       "label": "Phytopharmaceutical Drug",
       "short_label": "Phytopharmaceutical Drug",
-      "statutory_ref": "Drugs Rules 1945, Rule 2(eb) & Schedule Y",
+      "statutory_ref": "Drugs Rules 1945, Rule 2(eb) & Schedule Y Appendix I B",
       "description": "Purified and standardized fraction with defined minimum 4 bioactive/phytochemical markers from medicinal plant extract for internal/external use. Strictly non-parenteral. Evaluated under CDSCO new drug pathway.",
       "referral_needed": true
     },

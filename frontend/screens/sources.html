@@ -235,6 +235,9 @@
       if (s === "rejected" || s.includes("404") || s.includes("quarantined")) {
         return lang === "hi" ? `अवरुद्ध/असत्यापित (${rawStatus})` : lang === "te" ? `నిలిపివేత/ధృవీకరించనిది (${rawStatus})` : `Quarantined / Excluded (${rawStatus})`;
       }
+      if (s.includes("out_of_scope") || s.includes("excluded")) {
+        return lang === "hi" ? `दायरे से बाहर / बहिष्कृत (${rawStatus})` : lang === "te" ? `పరిధి వెలుపల / మినహాయించబడింది (${rawStatus})` : `Out of Scope / Excluded (${rawStatus})`;
+      }
       return lang === "hi"
         ? `समीक्षित — सक्रियण लंबित (${rawStatus})`
         : lang === "te"
@@ -357,9 +360,19 @@
       const mockActive = isMockMode();
       for (const pass of filteredPassages) {
         const approvedPublic = isApprovedPublicEvidence(pass);
+        const passStatusLower = String(pass.review_status || "").toLowerCase();
         const badgeCls = approvedPublic
           ? "supported"
-          : (pass.review_status === "rejected" || pass.review_status === "stale" ? "insufficient" : "partial");
+          : (passStatusLower === "rejected" ||
+             passStatusLower === "stale" ||
+             passStatusLower.includes("superseded") ||
+             passStatusLower.includes("omitted") ||
+             passStatusLower.includes("quarantined") ||
+             passStatusLower.includes("404") ||
+             passStatusLower.includes("out_of_scope") ||
+             passStatusLower.includes("excluded")
+              ? "insufficient"
+              : "partial");
         const synthBadge = pass.is_synthetic
           ? `<span class="source-not-approved">SYNTHETIC</span>`
           : "";
