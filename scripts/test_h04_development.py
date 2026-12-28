@@ -69,5 +69,23 @@ class DevelopmentIsolationTests(unittest.TestCase):
                 self.assertEqual(row['model_identifier'], expected)
 
 
+
+    def test_full_prompts_use_answer_http_endpoint_without_lookup_length_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'answer-api.json'
+            h04.main(['--entry-point', 'answer', '--output', str(output)])
+            report = json.loads(output.read_text(encoding='utf-8'))
+            self.assertEqual(report['observations_by_mode'], {'answer_api': 60})
+            self.assertEqual(report['holdout_cases_executed'], 0)
+            self.assertTrue(any(len(row['prompt']) > 200 for row in report['observations']))
+            for row in report['observations']:
+                self.assertEqual(row['http_status'], 200)
+                self.assertNotIn('error', row)
+                self.assertIsNone(row['retrieved_passage_ids'])
+                self.assertEqual(row['response']['jurisdiction'], row['jurisdiction_requested'])
+                self.assertEqual(row['response']['language'], 'en')
+                self.assertEqual(row['cited_passage_ids'], [])
+
+
 if __name__ == '__main__':
     unittest.main()
